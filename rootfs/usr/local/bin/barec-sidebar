@@ -1,0 +1,28 @@
+#!/bin/sh
+# barec beside your work: prefix a in tmux opens or closes a sidebar with it (/etc/tmux.conf).
+#   barec-sidebar            open or close the sidebar in the window of $TMUX_PANE
+#   barec-sidebar --attach   what the sidebar pane runs
+# barec lives in its own tmux session, `barec`, working in ~/Vault. The sidebar is a client of that
+# session, so closing it leaves barec running and every window shows the same conversation.
+# Quitting barec starts it again on that conversation; /new in barec starts another.
+# Ported from balaur's barec-session; here it starts at the first prefix a, not with tmux.
+set -eu
+sock=${TMUX%%,*}                 # the server we were called from, also with tmux -L
+t() { tmux -S "$sock" "$@"; }
+
+if [ "${1-}" = --attach ]; then exec env -u TMUX tmux -S "$sock" attach -t =barec; fi
+
+pane=$(t list-panes -t "${TMUX_PANE:?}" -F '#{@barec} #{pane_id}' | awk '$1 == 1 { print $2; exit }')
+if [ -n "$pane" ]; then
+    t kill-pane -t "$pane"
+    exit
+fi
+if ! t has-session -t =barec 2>/dev/null; then
+    # A login shell, for the API key and PATH in ~/.profile as they are now, not as tmux started with them.
+    t new-session -d -s barec -n barec -c "$HOME/Vault" \
+        "exec sh -lc 'barec; while :; do sleep 1; barec -c || barec; done'"
+    t set -t barec status off           # the sidebar pane has the title and the hints
+    t set -w -t barec pane-border-status off
+fi
+pane=$(t split-window -fh -l 40% -t "$TMUX_PANE" -c "$HOME/Vault" -P -F '#{pane_id}' 'barec-sidebar --attach')
+t set -p -t "$pane" @barec 1

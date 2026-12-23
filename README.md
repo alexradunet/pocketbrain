@@ -42,6 +42,7 @@ host. Replaced files are saved in `/var/backups/pocketbrain/`.
 
 ## barec
 
+`Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault` (`barec-sidebar`).
 What barec knows about this machine is in `home/Vault/skills/pocketbrain*/`. Edit it here:
 `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 

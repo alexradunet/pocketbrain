@@ -21,6 +21,8 @@ Look before you change anything. Change one thing at a time. Keep what you found
    - **network**: `ip -br a`, `ip r`, `ping -c3 1.1.1.1`, then `nslookup alpinelinux.org` (address works, name fails:
      DNS)
    - **a port**: `doas -n netstat -tulnp` (is it listening?), then `doas -n nft list ruleset` (is it let in?)
+   - **clock**: compare `date -u` with `curl -sI https://www.google.com | grep -i '^date:'`. Never `ntpd -q`: it sets
+     the clock.
    - **login**: `grep sshd /var/log/messages | tail -30`, `doas -n sshd -t`
 4. What changed? `git -C ~/Projects/pocketbrain log --stat -5`, `tail -50 /var/log/apk.log`, `make plan` in the repo.
 

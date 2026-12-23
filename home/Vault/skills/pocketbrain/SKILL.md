@@ -25,6 +25,8 @@ Only when `hostname` prints `pocketbrain`: Alex's other machines are different s
 | Alex's wiki, your memory and skills | `~/Vault`, a git repo that is not uploaded anywhere |
 | Your settings | `~/.config/barec/config.json` |
 
+Alex usually talks to you in a tmux sidebar (`Ctrl+b a`, `barec-sidebar`), where you start in `~/Vault`.
+
 Tools here: `hx` (Helix, the editor), `tmux` (prefix Ctrl+b), `clip` (copy a file or stdin), `git`, `curl`, `make`,
 `gcc`. No Python, no `jq`, no man pages: use `COMMAND --help`. Many commands are BusyBox versions with fewer options
 than GNU's, so check `--help` before using a rarer flag, and never write a file from a command that may have failed.
