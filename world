@@ -33,3 +33,8 @@ nano
 tar
 tmux
 xz
+
+# Building barec (~/Projects/barec)
+build-base
+curl-dev
+readline-dev
