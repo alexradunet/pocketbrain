@@ -1,0 +1,4 @@
+#!/bin/sh
+# Copy a file (or stdin) to a tmux buffer: `clip FILE` or `cmd | clip`. Paste with prefix ].
+# -w also sends it to the clipboard of the machine you SSH from, if its terminal takes OSC 52.
+cat -- "${@:--}" | tmux load-buffer -w -
