@@ -42,6 +42,9 @@ host. Replaced files are saved in `/var/backups/pocketbrain/`.
 
 ## barec
 
+What barec knows about this machine is in `home/Vault/skills/pocketbrain*/`. Edit it here:
+`make apply` copies it to `~/Vault/skills/`, where barec reads it.
+
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
 release into `~/.local/bin`, and cron runs it daily at 04:30 as `alex`. This is the
 one thing not pinned here: publishing a release puts it on this host, where barec can
