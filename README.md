@@ -22,6 +22,7 @@ make plan              # show drift, with file diffs; changes nothing
 make apply             # fix drift, then verify there is none left
 make status            # plan + service states + active firewall
 make check             # shell syntax only
+pocketbrain-status     # the whole machine at a glance: services, errors, updates, drift
 make test-idempotence  # cause harmless drift on this host, prove it is repaired
 ```
 
