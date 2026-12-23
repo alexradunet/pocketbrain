@@ -1,0 +1,2 @@
+# Managed by /home/alex/Projects/pocketbrain. min hour day month weekday command
+30	4	*	*	*	/usr/local/bin/barec-update >/dev/null 2>&1

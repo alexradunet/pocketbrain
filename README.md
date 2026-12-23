@@ -34,11 +34,20 @@ make test-idempotence  # cause harmless drift on this host, prove it is repaired
   Never put secrets there.
 - **Manage another file:** put it under `rootfs/`. Files are root-owned, 0644
   (0755 if executable); exceptions go in `mode_of` in `scripts/apply.sh`.
-  SSH, sysctl, hostname and firewall changes take effect immediately. Restart
+  SSH, sysctl, hostname, cron and firewall changes take effect immediately. Restart
   other services yourself after changing their files.
 
 Removing a file from `rootfs/` or `home/` stops managing it but does not delete it from the
 host. Replaced files are saved in `/var/backups/pocketbrain/`.
+
+## barec
+
+`barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
+release into `~/.local/bin`, and cron runs it daily at 04:30 as `alex`. This is the
+one thing not pinned here: publishing a release puts it on this host, where barec can
+use `doas`. `barec-update --rollback` restores the previous version and skips the bad
+one. Results are in `/var/log/messages`. Run development builds from their checkout
+(`~/Projects/barec/build/barec`) instead of installing them.
 
 ## Safety
 
@@ -54,8 +63,9 @@ the current release: `doas apk upgrade -U`.
 
 1. Create `alex` in group `wheel`, with an SSH key in `authorized_keys`.
 2. Install `doas` and `git`, and allow `permit nopass :wheel` in `/etc/doas.d/`.
-3. Clone this repository to `/home/alex/pocketbrain`.
+3. Clone this repository to `/home/alex/Projects/pocketbrain`.
 4. Run `./scripts/apply.sh --check`, review it, then run `./scripts/apply.sh`.
+5. As `alex`, run `barec-update` to install barec.
 
 ## Deliberately not managed
 

@@ -4,7 +4,7 @@
 # Ported from balaur-status. Run as alex; uses doas only to read the kernel log and drift.
 set -u
 export LC_ALL=C
-REPO=/home/alex/pocketbrain
+REPO=/home/alex/Projects/pocketbrain
 LOGS="/var/log/messages.0 /var/log/messages" # syslogd keeps about 400 KB: a day or two
 
 if [ -t 1 ]; then H=$(printf '\033[1;35m') W=$(printf '\033[33m') G=$(printf '\033[32m') N=$(printf '\033[0m')

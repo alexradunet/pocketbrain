@@ -1,5 +1,5 @@
 #!/usr/sbin/nft -f
-# Managed by /home/alex/pocketbrain.
+# Managed by /home/alex/Projects/pocketbrain.
 # Port 22 must remain allowed while applying this over SSH.
 
 table inet filter

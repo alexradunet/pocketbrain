@@ -2,7 +2,7 @@
 
 **pocketbrain is this OVHcloud VPS itself.** Unless the user explicitly names another target, OS updates, host configuration changes, and "rebuild" requests refer to this running Alpine Linux host—not a nested QEMU VM or a reusable VM image.
 
-Work from this repository, `/home/alex/pocketbrain`:
+Work from this repository, `/home/alex/Projects/pocketbrain`:
 
 - `make plan` — validate and preview changes without modifying the host.
 - `make apply` — apply the Git-managed configuration idempotently.

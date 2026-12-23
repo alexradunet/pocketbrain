@@ -1,4 +1,4 @@
-# Helix (`hx`), ported from balaur-os. Managed by /home/alex/pocketbrain. Learn it: hx --tutor
+# Helix (`hx`), ported from balaur-os. Managed by /home/alex/Projects/pocketbrain. Learn it: hx --tutor
 # LSP, tree-sitter and a picker are built in, so no plugins. Grammars and language servers are
 # separate packages: `hx --health` lists what each language finds.
 theme = "catppuccin_mocha" # the palette tmux uses

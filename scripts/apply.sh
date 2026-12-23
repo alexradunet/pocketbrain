@@ -34,7 +34,7 @@ names() { sed 's/[@<>=~].*//' "$1" | sort -u; }
 # Git stores only the executable bit, so stricter modes are listed here.
 mode_of() {
     case $1 in
-        etc/doas.d/*) echo 600 ;;
+        etc/doas.d/*|etc/crontabs/*) echo 600 ;;
         *) if [ -x "$ROOT/rootfs/$1" ]; then echo 755; else echo 644; fi ;;
     esac
 }
@@ -142,12 +142,13 @@ fi
 
 ### Remaining files, and the runtime state they control ######################
 
-ssh_changed=0 sysctl_changed=0
+ssh_changed=0 sysctl_changed=0 cron_changed=0
 for f in $(cd "$ROOT/rootfs" && find * -type f -o -type l | sort); do
     if sync_file "$f"; then
         case $f in
             etc/ssh/*) ssh_changed=1 ;;
             etc/sysctl.d/*) sysctl_changed=1 ;;
+            etc/crontabs/*) cron_changed=1 ;;
         esac
     fi
 done
@@ -159,6 +160,7 @@ if [ "$ssh_changed" = 1 ]; then
     rc-service --ifstarted sshd reload
 fi
 if [ "$sysctl_changed" = 1 ]; then rc-service sysctl restart; fi
+if [ "$cron_changed" = 1 ]; then rc-service --ifstarted crond restart; fi
 
 name=$(cat "$ROOT/rootfs/etc/hostname")
 if [ "$(hostname)" != "$name" ] && change "runtime hostname $name"; then
