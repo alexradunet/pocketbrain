@@ -1,0 +1,9 @@
+# Local overrides and editor/OS files
+.env
+*.local
+*.swp
+*~
+.DS_Store
+
+# Local copies of earlier host state; may contain sensitive data.
+backups/

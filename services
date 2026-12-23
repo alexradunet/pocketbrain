@@ -1,0 +1,32 @@
+# Exactly what /etc/runlevels should contain: <runlevel> <service>.
+# Unlisted services are disabled and stopped by `make apply`.
+
+sysinit devfs
+sysinit dmesg
+sysinit hwdrivers
+sysinit mdev
+
+boot bootmisc
+boot hostname
+boot hwclock
+boot loadkmap
+boot modules
+boot networking
+boot seedrng
+boot swap
+boot sysctl
+boot syslog
+boot tiny-cloud-boot
+
+default acpid
+default crond
+default nftables
+default ntpd
+default sshd
+default tiny-cloud-early
+default tiny-cloud-final
+default tiny-cloud-main
+
+shutdown killprocs
+shutdown mount-ro
+shutdown savecache

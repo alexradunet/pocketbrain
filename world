@@ -1,0 +1,33 @@
+# Exactly what /etc/apk/world should contain. Unlisted packages are REMOVED by
+# `make apply`. Dependencies are resolved by apk; list only what you want.
+
+# Base system and boot
+alpine-base
+busybox-mdev-openrc
+e2fsprogs
+ifupdown-ng
+linux-firmware-none
+linux-virt
+openssl
+syslinux
+tiny-cloud
+tzdata
+
+# Access and network
+doas
+nftables
+openssh
+openssh-client
+wireguard-tools
+wireguard-tools-openrc
+
+# Admin tools
+bash
+curl
+git
+kitty-terminfo
+make
+nano
+tar
+tmux
+xz

@@ -1,0 +1,61 @@
+# pocketbrain
+
+Declarative configuration for **this OVHcloud VPS** (Alpine 3.25, administered
+as `alex` with `doas`). It is not a nested VM or an image; see `AGENTS.md`.
+
+## The desired state is data
+
+| Edit | Controls | Alpine equivalent |
+| --- | --- | --- |
+| `world` | exactly which packages are requested | `/etc/apk/world` |
+| `services` | exactly which services run, per runlevel | `/etc/runlevels` |
+| `rootfs/` | files and symlinks, at their real paths | `/` |
+
+`scripts/apply.sh` is the only engine. It makes the host match, using plain
+`apk`, OpenRC and `nft`.
+
+## Use
+
+```sh
+make plan              # show drift, with file diffs; changes nothing
+make apply             # fix drift, then verify there is none left
+make status            # plan + service states + active firewall
+make check             # shell syntax only
+make test-idempotence  # cause harmless drift on this host, prove it is repaired
+```
+
+- **Add or remove a package:** edit `world`. A package installed by hand with
+  `apk add` is removed by the next `make apply` unless it is listed.
+- **Add a service:** list its package in `world` and `<runlevel> <service>` in
+  `services`. Removing the line stops and disables it.
+- **Manage another file:** put it under `rootfs/`. Files are root-owned, 0644
+  (0755 if executable); exceptions go in `mode_of` in `scripts/apply.sh`.
+  SSH, sysctl, hostname and firewall changes take effect immediately. Restart
+  other services yourself after changing their files.
+
+Removing a file from `rootfs/` stops managing it but does not delete it from the
+host. Replaced files are saved in `/var/backups/pocketbrain/`.
+
+## Safety
+
+Apply refuses to run if the result could lock you out: `alex` has no authorized
+key, SSH or doas config is invalid, SSH no longer allows `alex` on port 22, the
+firewall blocks port 22, or an essential package or service is unlisted. Keep
+your session open and test a new login after SSH or firewall changes.
+
+Apply never upgrades the system as a whole or reboots. To install updates within
+the current release: `doas apk upgrade -U`.
+
+## Rebuilding from a fresh Alpine 3.25 VPS
+
+1. Create `alex` in group `wheel`, with an SSH key in `authorized_keys`.
+2. Install `doas` and `git`, and allow `permit nopass :wheel` in `/etc/doas.d/`.
+3. Clone this repository to `/home/alex/pocketbrain`.
+4. Run `./scripts/apply.sh --check`, review it, then run `./scripts/apply.sh`.
+
+## Deliberately not managed
+
+- Secrets: SSH host keys, `authorized_keys`, and WireGuard keys and tunnels.
+- Machine-specific boot and network state created by the image: `/etc/fstab`,
+  `/etc/network/interfaces`, bootloader configuration.
+- User accounts.
