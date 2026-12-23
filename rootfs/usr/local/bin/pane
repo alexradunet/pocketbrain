@@ -1,0 +1,56 @@
+#!/bin/sh
+# Copy and paste between tmux panes, for any AI harness (barec, Claude Code, ...), scripts and people.
+#   pane                    list the panes; "beside" is the one you get when you name none
+#   pane read [ID] [LINES]  print what a pane shows; with LINES, that many lines of scrollback too
+#   pane paste [ID]         type stdin into a pane, without Enter: a person reads it and runs it
+# "beside" is the pane last used next to yours. From barec's sidebar, that is the pane it was opened
+# next to, although barec itself runs in another session.
+set -eu
+[ -n "${TMUX-}" ] && [ -n "${TMUX_PANE-}" ] || { echo "pane: not inside tmux" >&2; exit 1; }
+sock=${TMUX%%,*} me=$TMUX_PANE
+t() { tmux -S "$sock" "$@"; }
+fail() { echo "pane: $*" >&2; exit 1; }
+
+# The window a person sees us in: our own, or for barec the one with its sidebar that was used last.
+window=$(t display -p -t "$me" '#{window_id}')
+if [ "$(t display -p -t "$me" '#{session_name}')" = barec ]; then
+    window=$(t list-panes -a -F '#{window_id} #{window_active} #{session_attached} #{window_activity} #{@barec}' |
+        awk '$5 == 1' | sort -k2,2nr -k3,3nr -k4,4nr | awk 'NR == 1 { print $1 }')
+fi
+beside=$([ -z "$window" ] || t list-panes -t "$window" -F '#{pane_id} #{pane_last}#{pane_active} #{@barec}' |
+    awk -v me="$me" '$1 != me && $3 != 1' | sort -k2,2nr | awk 'NR == 1 { print $1 }')
+
+cmd=${1:-list}
+[ $# -eq 0 ] || shift
+to=$beside
+case ${1-} in %*) to=$1; shift ;; esac
+if [ "$cmd" = read ] || [ "$cmd" = paste ]; then
+    [ -n "$to" ] || fail "no pane beside this one; give an ID from: pane"
+    [ "$to" != "$me" ] || fail "$to is your own pane"
+    t list-panes -a -F '#{pane_id}' | grep -Fqx -- "$to" || fail "no pane $to"
+fi
+
+case $cmd in
+    list)
+        t list-panes -a -F '#{pane_id}	#{session_name}:#{window_index}.#{pane_index}	#{?@barec,(barec sidebar),#{pane_current_command}}	#{pane_current_path}' |
+            awk -F '\t' -v me="$me" -v b="$beside" '{ printf "%-5s %-12s %-16s %s%s\n", $1, $2, $3, $4,
+                $1 == me ? "  <- you" : $1 == b ? "  <- beside" : "" }' ;;
+    read)
+        case ${1-0} in *[!0-9]*) fail "LINES must be a number" ;; esac
+        # -J joins lines the pane wrapped; the blank rest of the screen is dropped
+        t capture-pane -p -J -t "$to" -S "-${1-0}" | sed 's/ *$//' |
+            awk '/^$/ { blank++; next } { while (blank) { print ""; blank-- } print }' ;;
+    paste)
+        # Only printable text, tabs and line breaks: no control sequences. $() drops the last line break.
+        text=$(tr -d '\000-\010\013-\037\177')
+        [ -n "$text" ] || fail "nothing on stdin"
+        [ "$(t display -p -t "$to" '#{pane_in_mode}')" = 0 ] || fail "$to is in copy mode; leave it first (q)"
+        if [ "$(printf '%s\n' "$text" | wc -l)" -gt 1 ] &&
+            [ "$(t display -p -t "$to" '#{bracket_paste_flag}')" != 1 ]; then
+            fail "$to would run each line as it arrives; paste one line at a time, or put it in a file"
+        fi
+        printf '%s' "$text" | t load-buffer -b "pane-$$" -
+        t paste-buffer -d -p -b "pane-$$" -t "$to"
+        echo "pasted into $to ($(t display -p -t "$to" '#{pane_current_command}')), not run" ;;
+    *) sed -n '3,5p' "$0" >&2; exit 2 ;;
+esac

@@ -153,7 +153,8 @@ for f in $(cd "$ROOT/rootfs" && find * -type f -o -type l | sort); do
     fi
 done
 
-for f in $(cd "$ROOT/home" && find . -type f | sed 's|^\./||' | sort); do sync_home "$f"; done
+# -L: a link in home/ is installed as a copy, so two places can share one source.
+for f in $(cd "$ROOT/home" && find -L . -type f | sed 's|^\./||' | sort); do sync_home "$f"; done
 
 if [ "$ssh_changed" = 1 ]; then
     sshd -t

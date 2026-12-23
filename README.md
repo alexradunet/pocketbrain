@@ -40,6 +40,12 @@ make test-idempotence  # cause harmless drift on this host, prove it is repaired
 Removing a file from `rootfs/` or `home/` stops managing it but does not delete it from the
 host. Replaced files are saved in `/var/backups/pocketbrain/`.
 
+## Between panes
+
+`pane` lists the tmux panes, `pane read` prints the one beside you, and `pane paste` types
+stdin into it without Enter. It is for AI harnesses above all: barec and Claude Code learn it
+from the `pocketbrain-panes` skill, and any other can be told to run `pane --help`.
+
 ## Inbox
 
 `pocketbrain-check` runs daily at 09:00, without AI. When `pocketbrain-status` has something
