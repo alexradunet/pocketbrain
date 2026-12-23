@@ -1,0 +1,22 @@
+#!/bin/sh
+# Notes that want your attention, such as those of pocketbrain-check. tmux's status bar counts them.
+#   inbox           read them
+#   inbox done      put them all away, in the done/ folder
+#   inbox --count   how many, or nothing when there are none (for tmux)
+set -eu
+dir=$HOME/.local/state/pocketbrain/inbox
+set -- "${1:-read}" "$dir"/*.md
+what=$1; shift
+[ -e "$1" ] || shift # the pattern itself: no notes
+case $what in
+    --count) [ $# -eq 0 ] || echo $# ;;
+    read)
+        if [ $# -eq 0 ]; then echo "Inbox empty."; exit; fi
+        for f; do cat "$f"; echo; done
+        echo "When you are done with them: inbox done" ;;
+    done)
+        mkdir -p "$dir/done"
+        [ $# -eq 0 ] || mv "$@" "$dir/done/"
+        echo "$# put away." ;;
+    *) sed -n '3,5p' "$0" >&2; exit 2 ;;
+esac

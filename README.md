@@ -40,6 +40,12 @@ make test-idempotence  # cause harmless drift on this host, prove it is repaired
 Removing a file from `rootfs/` or `home/` stops managing it but does not delete it from the
 host. Replaced files are saved in `/var/backups/pocketbrain/`.
 
+## Inbox
+
+`pocketbrain-check` runs daily at 09:00, without AI. When `pocketbrain-status` has something
+new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads the notes and
+`inbox done` puts them away. It says each thing once, and never installs updates.
+
 ## barec
 
 `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault` (`barec-sidebar`).
