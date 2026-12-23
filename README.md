@@ -10,6 +10,7 @@ as `alex` with `doas`). It is not a nested VM or an image; see `AGENTS.md`.
 | `world` | exactly which packages are requested | `/etc/apk/world` |
 | `services` | exactly which services run, per runlevel | `/etc/runlevels` |
 | `rootfs/` | files and symlinks, at their real paths | `/` |
+| `home/` | user files, owned by `alex` | `/home/alex` |
 
 `scripts/apply.sh` is the only engine. It makes the host match, using plain
 `apk`, OpenRC and `nft`.
@@ -28,12 +29,14 @@ make test-idempotence  # cause harmless drift on this host, prove it is repaired
   `apk add` is removed by the next `make apply` unless it is listed.
 - **Add a service:** list its package in `world` and `<runlevel> <service>` in
   `services`. Removing the line stops and disables it.
+- **Manage a user config:** put it under `home/`, at its path below `/home/alex`.
+  Never put secrets there.
 - **Manage another file:** put it under `rootfs/`. Files are root-owned, 0644
   (0755 if executable); exceptions go in `mode_of` in `scripts/apply.sh`.
   SSH, sysctl, hostname and firewall changes take effect immediately. Restart
   other services yourself after changing their files.
 
-Removing a file from `rootfs/` stops managing it but does not delete it from the
+Removing a file from `rootfs/` or `home/` stops managing it but does not delete it from the
 host. Replaced files are saved in `/var/backups/pocketbrain/`.
 
 ## Safety

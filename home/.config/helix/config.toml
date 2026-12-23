@@ -1,0 +1,20 @@
+# Helix (`hx`), ported from balaur-os. Managed by /home/alex/pocketbrain. Learn it: hx --tutor
+# LSP, tree-sitter and a picker are built in, so no plugins. Grammars and language servers are
+# separate packages: `hx --health` lists what each language finds.
+theme = "catppuccin_mocha" # the palette tmux uses
+
+[editor]
+# The terminals used over SSH have truecolor but don't always announce it.
+true-color = true
+# Space y / Space p use tmux buffers, like `clip`; tmux passes copies on to the SSH client.
+clipboard-provider = "tmux"
+bufferline = "multiple"
+line-number = "relative"
+color-modes = true
+
+[editor.cursor-shape]
+insert = "bar"
+select = "underline"
+
+[editor.indent-guides]
+render = true

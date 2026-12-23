@@ -25,6 +25,8 @@ wireguard-tools-openrc
 bash
 curl
 git
+helix
+helix-tree-sitter-vendor
 kitty-terminfo
 make
 nano

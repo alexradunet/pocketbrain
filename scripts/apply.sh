@@ -1,5 +1,5 @@
 #!/bin/sh
-# Converge this Alpine host to ./world, ./services and ./rootfs.
+# Converge this Alpine host to ./world, ./services, ./rootfs and ./home.
 #   apply.sh          apply, then prove convergence
 #   apply.sh --check  report drift only; exit 2 if there is any
 set -eu
@@ -65,6 +65,24 @@ sync_file() { # path relative to /; succeeds only if it was changed
         install -o root -g root -m "$(mode_of "$1")" "$src" "/$1.new" &&
             mv -f "/$1.new" "/$1" || fail "cannot install /$1"
     fi
+}
+
+# Files under home/ belong to alex. Written as alex, never as root, so nothing in the
+# home directory can redirect a privileged write.
+sync_home() { # path relative to /home/alex
+    src=$ROOT/home/$1 dst=/home/alex/$1
+    if [ -x "$src" ]; then mode=755; else mode=644; fi
+    if [ -f "$dst" ] && [ ! -L "$dst" ] && cmp -s "$src" "$dst" &&
+        [ "$(stat -c %a:%U:%G "$dst")" = "$mode:alex:alex" ]; then return; fi
+    if [ -f "$dst" ]; then diff -u "$dst" "$src" || :; fi
+    change "file $dst" || return 0
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+        mkdir -p "$BACKUP${dst%/*}" && chmod 700 "$BACKUP" && cp -a "$dst" "$BACKUP$dst" ||
+            fail "cannot back up $dst"
+    fi
+    su alex -s /bin/sh -c 'umask 022; mkdir -p "${2%/*}" && cp "$1" "$2.new" &&
+        chmod "$3" "$2.new" && mv -f "$2.new" "$2"' sh "$src" "$dst" "$mode" ||
+        fail "cannot install $dst"
 }
 
 ### Guards: never lock ourselves out #########################################
@@ -133,6 +151,8 @@ for f in $(cd "$ROOT/rootfs" && find * -type f -o -type l | sort); do
         esac
     fi
 done
+
+for f in $(cd "$ROOT/home" && find . -type f | sed 's|^\./||' | sort); do sync_home "$f"; done
 
 if [ "$ssh_changed" = 1 ]; then
     sshd -t

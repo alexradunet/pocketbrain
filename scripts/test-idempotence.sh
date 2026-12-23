@@ -12,6 +12,7 @@ trap '"$apply" >/dev/null || echo "Restore failed; run make apply" >&2' EXIT
 chmod 600 /etc/hostname                          # file mode
 echo '# drift' >> /etc/hosts                     # file content
 rm /etc/localtime                                # missing symlink
+echo '# drift' >> /home/alex/.config/helix/config.toml  # user file
 apk add -q -U tree                               # unlisted package
 rc-update -q add local default                   # unlisted service
 rc-update -q del hostname boot                   # disabled service
@@ -19,7 +20,7 @@ rc-service -q crond stop                         # stopped service
 nft add chain inet filter drift_test             # runtime firewall
 
 plan=$("$apply" --check) && { echo "FAIL: drift not detected" >&2; exit 1; }
-for want in 'file /etc/hostname' 'file /etc/hosts' 'file /etc/localtime' \
+for want in 'file /etc/hostname' 'file /etc/hosts' 'file /etc/localtime' 'file /home/alex/.config/helix/config.toml' \
     'remove packages: tree' 'disable service default/local' \
     'enable service boot/hostname' 'start service crond' 'active firewall rules'
 do
