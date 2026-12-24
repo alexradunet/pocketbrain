@@ -6,11 +6,6 @@ wireguard-tools
 foot-terminfo
 kitty-terminfo
 
-# Building barec (~/Projects/barec)
-build-essential
-libcurl4-openssl-dev
-libreadline-dev
-
 # What the OVHcloud image needs to boot and stay reachable. They came with it; listed so that
 # they stay when the rest of the image's extras go (see unwanted).
 linux-image-amd64
