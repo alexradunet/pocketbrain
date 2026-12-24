@@ -1,3 +1,3 @@
-# Managed by /home/alex/Projects/pocketbrain. min hour day month weekday command
+# Managed by /home/alex/Projects/alpine-fleet. min hour day month weekday command
 30	4	*	*	*	/usr/local/bin/barec-update >/dev/null 2>&1
 0	9	*	*	*	/usr/local/bin/pocketbrain-check >/dev/null 2>&1

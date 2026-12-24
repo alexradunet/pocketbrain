@@ -5,7 +5,7 @@ description: Make a lasting change to pocketbrain (a config file, package, servi
 ---
 # A lasting change to pocketbrain
 
-The host is made to match `~/Projects/pocketbrain`. Edit the repo, preview, apply, check, commit.
+The host is made to match `~/Projects/alpine-fleet`. Edit the repo, preview, apply, check, commit.
 Paths below are inside `hosts/pocketbrain/`. What the laptop should have too goes at the same path in `common/`
 instead, never in both. `hosts/zmeu/` is the laptop: leave it alone unless Alex asks.
 

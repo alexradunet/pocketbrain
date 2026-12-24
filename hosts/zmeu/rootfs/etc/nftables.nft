@@ -1,5 +1,5 @@
 #!/usr/sbin/nft -f
-# Managed by /home/alex/Projects/pocketbrain. Outgoing traffic is not filtered.
+# Managed by /home/alex/Projects/alpine-fleet. Outgoing traffic is not filtered.
 
 table inet filter
 delete table inet filter

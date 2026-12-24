@@ -13,7 +13,7 @@ Only when `hostname` prints `pocketbrain`: Alex's other machines are different s
 
 - Run **`pocketbrain-status`** before and after a change: services, disk, errors, updates, drift. It is read-only and
   takes a second. What you remember about the state may be old.
-- The whole configuration is a git repo, **`~/Projects/pocketbrain`**. Its `AGENTS.md` and `README.md` bind you.
+- The whole configuration is a git repo, **`~/Projects/alpine-fleet`**. Its `AGENTS.md` and `README.md` bind you.
   Lasting changes go through it, never by hand (skill `pocketbrain-change`): `make apply` undoes hand edits.
 - `inbox` shows notes waiting for Alex, left by a daily check without AI. When he asks what is new, read them and explain;
   once he has dealt with one or says to drop it, run `inbox done`, which puts all of them away.
@@ -22,7 +22,7 @@ Only when `hostname` prints `pocketbrain`: Alex's other machines are different s
 
 | What | Where |
 |---|---|
-| This machine's configuration | `~/Projects/pocketbrain` |
+| This machine's configuration | `~/Projects/alpine-fleet` |
 | barec's own source | `~/Projects/barec`; the barec you run is a release in `~/.local/bin`, updated by `barec-update` |
 | Alex's wiki, your memory and skills | `~/Vault`, a git repo that is not uploaded anywhere |
 | Your settings | `~/.config/barec/config.json` |

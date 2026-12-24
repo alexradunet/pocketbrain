@@ -1,4 +1,4 @@
-# Status bar on zmeu. Managed by /home/alex/Projects/pocketbrain.
+# Status bar on zmeu. Managed by /home/alex/Projects/alpine-fleet.
 general {
     colors = true
     color_good = "#a6e3a1"

@@ -1,5 +1,5 @@
 # Answers for Alpine's installer, on zmeu. In the live system, as root, once online:
-#   setup-alpine -f https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/answers
+#   setup-alpine -f https://raw.githubusercontent.com/alexradunet/alpine-fleet/main/hosts/zmeu/answers
 # This repository is public: no passwords here. The installer still asks for the keymap, root's
 # password, the user (alex) and the disk passphrase, and before it erases the disk.
 

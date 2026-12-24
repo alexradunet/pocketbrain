@@ -1,11 +1,11 @@
 #!/bin/sh
 # Turn a fresh Alpine install on zmeu into the laptop described in this repository.
 # As root on a text console, after the first boot. It can be run again:
-#   wget -O install.sh https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/install.sh
+#   wget -O install.sh https://raw.githubusercontent.com/alexradunet/alpine-fleet/main/hosts/zmeu/install.sh
 #   sh install.sh
 set -eu
-url=https://github.com/alexradunet/pocketbrain.git
-repo=/home/alex/Projects/pocketbrain
+url=https://github.com/alexradunet/alpine-fleet.git
+repo=/home/alex/Projects/alpine-fleet
 fail() { echo "Error: $*" >&2; exit 1; }
 yes() { printf '%s [y/N] ' "$1"; read -r a; [ "$a" = y ]; }
 

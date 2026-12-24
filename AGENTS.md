@@ -1,10 +1,12 @@
-# pocketbrain target rule
+# alpine-fleet: which machine you are changing
+
+This repository, alpine-fleet, configures every machine Alex runs on Alpine. The server is named pocketbrain; the repository no longer is.
 
 **pocketbrain is this OVHcloud VPS itself.** Unless the user explicitly names another target, OS updates, host configuration changes, and "rebuild" requests refer to this running Alpine Linux host—not a nested QEMU VM or a reusable VM image.
 
 The repository also holds `zmeu`, Alex's laptop (Alpine, Sway). It is a separate machine: `make` acts only on the machine it runs on, chosen by hostname. Never apply one machine's configuration to the other.
 
-Work from this repository, `/home/alex/Projects/pocketbrain`:
+Work from this repository, `/home/alex/Projects/alpine-fleet`:
 
 - `make plan` — validate and preview changes without modifying the host.
 - `make apply` — apply the Git-managed configuration idempotently.

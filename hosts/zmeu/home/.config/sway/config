@@ -1,4 +1,4 @@
-# Sway on zmeu. Managed by /home/alex/Projects/pocketbrain. Reload: Super+Shift+c
+# Sway on zmeu. Managed by /home/alex/Projects/alpine-fleet. Reload: Super+Shift+c
 # Alpine's default config, with only what differs below. All keys: /etc/sway/config
 #   Super+Return terminal   Super+d run a program   Super+Shift+q close a window
 #   Super+Shift+b LibreWolf   Super+Escape lock   Super+Shift+e leave

@@ -1,4 +1,4 @@
-# Managed by /home/alex/Projects/pocketbrain. NetworkManager runs Wi-Fi and cable.
+# Managed by /home/alex/Projects/alpine-fleet. NetworkManager runs Wi-Fi and cable.
 auto lo
 iface lo inet loopback
 iface lo inet6 loopback

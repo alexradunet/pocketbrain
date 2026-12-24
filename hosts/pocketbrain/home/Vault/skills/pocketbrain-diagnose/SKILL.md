@@ -24,7 +24,7 @@ Look before you change anything. Change one thing at a time. Keep what you found
    - **clock**: compare `date -u` with `curl -sI https://www.google.com | grep -i '^date:'`. Never `ntpd -q`: it sets
      the clock.
    - **login**: `grep sshd /var/log/messages | tail -30`, `doas -n sshd -t`
-4. What changed? `git -C ~/Projects/pocketbrain log --stat -5`, `tail -50 /var/log/apk.log`, `make plan` in the repo.
+4. What changed? `git -C ~/Projects/alpine-fleet log --stat -5`, `tail -50 /var/log/apk.log`, `make plan` in the repo.
 
 Normal here, not worth reporting: hundreds of refused SSH logins a day from bots (only Alex's key works), and the
 kernel line `LABEL=CIDATA: Can't lookup blockdev`.

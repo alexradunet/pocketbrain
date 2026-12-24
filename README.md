@@ -1,6 +1,6 @@
-# pocketbrain
+# alpine-fleet
 
-Declarative configuration for Alex's Alpine 3.25 machines, administered as `alex` with `doas`:
+The declarative configuration of Alex's own fleet of Alpine 3.25 machines, administered as `alex` with `doas`:
 
 - **pocketbrain**: this OVHcloud VPS. It is not a nested VM or an image; see `AGENTS.md`.
 - **zmeu**: the laptop: the same tools, with Sway and LibreWolf.
@@ -93,7 +93,7 @@ the current release: `doas apk upgrade -U`.
 
 1. Create `alex` in group `wheel`, with an SSH key in `authorized_keys`.
 2. Install `doas` and `git`, and allow `permit nopass :wheel` in `/etc/doas.d/`.
-3. Clone this repository to `/home/alex/Projects/pocketbrain`.
+3. Clone this repository to `/home/alex/Projects/alpine-fleet`.
 4. Set the name that selects the configuration: `doas hostname pocketbrain`.
 5. Run `./scripts/apply.sh --check`, review it, then run `./scripts/apply.sh`.
 6. As `alex`, run `barec-update` to install barec.
@@ -103,9 +103,9 @@ the current release: `doas apk upgrade -U`.
 This erases the laptop. Start from the Alpine 3.25 USB stick, log in as `root`, then:
 
 1. `setup-interfaces -r`, to get online.
-2. `setup-alpine -f https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/answers`.
+2. `setup-alpine -f https://raw.githubusercontent.com/alexradunet/alpine-fleet/main/hosts/zmeu/answers`.
    Create the user `alex`. The disk and its swap are encrypted. Restart without the stick.
-3. As `root`: `wget -O install.sh https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/install.sh`
+3. As `root`: `wget -O install.sh https://raw.githubusercontent.com/alexradunet/alpine-fleet/main/hosts/zmeu/install.sh`
    and `sh install.sh`. It clones this repository, shows the plan, asks, applies, restarts.
 4. Log in as `alex` on the first console: Sway starts. Join the Wi-Fi with `nmtui` in a terminal
    (Super+Return): NetworkManager has taken over.
