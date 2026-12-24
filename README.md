@@ -62,6 +62,7 @@ Each of these directories has the same shape, and every part is optional:
 | Edit | Controls |
 | --- | --- |
 | `packages` | which packages are asked for |
+| `unwanted` | which packages the image came with may go all the same |
 | `services` | which systemd units are on; `%u` is the user |
 | `required` | what apply refuses to do without |
 | `includes` | which `layers/` come before it |
@@ -86,7 +87,7 @@ make test-idempotence  # cause harmless drift on this machine, prove it is repai
 
 - **Add or remove a package:** edit `packages`. One installed by hand with `apt install` is removed by the next
   `make apply` unless it is listed. What came with the image or the Debian installer (kernel, bootloader, Android's own
-  services) always stays: `/var/lib/fleet/baseline` lists it. Recommended packages are not installed: list those you want.
+  services) stays, unless a host lists it in `unwanted`: `/var/lib/fleet/baseline` lists it. Recommended packages are not installed: list those you want.
 - **Add a service:** list its package, and its unit in `services`. Removing the line stops and disables it. Debian also
   turns on many services just by installing them; those go with their package.
 - **Manage a user config:** put it under `home/`. Never put secrets there.
@@ -150,7 +151,8 @@ group `sudo`, the SSH or sudo config is invalid, SSH no longer takes keys on por
 essential package or service is unlisted. Keep your session open and test a new login after SSH or firewall changes.
 
 SSH takes keys only, from members of the group `sudo`. On a server that includes the provider's own user, such as
-`debian`; once `alex` works, `sudo deluser --remove-home debian` removes it. On the server, `sudo` asks for no password;
+`debian`; once `alex` works, remove it and the sudo rule cloud-init gave it:
+`sudo deluser --remove-home debian && sudo rm /etc/sudoers.d/90-cloud-init-users`. cloud-init makes no users after that. On the server, `sudo` asks for no password;
 on desktop and laptop it does.
 
 Apply never upgrades the system as a whole or reboots. To install updates: `sudo apt update && sudo apt full-upgrade`.

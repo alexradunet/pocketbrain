@@ -1,5 +1,6 @@
 #!/bin/sh
-# Combine the layers of one machine into DEST: packages, services, required, rootfs/ and home/.
+# Combine the layers of one machine into DEST: packages, unwanted, services, required, rootfs/ and
+# home/.
 #   merge.sh HOST DEST
 # The layers are common/, what hosts/HOST includes from layers/, and hosts/HOST itself. Changes
 # nothing but DEST, an empty directory: `make check` runs it for every host, apply.sh for this one.
@@ -22,7 +23,7 @@ expand() { # layer: what it includes, then itself
 all=$(expand "hosts/$host") || exit 1
 all="common $all"
 
-for l in packages services required; do
+for l in packages unwanted services required; do
     for layer in $all; do
         if [ -f "$ROOT/$layer/$l" ]; then entries "$ROOT/$layer/$l"; fi
     done | sort -u > "$dest/$l"
@@ -47,3 +48,6 @@ while read -r r; do
     cat "$dest/packages" "$dest/services" | grep -Fqx -- "$r" ||
         fail "packages or services must contain $r"
 done < "$dest/required"
+
+both=$(comm -12 "$dest/packages" "$dest/unwanted" | xargs)
+[ -z "$both" ] || fail "both wanted and unwanted: $both"

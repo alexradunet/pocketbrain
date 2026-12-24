@@ -1,0 +1,15 @@
+# What the OVHcloud image asked for that the server does without. Apply removes these like any
+# other unlisted package; everything else the image came with stays (/var/lib/fleet/baseline).
+
+apt-listchanges           # mails changelogs; there is no mail
+bind9-host
+pciutils
+qemu-guest-agent          # OVH gives this VPS no guest-agent channel
+reportbug
+screen                    # tmux
+socat
+ssh-import-id             # keys come from install.sh
+tcpdump
+traceroute
+vim                       # hx and nano
+vim-tiny

@@ -140,7 +140,8 @@ else
     cp "$tmp/manual" "$tmp/baseline"
     if [ "$CHECK" = 0 ]; then mkdir -p "$STATE"; cp "$tmp/manual" "$STATE/baseline"; fi
 fi
-sort -u "$WANT/packages" "$tmp/baseline" > "$tmp/keep"
+# Unless the host lists it as unwanted: then it goes like anything else unlisted.
+comm -23 "$tmp/baseline" "$WANT/unwanted" | sort -u - "$WANT/packages" > "$tmp/keep"
 add=$(comm -23 "$WANT/packages" "$tmp/manual" | xargs)
 del=$(comm -13 "$tmp/keep" "$tmp/manual" | xargs)
 # Word splitting is intended: package names contain no whitespace.
