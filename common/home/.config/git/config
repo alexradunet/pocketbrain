@@ -2,4 +2,4 @@
 # credential helper there, and git reads both files.
 [user]
 	name = alex
-	email = alex@pocketbrain.eu
+	email = alex@alexradu.net
