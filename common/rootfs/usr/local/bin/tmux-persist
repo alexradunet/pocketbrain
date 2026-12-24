@@ -1,0 +1,41 @@
+#!/bin/sh
+# Bring the tmux sessions back after a restart, and save them every 5 minutes, also while detached.
+# /etc/tmux.conf starts it with the tmux server; the work is done by tmux-resurrect
+# (/usr/local/share/tmux-resurrect). It stands in for tmux-continuum, which saves only while
+# someone is attached and needs options that BusyBox ps lacks.
+#   tmux-persist              restore if the server just started, then keep saving
+#   tmux-persist --trim FILE  leave barec out of a save (resurrect's post-save-layout hook)
+set -eu
+umask 077
+
+if [ "${1-}" = --trim ]; then
+    # barec-sidebar makes its session and sidebars itself; restored, they would be plain shells in its way.
+    { tmux list-panes -a -F '#{?@barec,sidebar,}	#{session_name}	#{window_index}	#{pane_index}'
+      echo --; cat "$2"; } | awk -F '\t' '
+        !body && $0 == "--" { body = 1; next }
+        !body { if ($1 == "sidebar") skip[$2, $3, $4] = 1; next }
+        ($1 == "pane" || $1 == "window") && $2 == "barec" { next }
+        $1 == "pane" && ($2, $3, $6) in skip { next }
+        { print }' > "$2.new"
+    # Never let an empty save replace the last good one.
+    last=${2%/*}/last
+    if ! grep -q "^pane" "$2.new" && [ -e "$last" ]; then cat "$last" > "$2.new"; fi
+    mv "$2.new" "$2"
+    exit
+fi
+
+# Once per server: reloading tmux.conf starts this again.
+[ -z "$(tmux show -gqv @persist)" ] || exit 0
+tmux set -g @persist on
+resurrect=/usr/local/share/tmux-resurrect/scripts
+server=$(tmux display -p '#{pid}')
+
+age=$(($(date +%s) - $(tmux display -p '#{start_time}')))
+if [ "$age" -lt 30 ] && [ -e "${XDG_DATA_HOME:-$HOME/.local/share}/tmux/resurrect/last" ]; then
+    sleep 1 # let the first client attach
+    "$resurrect/restore.sh" || :
+fi
+# A later server on the same socket has its own tmux-persist.
+while sleep "${TMUX_PERSIST_INTERVAL:-300}" && [ "$(tmux display -p '#{pid}')" = "$server" ]; do
+    "$resurrect/save.sh" quiet || :
+done

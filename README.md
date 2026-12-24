@@ -54,6 +54,14 @@ host. Replaced files are saved in `/var/backups/balaur/`.
 stdin into it without Enter. It is for AI harnesses above all: barec and Claude Code learn it
 from the `balaur-panes` skill, and any other can be told to run `pane --help`.
 
+## tmux after a restart
+
+`tmux-persist` saves the tmux sessions every 5 minutes, also while detached, and restores them when
+tmux next starts. `Ctrl+b Ctrl+s` saves at once. Saves are in `~/.local/share/tmux/resurrect`, and
+include command lines but not scrollback. Which programs start again is set in `/etc/tmux.conf`.
+The work is done by a copy of [tmux-resurrect](https://github.com/tmux-plugins/tmux-resurrect) at
+`cff343c`, in `common/rootfs/usr/local/share/`, with one fix: panes without a title (PR 583).
+
 ## Inbox
 
 `balaur-check` runs daily at 09:00, without AI. When `balaur-status` has something
