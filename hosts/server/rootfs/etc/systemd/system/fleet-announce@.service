@@ -1,0 +1,11 @@
+# Managed by fleet. %i is the user.
+[Unit]
+Description=Tell the other machines what changed in debian-fleet, for %i
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+Nice=10
+ExecStart=/usr/local/bin/fleet-announce

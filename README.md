@@ -121,9 +121,15 @@ The work is done by a copy of [tmux-resurrect](https://github.com/tmux-plugins/t
 
 ## Inbox
 
-On the server, `fleet-check` runs daily at 09:00, without AI. When `fleet-status` has something
+On every machine, `fleet-check` runs daily at 09:00, without AI. When `fleet-status` has something
 new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads the notes and
 `inbox done` puts them away. It says each thing once, and never installs updates.
+
+Every hour the server's `fleet-announce` fetches this repository from GitHub (fetch only: its checkout is left alone)
+and writes, for each host, the newest commits that change it to `~/Vault/.fleet/HOST`: those in `common/`, `scripts/`,
+the layers it includes and `hosts/HOST/`. vault-sync carries that to every machine. There, `fleet-status` lists those
+commits that the machine's checkout does not have yet, and `fleet-check` turns them into a note: `git pull`,
+`make plan`, `make apply`. A machine hears nothing of a change that does not touch it.
 
 ## barec
 

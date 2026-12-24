@@ -2,3 +2,6 @@
 
 # Every 5 minutes: ~/Vault, through the server's git repository (vault-sync)
 vault-sync@%u.timer
+
+# Daily: notes in the inbox about what needs attention, such as fleet commits to pull (fleet-check)
+fleet-check@%u.timer

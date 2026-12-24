@@ -1,5 +1,5 @@
-# Daily: notes in the inbox about what needs attention.
-fleet-check@%u.timer
+# Hourly: which debian-fleet commits each machine has yet to pull, through ~/Vault/.fleet/
+fleet-announce@%u.timer
 
 # The image's own: network from cloud-init, DNS, security updates
 cloud-init-local.service
