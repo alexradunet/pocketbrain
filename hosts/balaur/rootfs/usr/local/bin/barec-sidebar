@@ -5,7 +5,6 @@
 # barec lives in its own tmux session, `barec`, working in ~/Vault. The sidebar is a client of that
 # session, so closing it leaves barec running and every window shows the same conversation.
 # Quitting barec starts it again on that conversation; /new in barec starts another.
-# Ported from balaur's barec-session; here it starts at the first prefix a, not with tmux.
 set -eu
 sock=${TMUX%%,*}                 # the server we were called from, also with tmux -L
 t() { tmux -S "$sock" "$@"; }

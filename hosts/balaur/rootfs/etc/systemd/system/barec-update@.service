@@ -1,0 +1,10 @@
+# Managed by fleet. %i is the user.
+[Unit]
+Description=Update barec for %i
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+ExecStart=/usr/local/bin/barec-update

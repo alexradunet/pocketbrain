@@ -1,9 +1,12 @@
 .PHONY: check plan apply status test-idempotence
 
 check:
-	@for f in scripts/*.sh hosts/*/*.sh; do sh -n $$f || exit 1; done; echo "Syntax OK."
-	@for h in hosts/*/; do h=$$(basename $$h); d=$$(mktemp -d); ./scripts/merge.sh $$h $$d; rc=$$?; \
-		rm -rf $$d; [ $$rc = 0 ] || exit 1; echo "$$h: files merge, nothing required is missing."; done
+	@for f in install.sh scripts/*.sh $$(grep -rlE '^#!/bin/sh' common/rootfs/usr/local/bin roles/*/rootfs hosts/*/rootfs); do \
+		sh -n $$f || exit 1; done; echo "Syntax OK."
+	@try() { d=$$(mktemp -d); ./scripts/merge.sh "$$1" "$$2" $$d; rc=$$?; rm -rf $$d; \
+		[ $$rc = 0 ] && echo "$$1$${2:+ $$2}: files merge, nothing required is missing."; }; \
+	for r in server desktop laptop android; do try $$r "" || exit 1; done; \
+	for h in hosts/*/; do try $$(cat $$h/role) $$(basename $$h) || exit 1; done
 
 # Exit code 2 means "drift found", which is a normal plan result.
 plan: check
@@ -12,9 +15,8 @@ plan: check
 apply: check
 	@./scripts/apply.sh
 
-status: plan
-	@rc-status --all
-	@doas nft list ruleset
+status:
+	@fleet-status
 
 test-idempotence: check
 	@./scripts/test-idempotence.sh

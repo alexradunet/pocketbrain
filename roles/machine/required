@@ -1,0 +1,7 @@
+# Apply refuses to run if one of these is missing from the merged lists.
+# Words with a dot are services, the rest packages.
+nftables
+openssh-server
+sudo
+nftables.service
+ssh.service

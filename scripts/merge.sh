@@ -1,38 +1,57 @@
 #!/bin/sh
-# Combine common/ and hosts/HOST/ into DEST: world, services, rootfs/ and home/.
-# Changes nothing else. `make check` runs it for every host, apply.sh for this one.
+# Combine the layers of one machine into DEST: packages, services, required, rootfs/ and home/.
+#   merge.sh ROLE HOST DEST
+# The layers are common/, what roles/ROLE includes, roles/ROLE itself, and hosts/HOST if there
+# is one. Changes nothing but DEST, an empty directory: `make check` runs it for every role and
+# host, apply.sh for this machine.
 set -eu
 export LC_ALL=C
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-host=${1:-} dest=${2:-}
-fail() { echo "Error: $host: $*" >&2; exit 1; }
-# Print a list file without comments or blank lines, fields joined by "/".
-entries() { sed 's/#.*//' "$@" | awk 'NF { $1 = $1; gsub(" ", "/"); print }' | sort -u; }
+[ $# -eq 3 ] || { sed -n '3p' "$0" >&2; exit 1; }
+role=$1 host=$2 dest=$3
+fail() { echo "Error: $role${host:+ $host}: $*" >&2; exit 1; }
+# The first word of each line of a list file, without comments and blank lines.
+entries() { sed 's/#.*//' "$1" | awk 'NF { print $1 }'; }
 
-[ -n "$host" ] && [ -d "$ROOT/hosts/$host" ] || fail "no such machine: there is no hosts/$host"
-[ "$(cat "$ROOT/hosts/$host/rootfs/etc/hostname")" = "$host" ] ||
-    fail "hosts/$host/rootfs/etc/hostname must say $host"
+layers() { # role: what it includes, then itself
+    [ -d "$ROOT/roles/$1" ] || fail "there is no roles/$1"
+    if [ -f "$ROOT/roles/$1/includes" ]; then
+        for inc in $(entries "$ROOT/roles/$1/includes"); do (layers "$inc") || return 1; done
+    fi
+    echo "roles/$1"
+}
 
-for l in world services; do
-    entries "$ROOT/common/$l" "$ROOT/hosts/$host/$l" > "$dest/$l"
+[ -n "$role" ] || fail "no role given"
+all=$(layers "$role") || exit 1
+all="common $all"
+if [ -n "$host" ] && [ -d "$ROOT/hosts/$host" ]; then
+    want=$(cat "$ROOT/hosts/$host/role") || fail "hosts/$host/role is missing"
+    [ "$want" = "$role" ] || fail "hosts/$host/role says $want, not $role"
+    all="$all hosts/$host"
+fi
+
+for l in packages services required; do
+    for layer in $all; do
+        if [ -f "$ROOT/$layer/$l" ]; then entries "$ROOT/$layer/$l"; fi
+    done | sort -u > "$dest/$l"
 done
+
 for d in rootfs home; do
     mkdir "$dest/$d"
-    for from in "$ROOT/common/$d" "$ROOT/hosts/$host/$d"; do
+    for layer in $all; do
+        from=$ROOT/$layer/$d
         [ -d "$from" ] || continue
-        # A file has one source: common/ or the host, never both.
+        # A file has one source: there are no overrides.
         (cd "$from" && find . ! -type d) | while read -r f; do
             if [ -e "$dest/$d/$f" ] || [ -L "$dest/$d/$f" ]; then
-                fail "$d/${f#./} is in both common/ and hosts/$host/"
+                fail "$layer/$d/${f#./} is also in an earlier layer"
             fi
         done
         cp -a "$from/." "$dest/$d/"
     done
 done
 
-sed 's/[@<>=~].*//' "$dest/world" > "$dest/required"
-cat "$dest/services" >> "$dest/required"
-[ -s "$ROOT/hosts/$host/required" ] || fail "hosts/$host/required is missing or empty"
-for r in $(entries "$ROOT/hosts/$host/required"); do
-    grep -Fqx "$r" "$dest/required" || fail "world or services must contain $r"
-done
+while read -r r; do
+    cat "$dest/packages" "$dest/services" | grep -Fqx -- "$r" ||
+        fail "packages or services must contain $r"
+done < "$dest/required"

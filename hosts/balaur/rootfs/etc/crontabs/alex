@@ -1,3 +1,0 @@
-# Managed by /home/alex/Projects/alpine-fleet. min hour day month weekday command
-30	4	*	*	*	/usr/local/bin/barec-update >/dev/null 2>&1
-0	9	*	*	*	/usr/local/bin/balaur-check >/dev/null 2>&1

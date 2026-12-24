@@ -2,7 +2,7 @@
 # Bring the tmux sessions back after a restart, and save them every 5 minutes, also while detached.
 # /etc/tmux.conf starts it with the tmux server; the work is done by tmux-resurrect
 # (/usr/local/share/tmux-resurrect). It stands in for tmux-continuum, which saves only while
-# someone is attached and needs options that BusyBox ps lacks.
+# someone is attached.
 #   tmux-persist              restore if the server just started, then keep saving
 #   tmux-persist --trim FILE  leave barec out of a save (resurrect's post-save-layout hook)
 set -eu

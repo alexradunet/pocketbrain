@@ -1,7 +1,0 @@
-#!/bin/sh
-# Run by elogind as: networkmanager pre|post suspend|hibernate|...
-# After a wake-up, Wi-Fi stayed off until NetworkManager was restarted (seen 2026-12-24).
-[ "$1" = post ] || exit 0
-logger -t wake-wifi "restarting networkmanager after $2"
-/sbin/rc-service networkmanager restart >/dev/null 2>&1 || logger -t wake-wifi "restart failed"
-exit 0

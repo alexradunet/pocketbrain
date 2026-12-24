@@ -1,0 +1,25 @@
+# Packages every machine has. Roles and hosts add their own; together they are what fleet wants
+# installed. Dependencies are resolved by apt, without "recommended" extras: list what you want.
+
+ca-certificates
+tzdata
+
+# Admin tools
+bash-completion
+curl
+gh
+git
+hx
+less
+make
+man-db
+nano
+openssh-client
+procps
+psmisc
+sudo
+tmux
+xz-utils
+
+# AI; from Anthropic's own repository, in etc/apt/sources.list.d
+claude-code

@@ -1,0 +1,48 @@
+#!/bin/sh
+# Leave a note in the inbox when fleet-status has something new to say. Run daily by
+# fleet-check@USER.timer. No AI, and nothing is changed but the package index, so that updates are noticed.
+# There is at most one unread note, with everything open at the time; what was in an earlier note
+# is not news. A problem that went away and came back is.
+set -u
+export LC_ALL=C PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+dir=$HOME/.local/state/fleet
+inbox=$dir/inbox
+mkdir -p "$inbox/done"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+sudo -n apt-get -q update >/dev/null 2>&1 # on failure the index ages, which status reports
+fleet-status > "$tmp/status" 2>/dev/null
+section() { sed -n "/^## $1/,/^\$/p" "$tmp/status" | sed '1d;/^$/d'; }
+
+section 'Needs attention' > "$tmp/open"
+if [ ! -s "$tmp/open" ] && ! grep -q '^Nothing needs attention' "$tmp/status"; then
+    echo "- fleet-status did not finish: run it to see why" > "$tmp/open"
+fi
+
+# What each problem is recognised by. Counts change without news, so digits are dropped; updates
+# go by package and version, and errors by the newest one.
+{
+    grep -v -e ' package updates ' -e ' errors logged' "$tmp/open" | tr -d 0-9
+    section Updates | grep -e ' -> '
+    section Errors | grep -v -e '^none$' -e ' in all$' | tail -n 1
+} | sort -u > "$tmp/keys"
+
+touch "$dir/seen"
+if [ -n "$(comm -13 "$dir/seen" "$tmp/keys")" ]; then
+    {
+        echo "# $(hostname) needs you, $(date '+%F %R')"
+        echo
+        cat "$tmp/open"
+        for s in Updates Errors; do
+            section $s > "$tmp/s"
+            if grep -q -e ' -> ' -e ' in all$' "$tmp/s"; then printf '\n## %s\n' "$s"; cat "$tmp/s"; fi
+        done
+    } > "$tmp/note"
+    rm -f "$inbox"/*-check.md # the new note repeats what is still open
+    mv "$tmp/note" "$inbox/$(date +%Y%m%d-%H%M)-check.md"
+elif [ ! -s "$tmp/open" ]; then
+    for f in "$inbox"/*-check.md; do [ -e "$f" ] && mv "$f" "$inbox/done/"; done
+fi
+cp "$tmp/keys" "$dir/seen"
+exit 0

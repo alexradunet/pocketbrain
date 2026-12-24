@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://repo.librewolf.net
+Suites: librewolf
+Components: main
+Signed-By: /etc/apt/keyrings/librewolf.asc

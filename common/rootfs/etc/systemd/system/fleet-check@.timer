@@ -1,0 +1,10 @@
+# Managed by fleet. Persistent: a run missed while the machine was off is made up.
+[Unit]
+Description=Daily: Note what needs attention for %i
+
+[Timer]
+OnCalendar=*-*-* 09:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

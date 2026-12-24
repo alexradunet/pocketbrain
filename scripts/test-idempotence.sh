@@ -3,30 +3,38 @@
 # Needs network access (installs and removes the small package `tree`).
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-[ "$(id -u)" -eq 0 ] || exec doas "$ROOT/scripts/test-idempotence.sh"
+[ "$(id -u)" -eq 0 ] || exec sudo "$ROOT/scripts/test-idempotence.sh"
 apply=$ROOT/scripts/apply.sh
+. /etc/fleet.conf
+helix=$(getent passwd "$FLEET_USER" | cut -d: -f6)/.config/helix/config.toml
 
 "$apply" --check || { echo "Run 'make apply' first." >&2; exit 1; }
 trap '"$apply" >/dev/null || echo "Restore failed; run make apply" >&2' EXIT
 
-chmod 600 /etc/hostname                          # file mode
-echo '# drift' >> /etc/hosts                     # file content
+chmod 600 /etc/tmux.conf                         # file mode
+echo '# drift' >> /etc/profile.d/editor.sh       # file content
 rm /etc/localtime                                # missing symlink
-echo '# drift' >> /home/alex/.config/helix/config.toml  # user file
-apk add -q -U tree                               # unlisted package
-rc-update -q add local default                   # unlisted service
-rc-update -q del hostname boot                   # disabled service
-rc-service -q crond stop                         # stopped service
-nft add chain inet filter drift_test             # runtime firewall
+echo '# drift' >> "$helix"                       # user file
+apt-get -q -y install tree >/dev/null            # unlisted package
+echo fleet-check@nobody.timer >> /var/lib/fleet/services  # service whose line was removed
+systemctl -q enable --now fleet-check@nobody.timer
+set -- 'file /etc/tmux.conf' 'file /etc/profile.d/editor.sh' 'file /etc/localtime' "file $helix" \
+    'remove packages: tree' 'disable service fleet-check@nobody.timer'
+if [ "$ROLE" != android ]; then
+    systemctl -q disable systemd-timesyncd       # disabled service
+    systemctl stop systemd-timesyncd             # stopped service
+    nft add chain inet filter drift_test         # runtime firewall
+    set -- "$@" 'enable service systemd-timesyncd.service' 'start service systemd-timesyncd.service' \
+        'active firewall rules'
+fi
 
 plan=$("$apply" --check) && { echo "FAIL: drift not detected" >&2; exit 1; }
-for want in 'file /etc/hostname' 'file /etc/hosts' 'file /etc/localtime' 'file /home/alex/.config/helix/config.toml' \
-    'remove packages: tree' 'disable service default/local' \
-    'enable service boot/hostname' 'start service crond' 'active firewall rules'
-do
+for want; do
     echo "$plan" | grep -Fqx "* $want" || { echo "FAIL: not detected: $want" >&2; exit 1; }
 done
 
 "$apply"
 "$apply" | grep -Fqx 'In sync: no changes.' || { echo "FAIL: second apply was not a no-op" >&2; exit 1; }
+if command -v tree >/dev/null || systemctl is-active -q fleet-check@nobody.timer; then
+    echo "FAIL: the unlisted package or service is still there" >&2; exit 1; fi
 echo "PASS: all drift repaired; second apply was a no-op."

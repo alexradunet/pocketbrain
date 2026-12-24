@@ -1,0 +1,10 @@
+# Managed by fleet. Persistent: a run missed while the machine was off is made up.
+[Unit]
+Description=Daily: Update barec for %i
+
+[Timer]
+OnCalendar=*-*-* 04:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

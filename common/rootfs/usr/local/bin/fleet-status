@@ -1,0 +1,78 @@
+#!/bin/sh
+# The machine's state now, for people and for barec: the facts, then what needs attention.
+# Read-only, no network, a second or two. Run it before and after a change.
+# Uses sudo only to read the system log, WireGuard and drift.
+set -u
+export LC_ALL=C PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+. /etc/fleet.conf || exit 1
+
+if [ -t 1 ]; then H=$(printf '\033[1;35m') W=$(printf '\033[33m') G=$(printf '\033[32m') N=$(printf '\033[0m')
+    sudo -v # a laptop asks for the password, once
+else H='' W='' G='' N=''; fi
+todo=''
+h() { printf '\n%s## %s%s\n' "$H" "$1" "$N"; }
+flag() { todo="$todo- $1
+"; }
+journal() { sudo -n journalctl -q --no-pager -o short --since '2 days ago' "$@" 2>/dev/null; }
+
+. /etc/os-release
+printf '%s# %s%s (%s), %s\n' "$H" "$(hostname)" "$N" "$ROLE" "$(date '+%F %R %Z')"
+printf '%s, kernel %s, %s\n' "$PRETTY_NAME" "$(uname -r)" "$(uptime -p)"
+
+h "Services"
+bad=$(systemctl --failed --plain --no-legend --no-pager | awk '{ print $1, "(" $3 ")" }')
+if [ -z "$bad" ]; then echo "none failed"; else echo "$bad"; flag "services failed: $(echo "$bad" | xargs)"; fi
+
+h "Resources"
+df -h / | awk 'NR == 2 { print "disk /   " $3 " of " $2 " used (" $5 ")" }'
+free -m | awk '/^Mem/ { print "memory   " $2 - $7 " of " $2 " MB used" } /^Swap/ { print "swap     " $3 " of " $2 " MB used" }'
+pct=$(df -P / | awk 'NR == 2 { print $5 + 0 }')
+[ "$pct" -lt 85 ] || flag "disk is $pct% full"
+free -m | awk '/^Mem/ { exit !($7 * 10 < $2) }' && flag "less than 10% of memory is available"
+
+h "Errors (system log and kernel, 2 days, without SSH; last 10)"
+errs=$(journal -p err | grep -v -e ' sshd' -e '^-- ')
+if [ -z "$errs" ]; then echo "none"; else
+    n=$(echo "$errs" | wc -l); echo "$n in all"; echo "$errs" | tail -n 10; flag "$n errors logged"; fi
+
+h "Network"
+echo "open ports (before the firewall): $(ss -tulnH | awk '$5 !~ /^(127\.|\[::1\]|.*%lo:)/ {
+    n = split($5, a, ":"); print a[n] "/" $1 }' | sort -un | xargs)"
+if command -v wg >/dev/null; then wg=$(sudo -n wg show interfaces 2>/dev/null); echo "WireGuard: ${wg:-no tunnel up}"; fi
+if command -v sshd >/dev/null; then
+    ssh=$(journal -u ssh.service)
+    echo "SSH, 2 days: $(echo "$ssh" | grep -cE 'Invalid user|not allowed because|Failed password') refused attempts; last logins:"
+    echo "$ssh" | grep ': Accepted ' | tail -n 3 |
+        sed -E 's/^(.{12}).*Accepted ([^ ]+) for ([^ ]+) from ([^ ]+) .*/  \1  \3 from \4 (\2)/'
+fi
+
+h "Updates"
+# The date of this directory changes with every apt update, also one that brings nothing.
+age=$(( ($(date +%s) - $(stat -c %Y /var/lib/apt/lists/partial 2>/dev/null || echo 0)) / 86400 ))
+ups=$(apt list --upgradable 2>/dev/null | sed -n -E 's|^([^/]+)/[^ ]+ ([^ ]+) .*from: ([^]]+)\]$|  \1 \3 -> \2|p')
+if [ -z "$ups" ]; then echo "none known"; else
+    n=$(echo "$ups" | wc -l); echo "$n waiting:"; echo "$ups"; flag "$n package updates (sudo apt update && sudo apt full-upgrade)"; fi
+echo "package index is $age days old"
+[ "$age" -lt 7 ] || flag "package index is $age days old (sudo apt update)"
+# Android's guest runs a kernel that Android brings: nothing in /boot to compare with.
+newest=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's|.*/vmlinuz-||' | sort -V | tail -n 1)
+if [ "$ROLE" != android ] && [ -n "$newest" ] && [ "$newest" != "$(uname -r)" ]; then
+    echo "installed kernel: $newest"; flag "a newer kernel is installed: reboot to use it"; fi
+
+h "Repo ($REPO)"
+git -C "$REPO" status --short --branch | head -n 15
+git -C "$REPO" log -3 --format='%h %ad %s' --date=short
+[ -z "$(git -C "$REPO" status --porcelain)" ] || flag "uncommitted changes in the repo"
+ahead=$(git -C "$REPO" rev-list --count '@{u}..HEAD' 2>/dev/null)
+[ "${ahead:-0}" = 0 ] || flag "$ahead commits not pushed"
+
+h "Drift (machine vs repo; fix with make apply)"
+out=$(sudo -n "$REPO/scripts/apply.sh" --check 2>&1); rc=$?
+case $rc in
+    0) echo "none" ;;
+    2) echo "$out" | grep '^\* '; flag "the machine differs from the repo (make plan)" ;;
+    *) echo "$out" | tail -n 3; flag "the drift check itself failed" ;;
+esac
+
+if [ -n "$todo" ]; then printf '\n%s## Needs attention%s\n%s' "$W" "$N" "$todo"
+else printf '\n%sNothing needs attention.%s\n' "$G" "$N"; fi

@@ -1,10 +1,10 @@
 #!/bin/sh
-# Notes that want your attention, such as those of balaur-check. tmux's status bar counts them.
+# Notes that want your attention, such as those of fleet-check. tmux's status bar counts them.
 #   inbox           read them
 #   inbox done      put them all away, in the done/ folder
 #   inbox --count   how many, or nothing when there are none (for tmux)
 set -eu
-dir=$HOME/.local/state/balaur/inbox
+dir=$HOME/.local/state/fleet/inbox
 set -- "${1:-read}" "$dir"/*.md
 what=$1; shift
 [ -e "$1" ] || shift # the pattern itself: no notes

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install or update barec from its GitHub releases, into ~/.local/bin. Run by alex's crontab.
+# Install or update barec from its GitHub releases, into ~/.local/bin. Run daily by barec-update@USER.timer.
 #   barec-update             go to the latest release, if it is newer than what is installed
 #   barec-update --rollback  back to the previous binary, and skip the release it replaces
 # Drafts and prereleases are ignored. A running barec keeps its old binary until it restarts.
@@ -9,7 +9,7 @@ umask 022
 url=https://github.com/alexradunet/barec/releases
 bin=$HOME/.local/bin/barec
 state=$HOME/.local/state/barec-update
-[ "$(id -u)" -ne 0 ] || { echo "barec-update: run as alex, not root" >&2; exit 1; }
+[ "$(id -u)" -ne 0 ] || { echo "barec-update: run as yourself, not root" >&2; exit 1; }
 mkdir -p "$state" "${bin%/*}"
 
 say() { echo "barec-update: $1"; [ -t 1 ] || logger -t barec-update -p "user.${2:-info}" -- "$1"; }

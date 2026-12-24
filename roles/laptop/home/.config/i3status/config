@@ -1,0 +1,30 @@
+# Status bar for a laptop. Managed by fleet.
+# Run by /usr/local/bin/bar-status, which fills in @out@ and handles clicks.
+general {
+    output_format = "i3bar"
+    colors = true
+    color_good = "#a6e3a1"
+    color_degraded = "#f9e2af"
+    color_bad = "#f38ba8"
+    interval = 5
+}
+order += "wireless _first_"
+order += "volume master"
+order += "battery all"
+order += "tztime local"
+wireless _first_ {
+    format_up = "wifi %essid%quality"
+    format_down = "wifi off"
+}
+# PipeWire answers as PulseAudio.
+volume master {
+    device = "pulse"
+    mixer = "Master"
+    format = "@out@ %volume"
+    format_muted = "@out@ muted"
+}
+battery all {
+    format = "bat %percentage %status"
+    low_threshold = 15
+}
+tztime local { format = "%a %d %b  %H:%M" }
