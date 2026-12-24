@@ -17,6 +17,16 @@ input type:touchpad {
 # Another keyboard layout, for example Romanian:
 # input type:keyboard xkb_layout ro
 
+# Lid closed: laptop screen off, its workspaces move to the monitor. Opened: they return.
+# Screen names: swaymsg -t get_outputs
+set $laptop eDP-1
+bindswitch --reload --locked lid:on output $laptop disable
+bindswitch --reload --locked lid:off output $laptop enable
+
+# Move the current workspace to the other screen
+bindsym $mod+Ctrl+Left move workspace to output left
+bindsym $mod+Ctrl+Right move workspace to output right
+
 output * bg #11111b solid_color
 gaps inner 6
 default_border pixel 2
