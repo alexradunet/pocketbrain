@@ -7,8 +7,7 @@
 # The page is the one this ttyd serves, so it stays in step with the image, and so do ttyd's
 # arguments: they are read from the image's ttyd_uds.service.
 # If the page cannot be made, ttyd runs as it came: the Terminal app must always have a shell.
-set -u
-export LC_ALL=C
+set -u # no LC_ALL here: ttyd hands the environment down to the shell and tmux
 unit=/etc/systemd/system/ttyd_uds.service
 ttyd=/usr/local/bin/ttyd
 js=/usr/local/share/ttyd/touch-scroll.js
@@ -28,7 +27,7 @@ plain() {
 case $cmd in "$ttyd "*) ;; *) plain "$unit no longer starts $ttyd" ;; esac
 
 offset() { # the byte offset of the only $2 in $1
-    o=$(grep -bo -F -- "$2" "$1" | cut -d: -f1)
+    o=$(LC_ALL=C grep -bo -F -- "$2" "$1" | cut -d: -f1) # bytes, not characters
     case $o in '' | *[!0-9]*) return 1 ;; esac
     echo "$o"
 }
