@@ -11,8 +11,9 @@ tiny-cloud
 wireguard-tools
 wireguard-tools-openrc
 
-# For SSH sessions from kitty
+# Terminals used over SSH: kitty, and foot on zmeu
 kitty-terminfo
+ncurses-terminfo
 
 # Building barec (~/Projects/barec)
 build-base
