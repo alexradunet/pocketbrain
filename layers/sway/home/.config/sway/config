@@ -36,7 +36,7 @@ client.focused #cba6f7 #1e1e2e #cdd6f4 #cba6f7 #cba6f7
 # The bar of the default config; bar-status is i3status plus clicks on the volume
 bar bar-0 {
     status_command bar-status
-    font pango:JetBrains Mono, Symbols Nerd Font Mono 10
+    font pango:JetBrainsMono Nerd Font 10
     colors {
         statusline #cdd6f4
         background #11111b

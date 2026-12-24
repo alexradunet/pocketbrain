@@ -3,10 +3,24 @@
 # app's display (the button at the top right). Alt+Shift+e in Sway ends it.
 # Android shows what Weston draws, and here that is one full-screen window: Sway.
 set -u
-[ -f /usr/local/bin/enable_display ] || { echo "desktop: no enable_display: not Android's Debian, or an older one" >&2; exit 1; }
-. /usr/local/bin/enable_display # Android's own: starts Weston
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-for _ in $(seq 50); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.1; done
+weston() { systemctl --user "$@" weston.service; }
+
+if ! weston is-active -q; then
+    [ -f /usr/local/bin/enable_display ] ||
+        { echo "desktop: no enable_display: this is not Android's Debian, or an older one" >&2; exit 1; }
+    # Android's own: opens a session on the screen, and starts Weston. It does not wait for the
+    # session, so Weston may fail at first: try again.
+    . /usr/local/bin/enable_display 2>/dev/null
+    for _ in $(seq 10); do
+        weston is-active -q && break
+        sleep 1
+        weston reset-failed 2>/dev/null
+        weston start 2>/dev/null
+    done
+fi
+weston is-active -q || { echo "desktop: Weston does not start: journalctl --user -u weston" >&2; exit 1; }
+
 unset DISPLAY
 # Drawn by the processor, which works on every tablet and phone.
 export WAYLAND_DISPLAY=wayland-0 WLR_BACKENDS=wayland WLR_RENDERER=pixman
