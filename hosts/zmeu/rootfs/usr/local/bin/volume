@@ -1,0 +1,11 @@
+#!/bin/sh
+# Volume of the current sound output, for Sway's keys: volume up|down|mute|mic
+# The bar shows the result at once instead of at i3status's next tick.
+case "$1" in
+    up)   wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+    down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+    mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    mic)  wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+    *)    echo "usage: volume up|down|mute|mic" >&2; exit 64 ;;
+esac
+killall -q -USR1 i3status
