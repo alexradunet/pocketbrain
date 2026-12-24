@@ -33,7 +33,10 @@ server=$(tmux display -p '#{pid}')
 age=$(($(date +%s) - $(tmux display -p '#{start_time}')))
 if [ "$age" -lt 30 ] && [ -e "${XDG_DATA_HOME:-$HOME/.local/share}/tmux/resurrect/last" ]; then
     sleep 1 # let the first client attach
+    # The restore moves clients to the session used last; those that asked for `main` go back to it.
+    main=$(tmux list-clients -F '#{?#{==:#{session_name},main},#{client_name},}')
     "$resurrect/restore.sh" || :
+    for client in $main; do tmux switch-client -c "$client" -t =main || :; done
 fi
 # A later server on the same socket has its own tmux-persist.
 while sleep "${TMUX_PERSIST_INTERVAL:-300}" && [ "$(tmux display -p '#{pid}')" = "$server" ]; do
