@@ -1,5 +1,10 @@
 # Packages only zmeu, the laptop, has, on top of common/world.
 
+# Disk encryption: without these the laptop does not start
+blkid
+cryptsetup
+lvm2
+
 # Boot, kernel and firmware
 dosfstools
 grub-efi

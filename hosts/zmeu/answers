@@ -1,0 +1,20 @@
+# Answers for Alpine's installer, on zmeu. In the live system, as root, once online:
+#   setup-alpine -f https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/answers
+# This repository is public: no passwords here. The installer still asks for the keymap, root's
+# password, the user (alex) and the disk passphrase, and before it erases the disk.
+
+HOSTNAMEOPTS=zmeu
+# Keep the connection made with setup-interfaces.
+INTERFACESOPTS=none
+TIMEZONEOPTS=Europe/Bucharest
+PROXYOPTS=none
+NTPOPTS=busybox
+APKREPOSOPTS="-c -1"
+DEVDOPTS=udev
+USERSSHKEY=https://github.com/alexradunet.keys
+SSHDOPTS=openssh
+
+# Encrypted. -L (LVM) belongs with -e: without it, swap is left outside the encryption.
+DISKOPTS="-e -L -m sys /dev/nvme0n1"
+# /boot in MB; the default 300 is tight for a kernel upgrade.
+export BOOT_SIZE=1024

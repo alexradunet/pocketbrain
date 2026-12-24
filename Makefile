@@ -1,7 +1,7 @@
 .PHONY: check plan apply status test-idempotence
 
 check:
-	@for f in scripts/*.sh; do sh -n $$f || exit 1; done; echo "Syntax OK."
+	@for f in scripts/*.sh hosts/*/*.sh; do sh -n $$f || exit 1; done; echo "Syntax OK."
 	@for h in hosts/*/; do h=$$(basename $$h); d=$$(mktemp -d); ./scripts/merge.sh $$h $$d; rc=$$?; \
 		rm -rf $$d; [ $$rc = 0 ] || exit 1; echo "$$h: files merge, nothing required is missing."; done
 

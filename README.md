@@ -92,20 +92,22 @@ the current release: `doas apk upgrade -U`.
 5. Run `./scripts/apply.sh --check`, review it, then run `./scripts/apply.sh`.
 6. As `alex`, run `barec-update` to install barec.
 
-## Setting up zmeu
+## Installing zmeu
 
-1. Install Alpine 3.25, preferably with full-disk encryption, with hostname `zmeu` and user
-   `alex`. Run `setup-desktop gnome`.
-2. Put an SSH key in `~/.ssh/authorized_keys`: apply turns off password logins over SSH.
-3. `doas apk add git make`, and clone this repository to `/home/alex/Projects/pocketbrain`.
-4. Run `make plan` and read all of it, above all what it would remove. Then `make apply`.
+This erases the laptop. Start from the Alpine 3.25 USB stick, log in as `root`, then:
 
-Encryption adds packages such as `cryptsetup`. List them in `hosts/zmeu/world` and
-`hosts/zmeu/required` first, or the plan will offer to remove them.
+1. `setup-interfaces -r`, to get online.
+2. `setup-alpine -f https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/answers`.
+   Create the user `alex`. The disk and its swap are encrypted. Restart without the stick.
+3. As `root`: `wget https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/install.sh`
+   and `sh install.sh`. It installs GNOME, clones this repository, shows the plan, asks, applies, restarts.
+4. Log in and join the Wi-Fi again from the GNOME menu: NetworkManager has taken over.
+
+SSH then takes keys only. Later changes go through `make plan` and `make apply`, as on pocketbrain.
 
 ## Deliberately not managed
 
 - Secrets: SSH host keys, `authorized_keys`, and WireGuard keys and tunnels.
 - Machine-specific boot and network state created by the image: `/etc/fstab`,
-  `/etc/network/interfaces`, bootloader configuration.
+  `/etc/network/interfaces` (except on zmeu), bootloader configuration.
 - User accounts.

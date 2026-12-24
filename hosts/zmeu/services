@@ -4,6 +4,8 @@ sysinit udev
 sysinit udev-settle
 sysinit udev-trigger
 
+boot lvm
+
 default bluetooth
 default cgroups
 default dbus
