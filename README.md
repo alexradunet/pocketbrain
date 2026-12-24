@@ -151,11 +151,13 @@ out of git, such as fleet's skills, which differ by machine, is in `common/rootf
 When two machines changed the same file between syncs, the sync stops and leaves a note in the inbox. Resolve it with
 `cd ~/Vault && git pull --rebase`. The server refuses force-pushes and deletions, so history stays.
 
-To set it up, once on the server: `vault-sync serve`. Then on every other machine:
+To set it up, once on the server: `vault-sync serve`. Then on every other machine that can log in to the server,
+`vault-sync join alex@SERVER`. It makes `~/Vault` a clone, keeping files that are only here, which go up with the next
+sync. It uses the machine's usual SSH key, so that key must have no passphrase: the timer cannot type one.
 
-1. `vault-sync key` prints a line. Add it to `~/.ssh/authorized_keys` on the server. That key can only fetch and push
-   `Vault.git` (`vault-git-shell`), nothing else, because it logs in as the user, who can use `sudo` there.
-2. `vault-sync join alex@SERVER` makes `~/Vault` a clone, keeping files that are only here. They go up with the next sync.
+For a key that can do nothing but this, `vault-sync key` makes `~/.ssh/vault` and prints its line for the server's
+`~/.ssh/authorized_keys`. That line allows only fetch and push of `Vault.git` (`vault-git-shell`). Once that key exists,
+vault-sync uses it instead of the usual one. Never put it on GitHub: `install.sh` would make it a full login.
 
 All the same, anything pushed to the vault is read by barec on every machine, the server included.
 

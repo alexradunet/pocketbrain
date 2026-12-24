@@ -2,7 +2,7 @@
 # Keep ~/Vault the same on every machine, through the git repository ~/Vault.git on the server.
 # vault-sync@USER.timer runs it every 5 minutes.
 #   vault-sync                 commit what changed here, take in what the others pushed, push
-#   vault-sync key             make this machine's vault key; prints its line for the server's authorized_keys
+#   vault-sync key             make a key for the vault only (~/.ssh/vault); prints its line for the server
 #   vault-sync join USER@HOST  make ~/Vault a clone of the server's, keeping what is already in it
 #   vault-sync serve           on the server, once: make ~/Vault.git from ~/Vault
 # What stays out of git (each machine's own) is in /etc/vault-sync.gitignore. A conflict stops the sync
@@ -10,6 +10,9 @@
 set -eu
 export LC_ALL=C
 vault=$HOME/Vault bare=$HOME/Vault.git key=$HOME/.ssh/vault
+# The vault's own key when there is one, else ssh's usual ones, such as ~/.ssh/id_ed25519.
+ssh=ssh
+if [ -f "$key" ]; then ssh="ssh -i $key -o IdentitiesOnly=yes"; fi
 host=$(hostname) user=$(id -un)
 state=$HOME/.local/state/fleet
 fail() { echo "vault-sync: $*" >&2; exit 1; }
@@ -18,7 +21,7 @@ g() { git -C "$vault" "$@"; }
 # Set on every run, so that a change here reaches every clone.
 configure() {
     g config core.excludesFile /etc/vault-sync.gitignore
-    if [ -f "$key" ]; then g config core.sshCommand "ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes"; fi
+    g config core.sshCommand "$ssh -o BatchMode=yes" # the timer cannot answer questions
 }
 
 # Commit everything that changed here. What is ignored now but was committed earlier stops being
@@ -74,13 +77,12 @@ case ${1:-sync} in
     join)
         [ $# -eq 2 ] || fail "usage: vault-sync join USER@HOST"
         [ ! -e "$vault/.git" ] || fail "~/Vault is already a clone"
-        [ -f "$key" ] || fail "no key yet: vault-sync key"
         mkdir -p "$vault"
         g init -q
         configure
         g remote add origin "$2:Vault.git"
         # Without BatchMode, so that ssh can ask about a host key it does not know yet.
-        GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes" g fetch -q origin
+        GIT_SSH_COMMAND=$ssh g fetch -q origin
         branch=$(g ls-remote --symref origin HEAD | awk '$1 == "ref:" { sub("refs/heads/", "", $2); print $2 }')
         g checkout -q -b "$branch" --track "origin/$branch" ||
             fail "move the files named above out of ~/Vault, then: vault-sync join $2 (again, after rm -rf ~/Vault/.git)"
@@ -98,6 +100,6 @@ case ${1:-sync} in
         g remote add origin "$bare"
         g fetch -q origin
         g branch -q -u "origin/$(g symbolic-ref --short HEAD)"
-        echo "Serving $bare. On each other machine: vault-sync key, then vault-sync join." ;;
+        echo "Serving $bare. On each other machine: vault-sync join." ;;
     *) sed -n '3,7p' "$0" >&2; exit 2 ;;
 esac
