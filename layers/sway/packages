@@ -16,7 +16,8 @@ xdg-desktop-portal-gtk
 xdg-desktop-portal-wlr
 xwayland
 
-# Fonts. JetBrains Mono with icons (Nerd Fonts 3.5.1) is in rootfs/usr/local/share/fonts: Debian has none with icons.
+# Fonts. JetBrains Mono with icons (Nerd Fonts 3.5.1), the fleet's terminal font, is in
+# common/rootfs/usr/local/share/fonts: Debian has none with icons.
 fontconfig
 fonts-dejavu
 fonts-noto-color-emoji

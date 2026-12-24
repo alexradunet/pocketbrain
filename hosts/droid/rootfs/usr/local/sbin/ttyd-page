@@ -1,0 +1,83 @@
+#!/bin/sh
+# Runs the image's ttyd on its own page plus what the fleet adds to it:
+#   - JetBrainsMono Nerd Font, as on every other fleet terminal. Android's Terminal app draws the
+#     terminal itself (xterm.js in a WebView) and sets no font, so fonts installed in Debian do
+#     nothing: the font travels inside the page, and -t fontFamily selects it.
+#   - touch-scroll.js, which makes a swipe scroll programs that ask for the mouse, such as tmux.
+# The page is the one this ttyd serves, so it stays in step with the image, and so do ttyd's
+# arguments: they are read from the image's ttyd_uds.service.
+# If the page cannot be made, ttyd runs as it came: the Terminal app must always have a shell.
+set -u
+export LC_ALL=C
+unit=/etc/systemd/system/ttyd_uds.service
+ttyd=/usr/local/bin/ttyd
+js=/usr/local/share/ttyd/touch-scroll.js
+fonts=/usr/local/share/fonts/jetbrains-mono-nerd
+family='JetBrainsMono Nerd Font'
+dir=${RUNTIME_DIRECTORY:-/run/ttyd} # ttyd_uds.service's RuntimeDirectory
+index=$dir/index.html
+
+# The image's command, as its unit writes it.
+cmd=$(sed -n 's/^ExecStart=//p' "$unit" | tail -n 1)
+[ -n "$cmd" ] || { echo "ttyd-page: no ExecStart in $unit" >&2; exit 1; }
+plain() {
+    echo "ttyd-page: $*; ttyd runs without the fleet's page" >&2
+    rm -f "$dir/page.sock" "$dir/page.html" "$index.new"
+    eval "exec $cmd"
+}
+case $cmd in "$ttyd "*) ;; *) plain "$unit no longer starts $ttyd" ;; esac
+
+offset() { # the byte offset of the only $2 in $1
+    o=$(grep -bo -F -- "$2" "$1" | cut -d: -f1)
+    case $o in '' | *[!0-9]*) return 1 ;; esac
+    echo "$o"
+}
+
+build() {
+    sock=$dir/page.sock page=$dir/page.html
+    rm -f "$sock" "$page"
+    "$ttyd" -i "$sock" true >/dev/null 2>&1 &
+    pid=$!
+    n=0
+    while [ ! -S "$sock" ] && [ $n -lt 50 ]; do sleep 0.1; n=$((n + 1)); done
+    curl -sf --compressed --max-time 5 --unix-socket "$sock" http://localhost/ -o "$page"
+    ok=$?
+    kill "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    rm -f "$sock"
+    [ "$ok" = 0 ] || return 1
+    # The page is minified: everything is mid-line, so it is cut by byte offsets. The whole front
+    # end is one inline script. It is held back until the font has loaded: xterm.js measures the
+    # cell size once, and a font that arrives later is drawn in the fallback's cells.
+    main='<script type="text/javascript">'
+    head=$(offset "$page" '</head>') && start=$(offset "$page" "$main") &&
+        end=$(offset "$page" '</body>') && [ "$head" -lt "$start" ] && [ "$start" -lt "$end" ] ||
+        return 1
+    {
+        head -c "$head" "$page"
+        printf '<style>'
+        for w in 400:Regular 700:Bold; do
+            printf '@font-face{font-family:"%s";font-weight:%s;src:url(data:font/ttf;base64,' "$family" "${w%%:*}"
+            base64 -w 0 "$fonts/JetBrainsMonoNerdFont-${w#*:}.ttf" || return 1
+            printf ')}'
+        done
+        printf '</style><script>document.addEventListener("DOMContentLoaded",function(){'
+        printf 'var f=%s;' "'\"$family\"'"
+        printf 'function go(){var o=document.getElementById("ttyd-main"),s=document.createElement("script");'
+        printf 's.text=o.text;o.remove();document.body.appendChild(s)}'
+        printf 'Promise.all([document.fonts.load("13px "+f),document.fonts.load("bold 13px "+f)]).then(go,go)})</script>'
+        tail -c +"$((head + 1))" "$page" | head -c "$((start - head))"
+        printf '<script type="text/x-ttyd" id="ttyd-main">'
+        tail -c +"$((start + ${#main} + 1))" "$page" | head -c "$((end - start - ${#main}))"
+        printf '<script>\n'
+        cat "$js" || return 1
+        printf '</script>'
+        tail -c +"$((end + 1))" "$page"
+    } > "$index.new" && mv -f "$index.new" "$index" || return 1
+    rm -f "$page"
+}
+
+mkdir -p "$dir"
+build || plain "could not make the page"
+eval "set -- ${cmd#"$ttyd "}"
+exec "$ttyd" -I "$index" -t "fontFamily=$family, monospace" "$@"

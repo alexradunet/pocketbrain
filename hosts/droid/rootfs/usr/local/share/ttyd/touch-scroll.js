@@ -1,5 +1,5 @@
 // A swipe scrolls programs that ask for the mouse, such as tmux (`mouse on`). Put into ttyd's
-// page by ttyd-touch-scroll. xterm.js scrolls its own scrollback on a swipe, but does nothing while
+// page by ttyd-page. xterm.js scrolls its own scrollback on a swipe, but does nothing while
 // a program has the mouse; then the swipe becomes mouse-wheel events, which xterm.js sends to it.
 (() => {
   // tmux scrolls 5 lines per wheel step: a step per 5 rows of finger travel keeps the text
