@@ -1,5 +1,14 @@
-# Who commits, on every machine. ~/.gitconfig stays the machine's own: `gh auth setup-git` writes its
-# credential helper there, and git reads both files.
+# Who commits, and how git signs in to GitHub, on every machine. ~/.gitconfig stays the machine's
+# own for anything else.
 [user]
 	name = alex
 	email = alex@alexradu.net
+
+# What `gh auth setup-git` writes: git uses gh's login, so each machine needs only `gh auth login`.
+# The empty helper drops any helper set before this one.
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
