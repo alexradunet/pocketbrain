@@ -18,8 +18,11 @@ echo '# drift' >> "$helix"                       # user file
 apt-get -q -y install tree >/dev/null            # unlisted package
 echo fleet-check@nobody.timer >> /var/lib/fleet/services  # service whose line was removed
 systemctl -q enable --now fleet-check@nobody.timer
+echo '# drift' > /etc/profile.d/fleet-removed.sh   # file whose source was removed
+echo /etc/profile.d/fleet-removed.sh >> /var/lib/fleet/files
 set -- 'file /etc/tmux.conf' 'file /etc/profile.d/editor.sh' 'file /etc/localtime' "file $helix" \
-    'remove packages: tree' 'disable service fleet-check@nobody.timer'
+    'remove packages: tree' 'disable service fleet-check@nobody.timer' \
+    'remove file /etc/profile.d/fleet-removed.sh'
 if [ "$HOST" != droid ]; then
     systemctl -q disable systemd-timesyncd       # disabled service
     systemctl stop systemd-timesyncd             # stopped service
@@ -35,6 +38,7 @@ done
 
 "$apply"
 "$apply" | grep -Fqx 'In sync: no changes.' || { echo "FAIL: second apply was not a no-op" >&2; exit 1; }
-if command -v tree >/dev/null || systemctl is-active -q fleet-check@nobody.timer; then
-    echo "FAIL: the unlisted package or service is still there" >&2; exit 1; fi
+if command -v tree >/dev/null || systemctl is-active -q fleet-check@nobody.timer ||
+    [ -e /etc/profile.d/fleet-removed.sh ]; then
+    echo "FAIL: the unlisted package, service or file is still there" >&2; exit 1; fi
 echo "PASS: all drift repaired; second apply was a no-op."

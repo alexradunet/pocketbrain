@@ -96,8 +96,9 @@ make test-idempotence  # cause harmless drift on this machine, prove it is repai
   `mode_of` in `scripts/apply.sh`. SSH, sysctl, systemd units, timers and the firewall take effect immediately. Restart other
   services yourself after changing their files.
 
-Removing a file from `rootfs/` or `home/` stops managing it but does not delete it from the machine. Replaced files are
-saved in `/var/backups/fleet/`.
+Removing a file from `rootfs/` or `home/` deletes it from the machine at the next `make apply` (`/var/lib/fleet/files`
+lists what fleet installed), except a file a Debian package also ships, such as `/etc/nftables.conf`: that one stays as it
+is. Empty folders stay. Replaced and deleted files are saved in `/var/backups/fleet/`.
 
 ## Between panes
 

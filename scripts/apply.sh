@@ -218,6 +218,41 @@ done
 # -L: a link in home/ is installed as a copy, so two places can share one source.
 for f in $(cd "$WANT/home" && find -L . -type f | sed 's|^\./||' | sort); do sync_home "$f"; done
 
+# A file that leaves the repo leaves the machine: /var/lib/fleet/files lists what fleet installed.
+# Nothing is removed before that list exists. A file a Debian package also ships stays: without it
+# the package would be broken (nftables without /etc/nftables.conf, for one).
+{
+    (cd "$WANT/rootfs" && find * -type f -o -type l) | sed 's|^|/|'
+    (cd "$WANT/home" && find -L . -type f) | sed "s|^\.|$HOME_DIR|"
+} | sort -u > "$tmp/files"
+if [ -f "$STATE/files" ]; then
+    sort -u "$STATE/files" | comm -13 "$tmp/files" - > "$tmp/stale"
+    while read -r f; do
+        [ -f "$f" ] || [ -L "$f" ] || continue
+        case $f in "$HOME_DIR"/*) ;; *)
+            if pkg=$(dpkg-query -S "$f" 2>/dev/null); then
+                echo "  $f: no longer in the repo; left in place, as ${pkg%%:*} ships it"
+                continue
+            fi
+        esac
+        change "remove file $f" || continue
+        backup "$f"
+        case $f in
+            "$HOME_DIR"/*) runuser -u "$FLEET_USER" -- rm -f -- "$f" || fail "cannot remove $f" ;;
+            *)
+                rm -f -- "$f" || fail "cannot remove $f"
+                case $f in
+                    /etc/ssh/*) ssh_changed=1 ;;
+                    /etc/sysctl.d/*) sysctl_changed=1 ;;
+                    /etc/systemd/*) units_changed=1 ;;
+                    /usr/local/share/fonts/*) fonts_changed=1 ;;
+                esac
+                ;;
+        esac
+    done < "$tmp/stale"
+fi
+if [ "$CHECK" = 0 ]; then mkdir -p "$STATE" && cp "$tmp/files" "$STATE/files"; fi
+
 if [ "$ssh_changed" = 1 ]; then
     sshd -t
     systemctl try-reload-or-restart ssh.service
