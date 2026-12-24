@@ -1,0 +1,5 @@
+# Who commits, on every machine. ~/.gitconfig stays the machine's own: `gh auth setup-git` writes its
+# credential helper there, and git reads both files.
+[user]
+	name = alex
+	email = alex@pocketbrain.eu
