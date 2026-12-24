@@ -245,6 +245,8 @@ for s in $(cat "$tmp/units"); do
     if ! systemctl is-enabled -q "$s" 2>/dev/null; then
         if change "enable service $s"; then systemctl enable "$s"; fi
     fi
+    # Systemd skips a unit whose conditions fail, such as Bluetooth without a Bluetooth chip.
+    if systemctl cat "$s" >/dev/null 2>&1 && ! systemd-analyze condition --unit="$s" >/dev/null 2>&1; then continue; fi
     if ! systemctl is-active -q "$s"; then
         if change "start service $s"; then systemctl start "$s"; fi
     fi
