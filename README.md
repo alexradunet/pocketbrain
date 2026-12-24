@@ -141,6 +141,24 @@ so barec asks Alex to run such commands. `barec-update --rollback` restores the 
 one. Results are in `journalctl -t barec-update`. Run development builds from their checkout
 (`~/Projects/barec/build/barec`) instead of installing them.
 
+## Vault
+
+`~/Vault` is the same on every machine: `vault-sync` keeps it in step through the git repository
+`~/Vault.git` on the server. Every 5 minutes (`vault-sync@USER.timer`), each machine commits what changed, takes in
+what the others pushed, and pushes. barec writes its sessions to `Sessions/HOSTNAME/`, each machine to its own. What stays
+out of git, such as fleet's skills, which differ by machine, is in `common/rootfs/etc/vault-sync.gitignore`.
+
+When two machines changed the same file between syncs, the sync stops and leaves a note in the inbox. Resolve it with
+`cd ~/Vault && git pull --rebase`. The server refuses force-pushes and deletions, so history stays.
+
+To set it up, once on the server: `vault-sync serve`. Then on every other machine:
+
+1. `vault-sync key` prints a line. Add it to `~/.ssh/authorized_keys` on the server. That key can only fetch and push
+   `Vault.git` (`vault-git-shell`), nothing else, because it logs in as the user, who can use `sudo` there.
+2. `vault-sync join alex@SERVER` makes `~/Vault` a clone, keeping files that are only here. They go up with the next sync.
+
+All the same, anything pushed to the vault is read by barec on every machine, the server included.
+
 ## Claude Code
 
 Every machine gets `claude-code` from Anthropic's signed apt repository, `stable` channel, about

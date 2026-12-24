@@ -1,0 +1,8 @@
+#!/bin/sh
+# The one command a vault key may run (its authorized_keys line comes from `vault-sync key`): git's
+# fetch and push of ~/Vault.git. The key logs in as the user, who can use sudo, so it may do nothing else.
+case ${SSH_ORIGINAL_COMMAND:-} in
+    "git-upload-pack 'Vault.git'") exec git-upload-pack "$HOME/Vault.git" ;;
+    "git-receive-pack 'Vault.git'") exec git-receive-pack "$HOME/Vault.git" ;;
+    *) echo "This key is only for git fetch and push of Vault.git." >&2; exit 1 ;;
+esac

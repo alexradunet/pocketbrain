@@ -1,0 +1,4 @@
+# systemd units every machine has. %u is the user.
+
+# Every 5 minutes: ~/Vault, through the server's git repository (vault-sync)
+vault-sync@%u.timer
