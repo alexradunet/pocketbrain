@@ -31,7 +31,8 @@ pct=$(df -P / | awk 'NR == 2 { print $5 + 0 }')
 free -m | awk '/^Mem/ { exit !($7 * 10 < $2) }' && flag "less than 10% of memory is available"
 
 h "Errors (system log and kernel, 2 days, without SSH; last 10)"
-errs=$(journal -p err | grep -v -e ' sshd' -e '^-- ')
+# systemd-ssh-generator complains in every VM without a VSOCK device. Harmless.
+errs=$(journal -p err | grep -v -e ' sshd' -e '^-- ' -e 'systemd-ssh-generator')
 if [ -z "$errs" ]; then echo "none"; else
     n=$(echo "$errs" | wc -l); echo "$n in all"; echo "$errs" | tail -n 10; flag "$n errors logged"; fi
 

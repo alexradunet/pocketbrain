@@ -127,7 +127,7 @@ for f in $(cd "$WANT/rootfs" && find etc/apt -type f | sort -k1,1 | awk '/keyrin
     if sync_file "$f"; then apt_changed=1; fi
 done
 # sshd must not run with Debian's defaults, passwords included, even for a moment.
-if [ "$ssh_wanted" = 1 ] && ! has sshd; then
+if [ "$ssh_wanted$CHECK" = 10 ] && ! has sshd; then
     for f in $(cd "$WANT/rootfs" && find etc/ssh -type f); do sync_file "$f" || :; done
 fi
 
@@ -203,7 +203,7 @@ fi
 ### Remaining files, and the runtime state they control ######################
 
 ssh_changed=0 sysctl_changed=0 units_changed=0 fonts_changed=0
-for f in $(cd "$WANT/rootfs" && find * -type f -o -type l | sort); do
+for f in $(cd "$WANT/rootfs" && find * -type f -o -type l | grep -v '^etc/apt/' | sort); do
     if sync_file "$f"; then
         case $f in
             etc/ssh/*) ssh_changed=1 ;;
