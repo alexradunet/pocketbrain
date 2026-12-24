@@ -7,9 +7,9 @@ The declarative configuration of Alex's own machines, all on Debian 13 (trixie):
 | `server` | a VPS or any other machine reached over SSH | none |
 | `desktop` | a computer with a monitor | Sway |
 | `laptop` | the same, with a lid, a touchpad and a battery | Sway |
-| `droid` | Debian in Android's Terminal app | Sway, in Android's display window |
+| `droid` | Debian in Android's Terminal app | none: the Terminal app's tabs |
 
-All have the same tools: tmux, Helix, git, Claude Code and a few scripts.
+All have the same tools: tmux, Helix, git, barec, Claude Code and a few scripts.
 
 ## Install
 
@@ -41,20 +41,18 @@ creates `alex`, with the keys from <https://github.com/alexradunet.keys>. Before
 
 **droid.** On Android 16 or so, on a device that supports it: Settings > System > Developer options > *Linux development
 environment*. Open the Terminal app and run the installer as above. The user is the one that is there, `droid`. Then
-open a new tab.
-
-For Sway, run `desktop` and open the app's display (the button at the top right). Alt does the work of Super, which
-Android keeps for itself. There is no screen lock, because `droid` has no password: Android's own lock is the lock.
+open a new tab, and run `barec-update` or wait until 04:30; barec needs its API key in `~/.profile`, as on the server.
+There is no Sway or browser: droid is the command line, in the Terminal app's tabs. `droid` has no password: Android's
+own lock is the lock.
 
 ## The desired state is data
 
 A machine gets `common/`, the `layers/` it includes, and its own `hosts/HOST/`:
 
 ```
-common ─┬─ machine ─────┬─ server          machine      SSH, firewall, clock
-        │               │                  sway         Sway, its programs and fonts
-        ├─ sway ──┬─ droid                 workstation  firmware, Wi-Fi, sound, screen lock
-        └─ machine + sway ── workstation ─┬─ desktop
+common ─┬─────────────────────────────── droid       machine      SSH, firewall, clock
+        ├─ machine ──────────────────── server      sway         Sway, its programs and fonts
+        └─ machine + sway ── workstation ─┬─ desktop  workstation  firmware, Wi-Fi, sound, screen lock
                                           └─ laptop
 ```
 
@@ -133,15 +131,15 @@ commits that the machine's checkout does not have yet, and `fleet-check` turns t
 
 ## barec
 
-On the server, the desktop and the laptop (not droid), `Ctrl+b a` in tmux opens barec in a sidebar,
-working in `~/Vault` (`barec-sidebar`). What barec knows about the machine is in
-`hosts/server/home/Vault/skills/` for the server and `layers/workstation/home/Vault/skills/` for the
+On every machine, `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault`
+(`barec-sidebar`). What barec knows about the machine is in `hosts/server/home/Vault/skills/` for the
+server, `hosts/droid/home/Vault/skills/` for droid and `layers/workstation/home/Vault/skills/` for the
 desktop and laptop. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
 release into `~/.local/bin`, and a timer runs it daily at 04:30, or at the next boot if the machine was
-off. This is the one thing not pinned here: publishing a release puts it on every one of those
-machines. On the server barec can use `sudo`; on the desktop and laptop `sudo` needs Alex's password,
+off. This is the one thing not pinned here: publishing a release puts it on every machine. On the server
+and droid barec can use `sudo`; on the desktop and laptop `sudo` needs Alex's password,
 so barec asks Alex to run such commands. `barec-update --rollback` restores the previous version and skips the bad
 one. Results are in `journalctl -t barec-update`. Run development builds from their checkout
 (`~/Projects/barec/build/barec`) instead of installing them.

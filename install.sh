@@ -106,6 +106,6 @@ fi
 echo
 case $host in
     server) echo "Done. From another terminal, check that this works: ssh $user@$name" ;;
-    droid) echo "Done. Open a new tab in the Terminal app; for Sway, run 'desktop' in it." ;;
+    droid) echo "Done. Open a new tab in the Terminal app." ;;
     *) echo "Done. Restart, then log in as $user on the first console: Sway starts." ;;
 esac

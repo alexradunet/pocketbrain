@@ -13,7 +13,7 @@ Where a change goes decides which machines get it:
 |---|---|
 | this machine only | `hosts/HOST/` (`HOST=` from `/etc/fleet.conf`) |
 | laptop and desktop | `layers/workstation/` |
-| every machine with Sway (also droid) | `layers/sway/` |
+| Sway and its programs (laptop and desktop) | `layers/sway/` |
 | every machine | `common/` |
 
 A file is in exactly one of them, never in two. Anything outside `hosts/HOST/` reaches other machines: say so to Alex,

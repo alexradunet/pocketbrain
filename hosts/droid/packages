@@ -1,6 +1,7 @@
-# Debian in Android's Terminal app: the common tools and Sway. Android has the clock, the
+# Debian in Android's Terminal app: the common tools, no Sway. Android has the clock, the
 # network, the sound and the screen, and lets nobody in from outside, so there is no SSH or
-# firewall. Its own services in here (ttyd, weston, ...) came with the image, and apply leaves
-# them alone.
+# firewall. Its own services in here (ttyd, forwarder-guest, weston, ...) came with the image,
+# and apply leaves them alone; weston is listed so that it stays: the Terminal app's display
+# needs it.
 
 weston

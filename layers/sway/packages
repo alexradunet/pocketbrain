@@ -1,5 +1,5 @@
-# Sway and the programs in it, for every machine with a screen. What the hardware needs is in
-# layers/workstation: Android has its own.
+# Sway and the programs in it, for the desktop and the laptop. What the hardware needs is in
+# layers/workstation.
 
 foot
 foot-themes

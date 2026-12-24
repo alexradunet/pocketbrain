@@ -1,6 +1,5 @@
 # Sway. Managed by fleet. Reload: Super+Shift+c
 # Debian's default config, with only what differs below. All keys: /etc/sway/config
-# On droid, Alt instead of Super.
 #   Super+Return terminal   Super+d run a program   Super+Shift+q close a window
 #   Super+Shift+b LibreWolf   Super+Escape lock   Super+Shift+e leave
 #   Super+] louder   Super+[ quieter   Super+\ mute   Super+Shift+\ next sound output

@@ -4,7 +4,7 @@ This repository configures every machine Alex runs, all on Debian 13:
 
 - **server**: headless, reached over SSH (an OVHcloud VPS).
 - **desktop** and **laptop**: Sway on their own hardware.
-- **droid**: Debian in the Terminal app of Alex's Android tablet, with Sway in a window.
+- **droid**: Debian in the Terminal app of Alex's Android tablet: the command line only, no Sway.
 
 `/etc/fleet.conf` says which one you are on (`HOST=`). `make` acts only on the machine it runs on. Unless Alex names
 another target, "update", "rebuild" and configuration requests mean that machine itself, not a VM or an image. Never
