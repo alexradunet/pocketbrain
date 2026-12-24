@@ -107,12 +107,10 @@ from the `fleet-panes` skill, and any other can be told to run `pane --help`.
 
 ## tmux
 
-An SSH login to the server lands in the tmux session `main`. `Ctrl+b s` picks another session, and
-`Ctrl+b :new -s NAME` makes one. `Ctrl+b d` detaches and closes the connection; everything keeps
-running. For a login without tmux: `ssh -t server sh`. It is set in `/etc/profile.d/tmux.sh`.
-
-In Sway, terminals open that machine's own `main` (`foot.ini`); `foot sh` from Super+d opens one without tmux. With the
-server's tmux inside it, `Ctrl+b` controls the outer one and `Ctrl+b Ctrl+b` the server's.
+tmux does not start by itself: run `tmux new -A -s main` to open or rejoin `main`. `Ctrl+b s` picks
+another session, and `Ctrl+b :new -s NAME` makes one. `Ctrl+b d` detaches; everything keeps running.
+With the server's tmux inside a local one, `Ctrl+b` controls the outer one and `Ctrl+b Ctrl+b` the
+server's.
 
 `tmux-persist` saves the sessions every 5 minutes, also while detached, and restores them when
 tmux next starts. `Ctrl+b Ctrl+s` saves at once. Saves are in `~/.local/share/tmux/resurrect`, and
