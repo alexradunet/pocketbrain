@@ -1,0 +1,43 @@
+#!/bin/sh
+# Runs ttyd (with the arguments given) on its own page plus touch-scroll.js, which makes a swipe
+# scroll programs that ask for the mouse, such as tmux. xterm.js, in ttyd's page, ignores swipes
+# while they do. The page is the one this ttyd serves, so it stays in step with the image.
+# If the page cannot be made, ttyd runs as it came: the Terminal app must always have a shell.
+ttyd=/usr/local/bin/ttyd
+js=/usr/local/share/ttyd/touch-scroll.js
+dir=/run/ttyd # ttyd_uds.service's RuntimeDirectory
+index=$dir/index.html
+
+build() {
+    sock=$dir/page.sock
+    rm -f "$sock" "$index" "$dir/page.html"
+    "$ttyd" -i "$sock" true >/dev/null 2>&1 &
+    pid=$!
+    n=0
+    while [ ! -S "$sock" ] && [ $n -lt 50 ]; do sleep 0.1; n=$((n + 1)); done
+    curl -sf --compressed --max-time 5 --unix-socket "$sock" http://localhost/ -o "$dir/page.html"
+    ok=$?
+    kill "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    rm -f "$sock"
+    [ "$ok" = 0 ] || return 1
+    # The script goes just before </body> (the page is minified: mid-line).
+    awk -v js="$js" '
+        !done && (i = index($0, "</body>")) {
+            printf "%s<script>\n", substr($0, 1, i - 1)
+            while ((getline l < js) > 0) print l
+            printf "</script>%s\n", substr($0, i)
+            done = 1; next
+        }
+        { print }
+        END { exit !done }' "$dir/page.html" > "$index.new" && mv -f "$index.new" "$index"
+    ok=$?
+    rm -f "$dir/page.html" "$index.new"
+    return $ok
+}
+
+if [ -r "$js" ] && build; then
+    exec "$ttyd" -I "$index" "$@"
+fi
+echo "ttyd-touch-scroll: could not make the page; ttyd runs without touch scrolling" >&2
+exec "$ttyd" "$@"
