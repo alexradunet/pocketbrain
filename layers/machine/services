@@ -2,3 +2,6 @@
 nftables.service
 ssh.service
 systemd-timesyncd.service
+
+# Daily: the latest barec release, into ~/.local/bin (barec-update)
+barec-update@%u.timer

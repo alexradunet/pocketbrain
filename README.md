@@ -37,6 +37,7 @@ creates `alex`, with the keys from <https://github.com/alexradunet.keys>. Before
 4. Restart, log in, and run the installer as above.
 5. Restart, and log in as `alex` on the first console: Sway starts. Join the Wi-Fi with `nmtui` in a terminal
    (Super+Return): NetworkManager has taken over.
+6. Run `barec-update`, or wait until 04:30. barec needs its API key in `~/.profile`, as on the server.
 
 **droid.** On Android 16 or so, on a device that supports it: Settings > System > Developer options > *Linux development
 environment*. Open the Terminal app and run the installer as above. The user is the one that is there, `droid`. Then
@@ -127,14 +128,16 @@ new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads t
 
 ## barec
 
-On the server, `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault` (`barec-sidebar`).
-What barec knows about the machine is in `hosts/server/home/Vault/skills/`. Edit it here:
-`make apply` copies it to `~/Vault/skills/`, where barec reads it.
+On the server, the desktop and the laptop (not droid), `Ctrl+b a` in tmux opens barec in a sidebar,
+working in `~/Vault` (`barec-sidebar`). What barec knows about the machine is in
+`hosts/server/home/Vault/skills/` for the server and `layers/workstation/home/Vault/skills/` for the
+desktop and laptop. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
-release into `~/.local/bin`, and a timer runs it daily at 04:30. This is the
-one thing not pinned here: publishing a release puts it on the server, where barec can
-use `sudo`. `barec-update --rollback` restores the previous version and skips the bad
+release into `~/.local/bin`, and a timer runs it daily at 04:30, or at the next boot if the machine was
+off. This is the one thing not pinned here: publishing a release puts it on every one of those
+machines. On the server barec can use `sudo`; on the desktop and laptop `sudo` needs Alex's password,
+so barec asks Alex to run such commands. `barec-update --rollback` restores the previous version and skips the bad
 one. Results are in `journalctl -t barec-update`. Run development builds from their checkout
 (`~/Projects/barec/build/barec`) instead of installing them.
 

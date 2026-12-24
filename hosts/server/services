@@ -1,5 +1,4 @@
-# Daily: notes in the inbox about what needs attention, and the latest barec.
-barec-update@%u.timer
+# Daily: notes in the inbox about what needs attention.
 fleet-check@%u.timer
 
 # The image's own: network from cloud-init, DNS, security updates
