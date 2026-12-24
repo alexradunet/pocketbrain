@@ -98,6 +98,8 @@ names "$tmp/world" > "$tmp/names"
 
 ### Packages #################################################################
 
+# Signing keys first: apk rejects a repository whose key it does not have.
+for f in $(cd "$WANT/rootfs" && find etc/apk/keys -type f | sort); do sync_file "$f" || :; done
 sync_file etc/apk/repositories || :
 
 sort -u /etc/apk/world > "$tmp/world.now"

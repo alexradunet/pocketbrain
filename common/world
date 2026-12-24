@@ -26,3 +26,6 @@ nano
 tar
 tmux
 xz
+
+# AI; from Anthropic's own repository, in each machine's /etc/apk/repositories
+claude-code

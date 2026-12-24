@@ -73,6 +73,12 @@ use `doas`. `barec-update --rollback` restores the previous version and skips th
 one. Results are in `/var/log/messages`. Run development builds from their checkout
 (`~/Projects/barec/build/barec`) instead of installing them.
 
+## Claude Code
+
+Both machines get `claude-code` from Anthropic's signed apk repository, `stable` channel, about
+a week behind the newest release. It does not update itself: `doas apk upgrade -U` does. Its
+signing key is in `common/rootfs/etc/apk/keys/`. Log in once per machine by running `claude`.
+
 ## Safety
 
 Apply refuses to run if the result could lock you out: `alex` has no authorized
