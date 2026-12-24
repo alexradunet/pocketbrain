@@ -62,11 +62,14 @@ include command lines but not scrollback. Which programs start again is set in `
 The work is done by a copy of [tmux-resurrect](https://github.com/tmux-plugins/tmux-resurrect) at
 `cff343c`, in `common/rootfs/usr/local/share/`, with one fix: panes without a title (PR 583).
 
-## SSH logins on balaur
+## The tmux session main
 
-An SSH login lands in the tmux session `main`. `Ctrl+b s` picks another session, and
+An SSH login to balaur lands in the tmux session `main`. `Ctrl+b s` picks another session, and
 `Ctrl+b :new -s NAME` makes one. `Ctrl+b d` detaches and closes the connection; everything keeps
 running. For a login without tmux: `ssh -t balaur sh`. It is set in `/etc/profile.d/tmux.sh`.
+
+On zmeu, terminals open zmeu's own `main` (`foot.ini`); `foot sh` from Super+d opens one without tmux.
+With balaur's tmux inside zmeu's, `Ctrl+b` controls zmeu's and `Ctrl+b Ctrl+b` balaur's.
 
 ## Inbox
 
