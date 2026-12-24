@@ -1,13 +1,13 @@
 ---
 name: pocketbrain
-description: What pocketbrain is (Alex's Alpine VPS, the machine you run on when `hostname` says pocketbrain), where
+description: What balaur is (Alex's Alpine VPS, the machine you run on when `hostname` says balaur), where
   things are and what to ask first. Read before any task about this machine, its config, software or files.
 ---
-# pocketbrain
+# balaur
 
 Alex's OVHcloud VPS: Alpine Linux (musl, BusyBox, OpenRC, apk), reached over SSH, in tmux. No systemd, no GUI, no
 sudo. You run as `alex`; root is `doas -n COMMAND`, without a password, and logged in `/var/log/messages`.
-Only when `hostname` prints `pocketbrain`: Alex's other machines are different systems.
+Only when `hostname` prints `balaur`: Alex's other machines are different systems.
 
 ## Before you act
 
@@ -52,5 +52,5 @@ Never put a secret in a repo, in the Vault or in your memory.
 
 ## Changing these skills
 
-`pocketbrain*` skills are copied from `home/Vault/skills/` in the repo, under `hosts/pocketbrain/` or `common/`. Edit them there and apply; an edit
+`pocketbrain*` skills are copied from `home/Vault/skills/` in the repo, under `hosts/balaur/` or `common/`. Edit them there and apply; an edit
 in `~/Vault/skills` is overwritten.

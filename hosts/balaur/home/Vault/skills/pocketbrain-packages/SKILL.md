@@ -1,9 +1,9 @@
 ---
 name: pocketbrain-packages
-description: Find, install, remove, explain or update software on pocketbrain with apk. Use when a command is missing,
+description: Find, install, remove, explain or update software on balaur with apk. Use when a command is missing,
   Alex wants a program, or updates, a new kernel or a reboot come up.
 ---
-# Packages on pocketbrain (apk)
+# Packages on balaur (apk)
 
 First ask whether something installed already does the job. Alex counts every package as a cost.
 
@@ -19,7 +19,7 @@ Programs built for glibc usually do not run here (musl): look for a static or mu
 
 ## Install and remove
 
-Add or delete the line in `hosts/pocketbrain/world` and apply (`pocketbrain-change`). A package from a plain `apk add` is removed by the
+Add or delete the line in `hosts/balaur/world` and apply (`pocketbrain-change`). A package from a plain `apk add` is removed by the
 next `make apply`. Nothing from outside Alpine's own repositories without Alex's yes, and never `curl ... | sh`.
 
 ## Update

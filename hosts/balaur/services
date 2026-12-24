@@ -1,4 +1,4 @@
-# Services only pocketbrain runs, on top of common/services.
+# Services only balaur runs, on top of common/services.
 
 sysinit hwdrivers
 sysinit mdev

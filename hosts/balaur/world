@@ -1,4 +1,4 @@
-# Packages only pocketbrain has, on top of common/world.
+# Packages only balaur has, on top of common/world.
 
 # Virtual machine and boot
 ifupdown-ng

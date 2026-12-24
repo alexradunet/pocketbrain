@@ -1,9 +1,9 @@
 ---
 name: pocketbrain-diagnose
-description: Find out why something on pocketbrain is broken, slow, full, unreachable or restarted. Use for any "why"
+description: Find out why something on balaur is broken, slow, full, unreachable or restarted. Use for any "why"
   question about the machine, or an error that pocketbrain-status shows.
 ---
-# Diagnose pocketbrain
+# Diagnose balaur
 
 Look before you change anything. Change one thing at a time. Keep what you found apart from what you think.
 

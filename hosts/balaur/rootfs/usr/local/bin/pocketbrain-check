@@ -31,7 +31,7 @@ fi
 touch "$dir/seen"
 if [ -n "$(comm -13 "$dir/seen" "$tmp/keys")" ]; then
     {
-        echo "# pocketbrain needs you, $(date '+%F %R')"
+        echo "# balaur needs you, $(date '+%F %R')"
         echo
         cat "$tmp/open"
         for s in Updates Errors; do

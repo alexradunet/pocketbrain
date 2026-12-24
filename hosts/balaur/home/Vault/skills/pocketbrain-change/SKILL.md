@@ -1,12 +1,12 @@
 ---
 name: pocketbrain-change
-description: Make a lasting change to pocketbrain (a config file, package, service, script or cron job) through its git
+description: Make a lasting change to balaur (a config file, package, service, script or cron job) through its git
   repo and `make apply`. Use for any change that should survive a rebuild.
 ---
-# A lasting change to pocketbrain
+# A lasting change to balaur
 
 The host is made to match `~/Projects/alpine-fleet`. Edit the repo, preview, apply, check, commit.
-Paths below are inside `hosts/pocketbrain/`. What the laptop should have too goes at the same path in `common/`
+Paths below are inside `hosts/balaur/`. What the laptop should have too goes at the same path in `common/`
 instead, never in both. `hosts/zmeu/` is the laptop: leave it alone unless Alex asks.
 
 1. `pocketbrain-status`. If there is already drift or uncommitted work, tell Alex before adding to it.

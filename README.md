@@ -2,7 +2,7 @@
 
 The declarative configuration of Alex's own fleet of Alpine 3.25 machines, administered as `alex` with `doas`:
 
-- **pocketbrain**: this OVHcloud VPS. It is not a nested VM or an image; see `AGENTS.md`.
+- **balaur**: this OVHcloud VPS. It is not a nested VM or an image; see `AGENTS.md`.
 - **zmeu**: the laptop: the same tools, with Sway and LibreWolf.
 
 ## The desired state is data
@@ -63,7 +63,7 @@ new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads t
 ## barec
 
 `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault` (`barec-sidebar`).
-What barec knows about this machine is in `hosts/pocketbrain/home/Vault/skills/`. Edit it here:
+What barec knows about this machine is in `hosts/balaur/home/Vault/skills/`. Edit it here:
 `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
@@ -89,12 +89,12 @@ your session open and test a new login after SSH or firewall changes.
 Apply never upgrades the system as a whole or reboots. To install updates within
 the current release: `doas apk upgrade -U`.
 
-## Rebuilding pocketbrain from a fresh Alpine 3.25 VPS
+## Rebuilding balaur from a fresh Alpine 3.25 VPS
 
 1. Create `alex` in group `wheel`, with an SSH key in `authorized_keys`.
 2. Install `doas` and `git`, and allow `permit nopass :wheel` in `/etc/doas.d/`.
 3. Clone this repository to `/home/alex/Projects/alpine-fleet`.
-4. Set the name that selects the configuration: `doas hostname pocketbrain`.
+4. Set the name that selects the configuration: `doas hostname balaur`.
 5. Run `./scripts/apply.sh --check`, review it, then run `./scripts/apply.sh`.
 6. As `alex`, run `barec-update` to install barec.
 
@@ -110,7 +110,7 @@ This erases the laptop. Start from the Alpine 3.25 USB stick, log in as `root`, 
 4. Log in as `alex` on the first console: Sway starts. Join the Wi-Fi with `nmtui` in a terminal
    (Super+Return): NetworkManager has taken over.
 
-SSH then takes keys only. Later changes go through `make plan` and `make apply`, as on pocketbrain.
+SSH then takes keys only. Later changes go through `make plan` and `make apply`, as on balaur.
 To replace the desktop itself, use a text console (Ctrl+Alt+F3), not a terminal inside it.
 
 ## Deliberately not managed
