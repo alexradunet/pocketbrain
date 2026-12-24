@@ -20,7 +20,7 @@ echo fleet-check@nobody.timer >> /var/lib/fleet/services  # service whose line w
 systemctl -q enable --now fleet-check@nobody.timer
 set -- 'file /etc/tmux.conf' 'file /etc/profile.d/editor.sh' 'file /etc/localtime' "file $helix" \
     'remove packages: tree' 'disable service fleet-check@nobody.timer'
-if [ "$ROLE" != android ]; then
+if [ "$HOST" != droid ]; then
     systemctl -q disable systemd-timesyncd       # disabled service
     systemctl stop systemd-timesyncd             # stopped service
     nft add chain inet filter drift_test         # runtime firewall

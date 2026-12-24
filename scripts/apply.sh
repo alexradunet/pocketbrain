@@ -1,8 +1,8 @@
 #!/bin/sh
-# Converge this Debian machine to common/ plus its role plus hosts/<its hostname>/.
+# Converge this Debian machine to common/ plus hosts/HOST/ and the layers that includes.
 #   apply.sh          apply, then prove convergence
 #   apply.sh --check  report drift only; exit 2 if there is any
-# /etc/fleet.conf, written by install.sh, says which role and user this machine has.
+# /etc/fleet.conf, written by install.sh, says which host this is, and whose.
 set -eu
 umask 022
 export LC_ALL=C DEBIAN_FRONTEND=noninteractive
@@ -20,7 +20,7 @@ case "$#:${1:-}" in
     *) echo "Usage: $0 [--check]" >&2; exit 1 ;;
 esac
 
-ROLE='' FLEET_USER=''
+HOST='' FLEET_USER=''
 [ -f /etc/fleet.conf ] || fail "no /etc/fleet.conf: set this machine up with install.sh"
 . /etc/fleet.conf
 case $FLEET_USER in '' | root | *[!a-z0-9_-]*) fail "/etc/fleet.conf: bad FLEET_USER '$FLEET_USER'" ;; esac
@@ -44,7 +44,7 @@ change() { DRIFT=1; echo "* $*"; [ "$CHECK" = 0 ]; }
 apt() { apt-get -q -y -o APT::Install-Recommends=false -o DPkg::Lock::Timeout=300 \
     -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"; }
 
-"$ROOT/scripts/merge.sh" "$ROLE" "$(hostname)" "$WANT" || exit 1
+"$ROOT/scripts/merge.sh" "$HOST" "$WANT" || exit 1
 
 ### Files ####################################################################
 
@@ -154,8 +154,8 @@ fi
 # Services go before the packages that hold them.
 touch "$tmp/ours"
 if [ -f "$STATE/services" ]; then sort -u "$STATE/services" > "$tmp/ours"; fi
-sed "s/%u/$FLEET_USER/g" "$WANT/services" | sort -u > "$tmp/services"
-for s in $(comm -13 "$tmp/services" "$tmp/ours"); do
+sed "s/%u/$FLEET_USER/g" "$WANT/services" | sort -u > "$tmp/units"
+for s in $(comm -13 "$tmp/units" "$tmp/ours"); do
     if change "disable service $s"; then
         if systemctl cat "$s" >/dev/null 2>&1; then systemctl disable --now "$s"; fi
         grep -Fvx -- "$s" "$STATE/services" > "$STATE/services.new" || :
@@ -225,7 +225,7 @@ if [ "$sysctl_changed" = 1 ]; then systemctl restart systemd-sysctl.service; fi
 if [ "$units_changed" = 1 ]; then
     systemctl daemon-reload
     # A running timer keeps its old schedule otherwise.
-    for s in $(grep '\.timer$' "$tmp/services"); do systemctl try-restart "$s"; done
+    for s in $(grep '\.timer$' "$tmp/units"); do systemctl try-restart "$s"; done
 fi
 if [ "$fonts_changed" = 1 ] && has fc-cache; then fc-cache -f; fi
 
@@ -241,7 +241,7 @@ fi
 
 # Debian enables a package's services when it is installed. Listed ones must be on; those that
 # fleet turned on are turned off again when their line goes.
-for s in $(cat "$tmp/services"); do
+for s in $(cat "$tmp/units"); do
     if ! systemctl is-enabled -q "$s" 2>/dev/null; then
         if change "enable service $s"; then systemctl enable "$s"; fi
     fi
@@ -249,7 +249,7 @@ for s in $(cat "$tmp/services"); do
         if change "start service $s"; then systemctl start "$s"; fi
     fi
 done
-if [ "$CHECK" = 0 ]; then cp "$tmp/services" "$STATE/services"; fi
+if [ "$CHECK" = 0 ]; then cp "$tmp/units" "$STATE/services"; fi
 
 ### Result ###################################################################
 

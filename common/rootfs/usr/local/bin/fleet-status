@@ -16,7 +16,7 @@ flag() { todo="$todo- $1
 journal() { sudo -n journalctl -q --no-pager -o short --since '2 days ago' "$@" 2>/dev/null; }
 
 . /etc/os-release
-printf '%s# %s%s (%s), %s\n' "$H" "$(hostname)" "$N" "$ROLE" "$(date '+%F %R %Z')"
+printf '%s# %s%s (%s), %s\n' "$H" "$(hostname)" "$N" "$HOST" "$(date '+%F %R %Z')"
 printf '%s, kernel %s, %s\n' "$PRETTY_NAME" "$(uname -r)" "$(uptime -p)"
 
 h "Services"
@@ -57,7 +57,7 @@ echo "package index is $age days old"
 [ "$age" -lt 7 ] || flag "package index is $age days old (sudo apt update)"
 # Android's guest runs a kernel that Android brings: nothing in /boot to compare with.
 newest=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's|.*/vmlinuz-||' | sort -V | tail -n 1)
-if [ "$ROLE" != android ] && [ -n "$newest" ] && [ "$newest" != "$(uname -r)" ]; then
+if [ "$HOST" != droid ] && [ -n "$newest" ] && [ "$newest" != "$(uname -r)" ]; then
     echo "installed kernel: $newest"; flag "a newer kernel is installed: reboot to use it"; fi
 
 h "Repo ($REPO)"

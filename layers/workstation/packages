@@ -1,0 +1,37 @@
+# A computer with a screen of its own, as opposed to Android's window: desktop and laptop.
+
+# Firmware, for whichever hardware this is
+firmware-amd-graphics
+firmware-atheros
+firmware-intel-graphics
+firmware-iwlwifi
+firmware-mediatek
+firmware-misc-nonfree
+firmware-realtek
+firmware-sof-signed
+
+# Wi-Fi (`nmtui`) and Bluetooth (`bluetoothctl`)
+bluez
+network-manager
+wireless-regdb
+wpasupplicant
+
+# Login session, screen lock and brightness keys
+brightnessctl
+dbus-user-session
+libpam-systemd
+polkitd
+swayidle
+swaylock
+
+# Graphics
+libgl1-mesa-dri
+mesa-va-drivers
+mesa-vulkan-drivers
+
+# Sound; libspa-0.2-bluetooth is for Bluetooth headphones and speakers
+libspa-0.2-bluetooth
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber

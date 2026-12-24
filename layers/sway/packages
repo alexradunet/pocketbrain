@@ -1,0 +1,26 @@
+# Sway and the programs in it, for every machine with a screen. What the hardware needs is in
+# layers/workstation: Android has its own.
+
+foot
+foot-themes
+grim
+i3status
+playerctl
+pulseaudio-utils
+slurp
+sway
+swaybg
+wl-clipboard
+wmenu
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+xwayland
+
+# Fonts. The icons are in rootfs/usr/local/share/fonts: Debian has no Nerd Font.
+fontconfig
+fonts-dejavu
+fonts-jetbrains-mono
+fonts-noto-color-emoji
+
+# LibreWolf, from its own repository, in rootfs/etc/apt/sources.list.d
+librewolf

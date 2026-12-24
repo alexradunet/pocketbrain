@@ -1,6 +1,0 @@
-# A machine of our own, real or virtual, as opposed to Android's guest: it has SSH, a firewall
-# and a clock to keep. Not installed by itself: server, desktop and laptop include it.
-
-nftables
-openssh-server
-systemd-timesyncd

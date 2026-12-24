@@ -1,0 +1,6 @@
+# A machine of its own, real or virtual, as opposed to Android's guest: it has SSH, a firewall
+# and a clock to keep.
+
+nftables
+openssh-server
+systemd-timesyncd
