@@ -1,5 +1,7 @@
 # Status bar on zmeu. Managed by /home/alex/Projects/alpine-fleet.
+# Run by /usr/local/bin/bar-status, which fills in @out@ and handles clicks.
 general {
+    output_format = "i3bar"
     colors = true
     color_good = "#a6e3a1"
     color_degraded = "#f9e2af"
@@ -14,10 +16,12 @@ wireless _first_ {
     format_up = "wifi %essid%quality"
     format_down = "wifi off"
 }
+# Through PipeWire's ALSA side: Alpine's i3status is built without PulseAudio.
 volume master {
-    device = "pulse"
-    format = "vol %volume"
-    format_muted = "muted"
+    device = "default"
+    mixer = "Master"
+    format = "@out@ %volume"
+    format_muted = "@out@ muted"
 }
 battery all {
     format = "bat %percentage %status"

@@ -40,7 +40,7 @@ mesa-va-gallium
 mesa-vulkan-ati
 
 # Sound; wireplumber has the `wpctl` behind the volume keys (/usr/local/bin/volume);
-# pulseaudio-utils has `pactl`, which Alpine's default Sway config calls;
+# pulseaudio-utils has the `pactl` it switches sound outputs with;
 # pipewire-spa-bluez is for Bluetooth headphones and speakers
 pipewire
 pipewire-alsa

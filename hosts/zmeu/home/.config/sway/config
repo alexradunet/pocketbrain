@@ -2,7 +2,7 @@
 # Alpine's default config, with only what differs below. All keys: /etc/sway/config
 #   Super+Return terminal   Super+d run a program   Super+Shift+q close a window
 #   Super+Shift+b LibreWolf   Super+Escape lock   Super+Shift+e leave
-#   Super+] louder   Super+[ quieter   Super+\ mute
+#   Super+] louder   Super+[ quieter   Super+\ mute   Super+Shift+\ next sound output
 include /etc/sway/config
 
 set $lock swaylock -f -c 1e1e2e
@@ -11,10 +11,13 @@ bindsym $mod+Shift+b exec librewolf
 bindsym $mod+Escape exec $lock
 
 # Volume: Super+] up, Super+[ down, Super+\ mute, and the keyboard's own volume keys.
-# The bar shows it as "vol 65%" or "muted".
+# Super+Shift+\ switches to the next sound output (speakers, monitor, headphones...).
+# The bar shows the output and its volume, "Speakers 65%"; on that text, click for the
+# next output, right click to mute, wheel for louder and quieter.
 bindsym --locked $mod+bracketright exec volume up
 bindsym --locked $mod+bracketleft exec volume down
 bindsym --locked $mod+backslash exec volume mute
+bindsym --locked $mod+Shift+backslash exec volume next
 bindsym --locked --no-warn XF86AudioRaiseVolume exec volume up
 bindsym --locked --no-warn XF86AudioLowerVolume exec volume down
 bindsym --locked --no-warn XF86AudioMute exec volume mute
@@ -43,9 +46,9 @@ gaps inner 6
 default_border pixel 2
 client.focused #cba6f7 #1e1e2e #cdd6f4 #cba6f7 #cba6f7
 
-# The bar of the default config
+# The bar of the default config; bar-status is i3status plus clicks on the volume
 bar bar-0 {
-    status_command i3status
+    status_command bar-status
     font pango:JetBrainsMono Nerd Font 10
     colors {
         statusline #cdd6f4
