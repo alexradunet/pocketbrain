@@ -9,6 +9,5 @@ boot lvm
 default bluetooth
 default cgroups
 default dbus
-default gdm
 default networkmanager
 default udev-postmount

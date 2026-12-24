@@ -2,7 +2,7 @@
 
 **pocketbrain is this OVHcloud VPS itself.** Unless the user explicitly names another target, OS updates, host configuration changes, and "rebuild" requests refer to this running Alpine Linux host—not a nested QEMU VM or a reusable VM image.
 
-The repository also holds `zmeu`, Alex's laptop (Alpine, GNOME). It is a separate machine: `make` acts only on the machine it runs on, chosen by hostname. Never apply one machine's configuration to the other.
+The repository also holds `zmeu`, Alex's laptop (Alpine, Sway). It is a separate machine: `make` acts only on the machine it runs on, chosen by hostname. Never apply one machine's configuration to the other.
 
 Work from this repository, `/home/alex/Projects/pocketbrain`:
 

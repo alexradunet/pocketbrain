@@ -3,7 +3,7 @@
 Declarative configuration for Alex's Alpine 3.25 machines, administered as `alex` with `doas`:
 
 - **pocketbrain**: this OVHcloud VPS. It is not a nested VM or an image; see `AGENTS.md`.
-- **zmeu**: the laptop, with GNOME.
+- **zmeu**: the laptop: the same tools, with Sway and LibreWolf.
 
 ## The desired state is data
 
@@ -99,11 +99,13 @@ This erases the laptop. Start from the Alpine 3.25 USB stick, log in as `root`, 
 1. `setup-interfaces -r`, to get online.
 2. `setup-alpine -f https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/answers`.
    Create the user `alex`. The disk and its swap are encrypted. Restart without the stick.
-3. As `root`: `wget https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/install.sh`
-   and `sh install.sh`. It installs GNOME, clones this repository, shows the plan, asks, applies, restarts.
-4. Log in and join the Wi-Fi again from the GNOME menu: NetworkManager has taken over.
+3. As `root`: `wget -O install.sh https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/install.sh`
+   and `sh install.sh`. It clones this repository, shows the plan, asks, applies, restarts.
+4. Log in as `alex` on the first console: Sway starts. Join the Wi-Fi with `nmtui` in a terminal
+   (Super+Return): NetworkManager has taken over.
 
 SSH then takes keys only. Later changes go through `make plan` and `make apply`, as on pocketbrain.
+To replace the desktop itself, use a text console (Ctrl+Alt+F3), not a terminal inside it.
 
 ## Deliberately not managed
 

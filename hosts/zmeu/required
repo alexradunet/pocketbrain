@@ -5,7 +5,6 @@ cryptsetup
 doas
 e2fsprogs
 eudev
-gdm
 grub-efi
 linux-firmware-amdgpu
 linux-lts
@@ -13,10 +12,11 @@ lvm2
 networkmanager
 nftables
 openssh
+sway
+util-linux-login
 sysinit udev
 boot lvm
 default dbus
-default gdm
 default networkmanager
 default nftables
 default sshd

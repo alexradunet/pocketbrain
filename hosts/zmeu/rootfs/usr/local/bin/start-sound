@@ -1,0 +1,7 @@
+#!/bin/sh
+# PipeWire and its helpers, for the Sway session. The helpers need PipeWire's socket first.
+pipewire &
+n=0
+until [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] || [ $n -ge 50 ]; do sleep 0.1; n=$((n + 1)); done
+wireplumber &
+exec pipewire-pulse

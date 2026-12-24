@@ -106,6 +106,15 @@ add=$(comm -23 "$tmp/world" "$tmp/world.now" | xargs)
 del=$(comm -13 "$tmp/names" "$tmp/names.now" | xargs)
 # Word splitting is intended: package names contain no whitespace.
 if [ -n "$add" ] && change "install packages: $add"; then apk add -U $add; fi
+# Services go before the packages that hold their scripts, but after the installs, which need the network.
+(cd /etc/runlevels && find * -type l) | sort > "$tmp/services.now"
+for e in $(comm -13 "$tmp/services" "$tmp/services.now"); do
+    if change "disable service $e"; then
+        rc-update del "${e#*/}" "${e%%/*}"
+        # Stop it too, unless it only moved to another runlevel.
+        grep -q "/${e#*/}\$" "$tmp/services" || rc-service --ifexists --ifstarted "${e#*/}" stop
+    fi
+done
 if [ -n "$del" ] && change "remove packages: $del"; then apk del $del; fi
 
 ### Validate access-critical files before installing them ####################
@@ -167,14 +176,6 @@ fi
 
 ### Services #################################################################
 
-(cd /etc/runlevels && find * -type l) | sort > "$tmp/services.now"
-for e in $(comm -13 "$tmp/services" "$tmp/services.now"); do
-    if change "disable service $e"; then
-        rc-update del "${e#*/}" "${e%%/*}"
-        # Stop it too, unless it only moved to another runlevel.
-        grep -q "/${e#*/}\$" "$tmp/services" || rc-service --ifexists --ifstarted "${e#*/}" stop
-    fi
-done
 for e in $(comm -23 "$tmp/services" "$tmp/services.now"); do
     if change "enable service $e"; then rc-update add "${e#*/}" "${e%%/*}"; fi
 done

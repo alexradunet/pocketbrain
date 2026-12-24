@@ -1,7 +1,7 @@
 #!/bin/sh
 # Turn a fresh Alpine install on zmeu into the laptop described in this repository.
-# Once, as root, after the first boot:
-#   wget https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/install.sh
+# As root on a text console, after the first boot. It can be run again:
+#   wget -O install.sh https://raw.githubusercontent.com/alexradunet/pocketbrain/main/hosts/zmeu/install.sh
 #   sh install.sh
 set -eu
 url=https://github.com/alexradunet/pocketbrain.git
@@ -17,6 +17,12 @@ if ! { command -v cryptsetup && cryptsetup status root; } >/dev/null 2>&1; then
     yes "The disk does not look encrypted. Continue anyway?" || exit 1
 fi
 
+# From a desktop's terminal, apply would end that desktop, and itself with it.
+case $(tty) in
+    /dev/tty[0-9]*) ;;
+    *) fail "run this on a text console: Ctrl+Alt+F3, log in as root" ;;
+esac
+
 setup-apkrepos -o
 apk add -U git make
 if [ -d "$repo" ]; then
@@ -25,8 +31,6 @@ else
     su alex -c "mkdir -p ${repo%/*} && git clone $url $repo"
 fi
 
-BROWSER=librewolf setup-desktop gnome
-
 rc=0; "$repo/scripts/apply.sh" --check || rc=$?
 case $rc in
     0) echo "Nothing left to do."; exit ;;
@@ -34,8 +38,6 @@ case $rc in
     *) fail "the plan failed; nothing was applied" ;;
 esac
 echo
-echo "The login screen may appear before this is done. Leave it: the laptop restarts by itself."
-echo "If it has not after a few minutes, press Ctrl+Alt+F1 to read what went wrong."
 yes "Apply the plan above, then restart?" || exit 1
 "$repo/scripts/apply.sh"
 reboot

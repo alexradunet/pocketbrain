@@ -16,108 +16,55 @@ linux-firmware-other
 linux-firmware-rtl_bt
 linux-lts
 
-# Wi-Fi and Bluetooth
+# Wi-Fi (`nmtui`) and Bluetooth (`bluetoothctl`)
 bluez
 iw
 networkmanager
+networkmanager-tui
+networkmanager-wifi
 wireless-regdb
 wpa_supplicant
 
-# Hardware, graphics and sessions
-bolt
-dbus-x11
+# Devices and login sessions; util-linux-login registers a text login with elogind
+dbus
 elogind
 eudev
-iio-sensor-proxy
-mesa
-mesa-dri-gallium
 polkit-elogind
-polkit-gnome
 udev-init-scripts
 udev-init-scripts-openrc
-udisks2
+util-linux-login
 
-# GNOME, as installed by `setup-desktop gnome`
-adwaita-fonts
-baobab
-decibels
-epiphany
-gcr-ssh-agent
-gdm
-gnome-backgrounds
-gnome-browser-connector
-gnome-calculator
-gnome-calendar
-gnome-characters
-gnome-clocks
-gnome-connections
-gnome-console
-gnome-contacts
-gnome-control-center
-gnome-disk-utility
-gnome-extensions-app
-gnome-font-viewer
-gnome-initial-setup
-gnome-keyring
-gnome-maps
-gnome-music
-gnome-online-accounts
-gnome-remote-desktop
-gnome-shell
-gnome-shell-extensions
-gnome-software
-gnome-software-plugin-apk2
-gnome-system-monitor
-gnome-text-editor
-gnome-tour
-gnome-tweaks
-gnome-user-docs
-gnome-user-share
-gnome-weather
-grilo
-grilo-plugins
-gsettings-desktop-schemas
-gst-plugins-bad
-gst-plugins-base
-gst-plugins-good
-gst-thumbnailers
-gvfs
-gvfs-afc
-gvfs-avahi
-gvfs-cdda
-gvfs-dav
-gvfs-fuse
-gvfs-goa
-gvfs-gphoto2
-gvfs-mtp
-gvfs-nfs
-gvfs-smb
-localsearch
-loupe
-nautilus
-papers
-pinentry-gnome
-showtime
-simple-scan
-snapshot
-sushi
-tinysparql
-xdg-desktop-portal-gnome
-xdg-desktop-portal-gtk
-xdg-user-dirs
-yelp
-
-# Apps
-librewolf
-
-# Added here; not yet requested on zmeu on 2026-12-24
-# Vulkan and video decoding for the AMD GPU, and sound
+# Graphics: AMD
+mesa-dri-gallium
 mesa-va-gallium
 mesa-vulkan-ati
+
+# Sound; pulseaudio-utils has the `pactl` behind the volume keys
 pipewire
 pipewire-alsa
 pipewire-pulse
+pulseaudio-utils
 wireplumber
-# Steam and other glibc apps
-flatpak
-gnome-software-plugin-flatpak
+
+# Sway
+brightnessctl
+font-dejavu
+font-jetbrains-mono-nerd
+font-noto-emoji
+foot
+foot-themes
+grim
+i3status
+playerctl
+sway
+swaybg
+swayidle
+swaylock
+wl-clipboard
+wmenu
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+xwayland
+
+# Apps
+librewolf
