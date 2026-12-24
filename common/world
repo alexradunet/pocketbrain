@@ -19,6 +19,7 @@ openssh-client
 bash
 curl
 git
+github-cli
 helix
 helix-tree-sitter-vendor
 make
