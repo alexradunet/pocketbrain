@@ -1,0 +1,28 @@
+# Packages every machine has. Each machine's own are in hosts/<hostname>/world; together
+# they are exactly what /etc/apk/world should contain. Unlisted packages are REMOVED by
+# `make apply`. Dependencies are resolved by apk; list only what you want.
+
+# Base system
+alpine-base
+busybox-mdev-openrc
+e2fsprogs
+openssl
+tzdata
+
+# Access and network
+doas
+nftables
+openssh
+openssh-client
+
+# Admin tools
+bash
+curl
+git
+helix
+helix-tree-sitter-vendor
+make
+nano
+tar
+tmux
+xz

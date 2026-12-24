@@ -1,0 +1,11 @@
+# Services only pocketbrain runs, on top of common/services.
+
+sysinit hwdrivers
+sysinit mdev
+
+boot tiny-cloud-boot
+
+default acpid
+default tiny-cloud-early
+default tiny-cloud-final
+default tiny-cloud-main

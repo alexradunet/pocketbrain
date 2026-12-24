@@ -1,0 +1,19 @@
+# Apply refuses to run if one of these is missing from the merged lists.
+# One word is a package, two are <runlevel> <service>.
+alpine-base
+doas
+e2fsprogs
+eudev
+gdm
+grub-efi
+linux-firmware-amdgpu
+linux-lts
+networkmanager
+nftables
+openssh
+sysinit udev
+default dbus
+default gdm
+default networkmanager
+default nftables
+default sshd

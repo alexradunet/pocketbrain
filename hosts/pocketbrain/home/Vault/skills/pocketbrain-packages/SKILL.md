@@ -19,7 +19,7 @@ Programs built for glibc usually do not run here (musl): look for a static or mu
 
 ## Install and remove
 
-Add or delete the line in `world` and apply (`pocketbrain-change`). A package from a plain `apk add` is removed by the
+Add or delete the line in `hosts/pocketbrain/world` and apply (`pocketbrain-change`). A package from a plain `apk add` is removed by the
 next `make apply`. Nothing from outside Alpine's own repositories without Alex's yes, and never `curl ... | sh`.
 
 ## Update

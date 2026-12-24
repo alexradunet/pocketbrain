@@ -1,12 +1,12 @@
 #!/bin/sh
-# Converge this Alpine host to ./world, ./services, ./rootfs and ./home.
+# Converge this Alpine host to common/ plus hosts/<its hostname>/.
 #   apply.sh          apply, then prove convergence
 #   apply.sh --check  report drift only; exit 2 if there is any
 set -eu
 umask 022
 export LC_ALL=C
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-[ "$(id -u)" -eq 0 ] || exec doas -n "$ROOT/scripts/apply.sh" "$@"
+[ "$(id -u)" -eq 0 ] || exec doas "$ROOT/scripts/apply.sh" "$@"
 
 case "$#:${1:-}" in
     0:) CHECK=0 ;;
@@ -17,6 +17,8 @@ esac
 DRIFT=0
 BACKUP=/var/backups/pocketbrain/$(date +%Y%m%d-%H%M%S)
 tmp=$(mktemp -d)
+chmod 755 "$tmp" # alex copies his own files from it
+WANT=$tmp # the merged desired state: world, services, rootfs/, home/
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
@@ -24,10 +26,10 @@ fail() { echo "Error: $*" >&2; exit 1; }
 has() { command -v "$1" >/dev/null 2>&1; }
 # Report a difference. Succeeds only when it should also be fixed.
 change() { DRIFT=1; echo "* $*"; [ "$CHECK" = 0 ]; }
-# Print a list file without comments or blank lines, fields joined by "/".
-entries() { sed 's/#.*//' "$1" | awk 'NF { $1 = $1; gsub(" ", "/"); print }' | sort -u; }
 # Strip version and repository constraints: foo~1.2@edge -> foo
 names() { sed 's/[@<>=~].*//' "$1" | sort -u; }
+
+"$ROOT/scripts/merge.sh" "$(hostname)" "$WANT" || exit 1
 
 ### Files ####################################################################
 
@@ -35,12 +37,12 @@ names() { sed 's/[@<>=~].*//' "$1" | sort -u; }
 mode_of() {
     case $1 in
         etc/doas.d/*|etc/crontabs/*) echo 600 ;;
-        *) if [ -x "$ROOT/rootfs/$1" ]; then echo 755; else echo 644; fi ;;
+        *) if [ -x "$WANT/rootfs/$1" ]; then echo 755; else echo 644; fi ;;
     esac
 }
 
 in_sync() { # path relative to /
-    src=$ROOT/rootfs/$1
+    src=$WANT/rootfs/$1
     if [ -L "$src" ]; then
         [ -L "/$1" ] && [ "$(readlink "$src")" = "$(readlink "/$1")" ]
     else
@@ -51,7 +53,7 @@ in_sync() { # path relative to /
 
 sync_file() { # path relative to /; succeeds only if it was changed
     if in_sync "$1"; then return 1; fi
-    src=$ROOT/rootfs/$1
+    src=$WANT/rootfs/$1
     if [ -f "/$1" ] && [ ! -L "$src" ]; then diff -u "/$1" "$src" || :; fi
     change "file /$1" || return 1
     if [ -e "/$1" ] || [ -L "/$1" ]; then
@@ -70,7 +72,7 @@ sync_file() { # path relative to /; succeeds only if it was changed
 # Files under home/ belong to alex. Written as alex, never as root, so nothing in the
 # home directory can redirect a privileged write.
 sync_home() { # path relative to /home/alex
-    src=$ROOT/home/$1 dst=/home/alex/$1
+    src=$WANT/home/$1 dst=/home/alex/$1
     if [ -x "$src" ]; then mode=755; else mode=644; fi
     if [ -f "$dst" ] && [ ! -L "$dst" ] && cmp -s "$src" "$dst" &&
         [ "$(stat -c %a:%U:%G "$dst")" = "$mode:alex:alex" ]; then return; fi
@@ -88,19 +90,11 @@ sync_home() { # path relative to /home/alex
 ### Guards: never lock ourselves out #########################################
 
 release=$(cut -d. -f1,2 /etc/alpine-release)
-grep -q "^http.*/v$release/main" "$ROOT/rootfs/etc/apk/repositories" ||
+grep -q "^http.*/v$release/main" "$WANT/rootfs/etc/apk/repositories" ||
     fail "rootfs/etc/apk/repositories does not match running Alpine $release"
 [ -s /home/alex/.ssh/authorized_keys ] || fail "alex has no authorized_keys"
 
-entries "$ROOT/world" > "$tmp/world"
-entries "$ROOT/services" > "$tmp/services"
 names "$tmp/world" > "$tmp/names"
-for p in alpine-base doas linux-virt nftables openssh syslinux; do
-    grep -Fqx "$p" "$tmp/names" || fail "world must contain $p"
-done
-for s in boot/networking default/nftables default/sshd; do
-    grep -Fqx "$s" "$tmp/services" || fail "services must contain $s"
-done
 
 ### Packages #################################################################
 
@@ -116,7 +110,7 @@ if [ -n "$del" ] && change "remove packages: $del"; then apk del $del; fi
 
 ### Validate access-critical files before installing them ####################
 
-for f in "$ROOT"/rootfs/etc/doas.d/*.conf; do
+for f in "$WANT"/rootfs/etc/doas.d/*.conf; do
     doas -C "$f" || fail "invalid doas config: $f"
 done
 
@@ -124,7 +118,7 @@ if has sshd; then
     grep -q '^Include /etc/ssh/sshd_config.d/\*.conf' /etc/ssh/sshd_config ||
         fail "/etc/ssh/sshd_config must include sshd_config.d/*.conf"
     {
-        echo "Include $ROOT/rootfs/etc/ssh/sshd_config.d/*.conf"
+        echo "Include $WANT/rootfs/etc/ssh/sshd_config.d/*.conf"
         grep -v '^Include ' /etc/ssh/sshd_config
     } > "$tmp/sshd_config"
     sshd -T -f "$tmp/sshd_config" > "$tmp/sshd" || fail "invalid sshd config"
@@ -136,14 +130,14 @@ fi
 if has nft; then
     # Load the rules in a throwaway network namespace to get their normal form.
     unshare -n sh -c 'nft -f "$1" && nft list table inet filter' sh \
-        "$ROOT/rootfs/etc/nftables.nft" > "$tmp/nft" || fail "invalid nftables rules"
+        "$WANT/rootfs/etc/nftables.nft" > "$tmp/nft" || fail "invalid nftables rules"
     grep -q '^[[:space:]]*tcp dport 22 accept$' "$tmp/nft" || fail "firewall must allow SSH"
 fi
 
 ### Remaining files, and the runtime state they control ######################
 
 ssh_changed=0 sysctl_changed=0 cron_changed=0
-for f in $(cd "$ROOT/rootfs" && find * -type f -o -type l | sort); do
+for f in $(cd "$WANT/rootfs" && find * -type f -o -type l | sort); do
     if sync_file "$f"; then
         case $f in
             etc/ssh/*) ssh_changed=1 ;;
@@ -154,7 +148,7 @@ for f in $(cd "$ROOT/rootfs" && find * -type f -o -type l | sort); do
 done
 
 # -L: a link in home/ is installed as a copy, so two places can share one source.
-for f in $(cd "$ROOT/home" && find -L . -type f | sed 's|^\./||' | sort); do sync_home "$f"; done
+for f in $(cd "$WANT/home" && find -L . -type f | sed 's|^\./||' | sort); do sync_home "$f"; done
 
 if [ "$ssh_changed" = 1 ]; then
     sshd -t
@@ -162,11 +156,6 @@ if [ "$ssh_changed" = 1 ]; then
 fi
 if [ "$sysctl_changed" = 1 ]; then rc-service sysctl restart; fi
 if [ "$cron_changed" = 1 ]; then rc-service --ifstarted crond restart; fi
-
-name=$(cat "$ROOT/rootfs/etc/hostname")
-if [ "$(hostname)" != "$name" ] && change "runtime hostname $name"; then
-    hostname "$name"
-fi
 
 if has nft; then
     nft list table inet filter > "$tmp/nft.now" 2>/dev/null || :

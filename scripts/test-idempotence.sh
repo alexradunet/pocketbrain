@@ -3,7 +3,7 @@
 # Needs network access (installs and removes the small package `tree`).
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-[ "$(id -u)" -eq 0 ] || exec doas -n "$ROOT/scripts/test-idempotence.sh"
+[ "$(id -u)" -eq 0 ] || exec doas "$ROOT/scripts/test-idempotence.sh"
 apply=$ROOT/scripts/apply.sh
 
 "$apply" --check || { echo "Run 'make apply' first." >&2; exit 1; }

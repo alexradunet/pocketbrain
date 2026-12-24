@@ -1,0 +1,12 @@
+# Services only zmeu runs, on top of common/services.
+
+sysinit udev
+sysinit udev-settle
+sysinit udev-trigger
+
+default bluetooth
+default cgroups
+default dbus
+default gdm
+default networkmanager
+default udev-postmount

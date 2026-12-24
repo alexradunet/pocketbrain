@@ -6,6 +6,8 @@ description: Make a lasting change to pocketbrain (a config file, package, servi
 # A lasting change to pocketbrain
 
 The host is made to match `~/Projects/pocketbrain`. Edit the repo, preview, apply, check, commit.
+Paths below are inside `hosts/pocketbrain/`. What the laptop should have too goes at the same path in `common/`
+instead, never in both. `hosts/zmeu/` is the laptop: leave it alone unless Alex asks.
 
 1. `pocketbrain-status`. If there is already drift or uncommitted work, tell Alex before adding to it.
 2. Read `AGENTS.md` and `README.md` there, and `git log -- PATH` for why a file is as it is.
@@ -20,7 +22,7 @@ The host is made to match `~/Projects/pocketbrain`. Edit the repo, preview, appl
    | a command | `rootfs/usr/local/bin/NAME`, `chmod 755` |
    | a cron job | `rootfs/etc/crontabs/alex` |
 
-   `world` and `services` are complete lists: what is not in them is **removed or stopped** by apply.
+   `world` and `services`, added to those in `common/`, are complete lists: what is not in them is **removed or stopped** by apply.
 4. `make plan` shows the exact differences and changes nothing. Read all of it. A line you did not expect is someone
    else's change: stop and ask.
 5. Show Alex the plan and get his yes, then `make apply`. It refuses changes that would lock out SSH. Don't work around

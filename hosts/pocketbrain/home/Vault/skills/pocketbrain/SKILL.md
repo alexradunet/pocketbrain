@@ -52,5 +52,5 @@ Never put a secret in a repo, in the Vault or in your memory.
 
 ## Changing these skills
 
-`pocketbrain*` skills are copied from `~/Projects/pocketbrain/home/Vault/skills/`. Edit them there and apply; an edit
+`pocketbrain*` skills are copied from `home/Vault/skills/` in the repo, under `hosts/pocketbrain/` or `common/`. Edit them there and apply; an edit
 in `~/Vault/skills` is overwritten.

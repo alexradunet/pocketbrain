@@ -1,19 +1,27 @@
 # pocketbrain
 
-Declarative configuration for **this OVHcloud VPS** (Alpine 3.25, administered
-as `alex` with `doas`). It is not a nested VM or an image; see `AGENTS.md`.
+Declarative configuration for Alex's Alpine 3.25 machines, administered as `alex` with `doas`:
+
+- **pocketbrain**: this OVHcloud VPS. It is not a nested VM or an image; see `AGENTS.md`.
+- **zmeu**: the laptop, with GNOME.
 
 ## The desired state is data
 
+A machine gets `common/` plus `hosts/<its hostname>/`. Both have the same shape:
+
 | Edit | Controls | Alpine equivalent |
 | --- | --- | --- |
-| `world` | exactly which packages are requested | `/etc/apk/world` |
-| `services` | exactly which services run, per runlevel | `/etc/runlevels` |
+| `world` | which packages are requested | `/etc/apk/world` |
+| `services` | which services run, per runlevel | `/etc/runlevels` |
 | `rootfs/` | files and symlinks, at their real paths | `/` |
 | `home/` | user files, owned by `alex` | `/home/alex` |
 
-`scripts/apply.sh` is the only engine. It makes the host match, using plain
-`apk`, OpenRC and `nft`.
+The two lists are added together, and the result is exact. A file lives in `common/` or under
+the host, never both: there are no overrides, and apply refuses duplicates. Each host also has
+`required`, the packages and services that apply refuses to do without.
+
+`scripts/merge.sh` combines the two and `scripts/apply.sh` makes the host match, using plain
+`apk`, OpenRC and `nft`. Paths below are inside `common/` or `hosts/<hostname>/`.
 
 ## Use
 
@@ -21,7 +29,7 @@ as `alex` with `doas`). It is not a nested VM or an image; see `AGENTS.md`.
 make plan              # show drift, with file diffs; changes nothing
 make apply             # fix drift, then verify there is none left
 make status            # plan + service states + active firewall
-make check             # shell syntax only
+make check             # shell syntax, and that every machine merges
 pocketbrain-status     # the whole machine at a glance: services, errors, updates, drift
 make test-idempotence  # cause harmless drift on this host, prove it is repaired
 ```
@@ -55,7 +63,7 @@ new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads t
 ## barec
 
 `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault` (`barec-sidebar`).
-What barec knows about this machine is in `home/Vault/skills/pocketbrain*/`. Edit it here:
+What barec knows about this machine is in `hosts/pocketbrain/home/Vault/skills/`. Edit it here:
 `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
@@ -75,13 +83,25 @@ your session open and test a new login after SSH or firewall changes.
 Apply never upgrades the system as a whole or reboots. To install updates within
 the current release: `doas apk upgrade -U`.
 
-## Rebuilding from a fresh Alpine 3.25 VPS
+## Rebuilding pocketbrain from a fresh Alpine 3.25 VPS
 
 1. Create `alex` in group `wheel`, with an SSH key in `authorized_keys`.
 2. Install `doas` and `git`, and allow `permit nopass :wheel` in `/etc/doas.d/`.
 3. Clone this repository to `/home/alex/Projects/pocketbrain`.
-4. Run `./scripts/apply.sh --check`, review it, then run `./scripts/apply.sh`.
-5. As `alex`, run `barec-update` to install barec.
+4. Set the name that selects the configuration: `doas hostname pocketbrain`.
+5. Run `./scripts/apply.sh --check`, review it, then run `./scripts/apply.sh`.
+6. As `alex`, run `barec-update` to install barec.
+
+## Setting up zmeu
+
+1. Install Alpine 3.25, preferably with full-disk encryption, with hostname `zmeu` and user
+   `alex`. Run `setup-desktop gnome`.
+2. Put an SSH key in `~/.ssh/authorized_keys`: apply turns off password logins over SSH.
+3. `doas apk add git make`, and clone this repository to `/home/alex/Projects/pocketbrain`.
+4. Run `make plan` and read all of it, above all what it would remove. Then `make apply`.
+
+Encryption adds packages such as `cryptsetup`. List them in `hosts/zmeu/world` and
+`hosts/zmeu/required` first, or the plan will offer to remove them.
 
 ## Deliberately not managed
 

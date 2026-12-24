@@ -17,16 +17,16 @@ There is no `systemctl` and no `journalctl`.
 | read its log | `grep NAME /var/log/messages`, or a file of its own in `/var/log` |
 
 Starting or stopping by hand lasts until the next boot or `make apply`. For good: add or remove
-`<runlevel> <service>` in `services` and apply (`pocketbrain-change`). Normal daemons go in `default`.
+`<runlevel> <service>` in `hosts/pocketbrain/services` and apply (`pocketbrain-change`). Normal daemons go in `default`.
 
 - Test a config before a restart (`doas -n sshd -t`), and check the status after it.
 - Ask before touching `sshd`, `nftables` or `networking`: they are how Alex gets in.
-- A service that listens on the network also needs a firewall rule in `rootfs/etc/nftables.nft`. Only port 22 is open.
+- A service that listens on the network also needs a firewall rule in `hosts/pocketbrain/rootfs/etc/nftables.nft`. Only port 22 is open.
   Bind to `127.0.0.1` unless it must be reached from outside, and ask before opening a port.
 
 ## A new daemon
 
-If the package has a `NAME-openrc`, use that. Otherwise write `rootfs/etc/init.d/NAME`, `chmod 755`:
+If the package has a `NAME-openrc`, use that. Otherwise write `hosts/pocketbrain/rootfs/etc/init.d/NAME`, `chmod 755`:
 
 ```sh
 #!/sbin/openrc-run
@@ -40,6 +40,6 @@ depend() { need net; }
 
 ## Scheduled jobs
 
-Alex's jobs are in `rootfs/etc/crontabs/alex` (min hour day month weekday command); apply restarts cron. Cron runs
+Alex's jobs are in `hosts/pocketbrain/rootfs/etc/crontabs/alex` (min hour day month weekday command); apply restarts cron. Cron runs
 with a bare environment: no `~/.profile`, so no API key and no `~/.local/bin` on `PATH`. Use full paths. A job
 missed while the machine was off is not made up. Send its output to `logger -t NAME`, or it is lost.
