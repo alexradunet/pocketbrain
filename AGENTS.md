@@ -3,7 +3,7 @@
 This repository configures every machine Alex runs, all on Debian 13:
 
 - **server**: headless, reached over SSH (an OVHcloud VPS).
-- **desktop** and **laptop**: Sway on their own hardware.
+- **laptop**: Sway on its own hardware.
 - **droid**: Debian in the Terminal app of Alex's Android tablet: the command line only, no Sway.
 
 `/etc/fleet.conf` says which one you are on (`HOST=`). `make` acts only on the machine it runs on. Unless Alex names
@@ -30,7 +30,7 @@ Never hardcode the user or their group: on droid the user is `droid` and the gro
 user. On droid, never remove or disable what came with the image (`ttyd`, `forwarder-guest`, `weston`, ...): the
 Terminal app needs it.
 
-Use non-interactive `sudo -n` for privileged commands; on desktop and laptop it needs Alex's password, so ask Alex to run
+Use non-interactive `sudo -n` for privileged commands; on laptop it needs Alex's password, so ask Alex to run
 them. Before OS upgrades, rebuilds, firewall changes, or reboots, inspect the current state and preserve working
 key-based SSH access. Obtain explicit confirmation before a full OS upgrade or reboot unless that operation was clearly
 requested.

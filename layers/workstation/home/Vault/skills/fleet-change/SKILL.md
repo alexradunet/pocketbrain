@@ -1,6 +1,6 @@
 ---
 name: fleet-change
-description: Make a lasting change to this laptop or desktop (a config file, package, service, script or timer) through
+description: Make a lasting change to this laptop (a config file, package, service, script or timer) through
   its git repo and `make apply`. Use for any change that should survive a rebuild.
 ---
 # A lasting change to this machine
@@ -12,8 +12,8 @@ Where a change goes decides which machines get it:
 | For | Under |
 |---|---|
 | this machine only | `hosts/HOST/` (`HOST=` from `/etc/fleet.conf`) |
-| laptop and desktop | `layers/workstation/` |
-| Sway and its programs (laptop and desktop) | `layers/sway/` |
+| laptop | `layers/workstation/` |
+| Sway and its programs (laptop) | `layers/sway/` |
 | every machine | `common/` |
 
 A file is in exactly one of them, never in two. Anything outside `hosts/HOST/` reaches other machines: say so to Alex,

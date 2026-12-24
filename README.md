@@ -5,8 +5,7 @@ The declarative configuration of Alex's own machines, all on Debian 13 (trixie):
 | Host | What it is | Screen |
 | --- | --- | --- |
 | `server` | a VPS or any other machine reached over SSH | none |
-| `desktop` | a computer with a monitor | Sway |
-| `laptop` | the same, with a lid, a touchpad and a battery | Sway |
+| `laptop` | a computer with a screen, a touchpad and a battery | Sway |
 | `droid` | Debian in Android's Terminal app | none: the Terminal app's tabs |
 
 All have the same tools: tmux, Helix, git, barec, Claude Code and a few scripts.
@@ -17,7 +16,7 @@ On a fresh Debian 13, as a user who can use `sudo`, or as root without it:
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/alexradunet/debian-fleet/main/install.sh
-sudo sh install.sh server      # or desktop, laptop, droid
+sudo sh install.sh server      # or laptop, droid
 ```
 
 It creates the user, sets the hostname, clones this repository to `~/Projects/debian-fleet`, shows the plan, asks, and
@@ -28,11 +27,11 @@ applies it. Run it again whenever something went wrong halfway. For a second ser
 creates `alex`, with the keys from <https://github.com/alexradunet.keys>. Before you close that session, check that
 `ssh alex@SERVER` works from another terminal. Then run `barec-update` as `alex`, or wait until 04:30.
 
-**desktop, laptop.** This erases the computer. Install from the
+**laptop.** This erases the computer. Install from the
 [Debian 13 netinst](https://www.debian.org/distrib/netinst) USB stick (amd64):
 
 1. Create the user `alex`. Leave root's password empty, so that `alex` gets `sudo`.
-2. On the laptop, choose *Guided - use entire disk and set up encrypted LVM*.
+2. Choose *Guided - use entire disk and set up encrypted LVM*.
 3. At *Software selection*, keep only *standard system utilities*: no desktop.
 4. Restart, log in, and run the installer as above.
 5. Restart, and log in as `alex` on the first console: Sway starts. Join the Wi-Fi with `nmtui` in a terminal
@@ -52,8 +51,7 @@ A machine gets `common/`, the `layers/` it includes, and its own `hosts/HOST/`:
 ```
 common ─┬─────────────────────────────── droid       machine      SSH, firewall, clock
         ├─ machine ──────────────────── server      sway         Sway, its programs and fonts
-        └─ machine + sway ── workstation ─┬─ desktop  workstation  firmware, Wi-Fi, sound, screen lock
-                                          └─ laptop
+        └─ machine + sway ── workstation ─── laptop   workstation  firmware, Wi-Fi, sound, screen lock
 ```
 
 Each of these directories has the same shape, and every part is optional:
@@ -134,12 +132,12 @@ commits that the machine's checkout does not have yet, and `fleet-check` turns t
 On every machine, `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault`
 (`barec-sidebar`). What barec knows about the machine is in `hosts/server/home/Vault/skills/` for the
 server, `hosts/droid/home/Vault/skills/` for droid and `layers/workstation/home/Vault/skills/` for the
-desktop and laptop. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
+laptop. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
 release into `~/.local/bin`, and a timer runs it daily at 04:30, or at the next boot if the machine was
 off. This is the one thing not pinned here: publishing a release puts it on every machine. On the server
-and droid barec can use `sudo`; on the desktop and laptop `sudo` needs Alex's password,
+and droid barec can use `sudo`; on the laptop `sudo` needs Alex's password,
 so barec asks Alex to run such commands. `barec-update --rollback` restores the previous version and skips the bad
 one. Results are in `journalctl -t barec-update`. Run development builds from their checkout
 (`~/Projects/barec/build/barec`) instead of installing them.
@@ -179,7 +177,7 @@ essential package or service is unlisted. Keep your session open and test a new 
 SSH takes keys only, from members of the group `sudo`. On a server that includes the provider's own user, such as
 `debian`; once `alex` works, remove it and the sudo rule cloud-init gave it:
 `sudo deluser --remove-home debian && sudo rm /etc/sudoers.d/90-cloud-init-users`. cloud-init makes no users after that. On the server, `sudo` asks for no password;
-on desktop and laptop it does.
+on the laptop it does.
 
 Apply never upgrades the system as a whole or reboots. To install updates: `sudo apt update && sudo apt full-upgrade`.
 

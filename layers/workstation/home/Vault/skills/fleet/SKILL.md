@@ -1,9 +1,9 @@
 ---
 name: fleet
-description: What this machine is (Alex's laptop or desktop: /etc/fleet.conf says HOST=laptop or HOST=desktop), where
+description: What this machine is (Alex's laptop: /etc/fleet.conf says HOST=laptop), where
   things are and what to ask first. Read before any task about this machine, its config, software or files.
 ---
-# The laptop or the desktop
+# The laptop
 
 One of Alex's own computers: Debian 13 (glibc, systemd, apt) with Sway, the screen in front of Alex. `HOST=` in
 `/etc/fleet.conf` says which. Both come from the same repo and are set up nearly alike. You run as `alex`.
@@ -50,5 +50,5 @@ value. Never put a secret in a repo, in the Vault or in your memory.
 
 ## Changing these skills
 
-`fleet*` skills are copied from `home/Vault/skills/` in the repo: `layers/workstation/` for laptop and desktop,
+`fleet*` skills are copied from `home/Vault/skills/` in the repo: `layers/workstation/` for the laptop,
 `common/` for every machine. Edit them there and apply; an edit in `~/Vault/skills` is overwritten.

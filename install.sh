@@ -1,7 +1,7 @@
 #!/bin/sh
 # Turn a fresh Debian into one of the fleet. It can be run again.
 #   sudo sh install.sh [-y] HOST [HOSTNAME]
-# HOST is server, desktop, laptop or droid (Android). HOSTNAME, for a second server or so, is
+# HOST is server, laptop or droid (Android). HOSTNAME, for a second server or so, is
 # otherwise the same. -y skips the question.
 # Settings, as in `sudo FLEET_USER=ana sh install.sh server`:
 #   FLEET_USER  the machine's user, created if missing. Default: alex; on Android, the one there is
@@ -18,7 +18,7 @@ yes=0
 if [ "${1:-}" = -y ]; then yes=1; shift; fi
 [ $# -ge 1 ] && [ $# -le 2 ] || usage
 host=$1 name=${2:-$1}
-case $host in server | desktop | laptop | droid) ;; *) usage ;; esac
+case $host in server | laptop | droid) ;; *) usage ;; esac
 case $name in '' | -* | *[!a-z0-9-]*) fail "not a hostname: $name" ;; esac
 [ "$(id -u)" -eq 0 ] || fail "run this as root: sudo sh install.sh $host"
 . /etc/os-release
@@ -46,8 +46,8 @@ if ! id "$user" >/dev/null 2>&1; then
     useradd --create-home --user-group --shell /bin/bash "$user"
 fi
 usermod -aG sudo "$user"
-# A server is entered with a key; at a desktop somebody types a password.
-if [ "$host" = desktop ] || [ "$host" = laptop ]; then
+# A server is entered with a key; at a laptop somebody types a password.
+if [ "$host" = laptop ]; then
     case $(passwd -S "$user" | cut -d' ' -f2) in
         P) ;;
         *) if [ "$yes" = 0 ]; then echo "Choose a password for $user:"; passwd "$user"

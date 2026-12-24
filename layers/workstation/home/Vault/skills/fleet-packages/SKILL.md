@@ -1,6 +1,6 @@
 ---
 name: fleet-packages
-description: Find, install, remove, explain or update software on this laptop or desktop with apt. Use when a command is
+description: Find, install, remove, explain or update software on this laptop with apt. Use when a command is
   missing, Alex wants a program, or updates, a new kernel or a reboot come up.
 ---
 # Packages on this machine (apt)

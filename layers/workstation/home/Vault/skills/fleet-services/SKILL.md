@@ -1,6 +1,6 @@
 ---
 name: fleet-services
-description: Inspect, start, stop, add or schedule services and timers on this laptop or desktop, with systemd. Use for
+description: Inspect, start, stop, add or schedule services and timers on this laptop, with systemd. Use for
   anything about daemons, boot, background jobs or scheduled jobs.
 ---
 # Services on this machine (systemd)

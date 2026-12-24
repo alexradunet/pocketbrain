@@ -8,7 +8,7 @@ description: What this machine is (Debian in the Terminal app of Alex's Android 
 
 Debian 13 (glibc, systemd, apt) in a virtual machine that Android runs, shown in Android's Terminal app, in tmux. No
 GUI. The user is **`droid`**, not `alex`, and its group is `users`: never write either name into a file of the repo.
-Root is `sudo -n COMMAND`, without a password. Alex's other machines (server, desktop, laptop) come from the same repo but
+Root is `sudo -n COMMAND`, without a password. Alex's other machines (server, laptop) come from the same repo but
 are set up differently: check `/etc/fleet.conf`.
 
 Android owns the hardware: the kernel, the network, the clock, the sound and the screen are its own, and nothing from

@@ -80,7 +80,7 @@ if [ -f "$news" ]; then
 fi
 
 h "Drift (machine vs repo; fix with make apply)"
-# Without a password (fleet-check's timer, on desktop and laptop), sudo cannot run it: no news is not a failure.
+# Without a password (fleet-check's timer, on the laptop), sudo cannot run it: no news is not a failure.
 if sudo -n true 2>/dev/null; then out=$(sudo -n "$REPO/scripts/apply.sh" --check 2>&1); rc=$?; else rc=nosudo; fi
 case $rc in
     nosudo) echo "not checked: sudo wants a password (make plan)" ;;

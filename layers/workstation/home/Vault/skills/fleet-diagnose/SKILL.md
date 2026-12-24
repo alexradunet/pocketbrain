@@ -1,6 +1,6 @@
 ---
 name: fleet-diagnose
-description: Find out why something on this laptop or desktop is broken, slow, full, offline or silent. Use for any "why"
+description: Find out why something on this laptop is broken, slow, full, offline or silent. Use for any "why"
   question about the machine, or an error that fleet-status shows.
 ---
 # Diagnose this machine

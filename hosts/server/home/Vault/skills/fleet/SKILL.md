@@ -6,7 +6,7 @@ description: What this server is (Alex's Debian VPS, the machine you run on when
 # The server
 
 Alex's OVHcloud VPS: Debian 13 (glibc, systemd, apt), reached over SSH, in tmux. No GUI. You run as `alex`; root is
-`sudo -n COMMAND`, without a password, and logged in the journal. Alex's other machines (desktop, laptop, droid) come
+`sudo -n COMMAND`, without a password, and logged in the journal. Alex's other machines (laptop, droid) come
 from the same repo but are set up differently: check `/etc/fleet.conf`.
 
 ## Before you act
