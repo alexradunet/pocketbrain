@@ -1,5 +1,5 @@
 ---
-name: pocketbrain-panes
+name: balaur-panes
 description: Read what is in another tmux pane, or put text or a command into one, with the `pane` command. Use when
   Alex points at something in his terminal ("this error", "the other pane", "what do you see") or wants something put there.
 ---

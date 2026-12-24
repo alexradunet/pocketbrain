@@ -1,6 +1,6 @@
 # alpine-fleet: which machine you are changing
 
-This repository, alpine-fleet, configures every machine Alex runs on Alpine. The server, balaur, was called pocketbrain until December 2026: its commands and skills (`pocketbrain-status`, ...) and the domain pocketbrain.eu still carry that name.
+This repository, alpine-fleet, configures every machine Alex runs on Alpine.
 
 **balaur is this OVHcloud VPS itself.** Unless the user explicitly names another target, OS updates, host configuration changes, and "rebuild" requests refer to this running Alpine Linux host—not a nested QEMU VM or a reusable VM image.
 

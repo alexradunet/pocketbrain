@@ -1,23 +1,23 @@
 #!/bin/sh
-# Leave a note in the inbox when pocketbrain-status has something new to say. Run daily by alex's
+# Leave a note in the inbox when balaur-status has something new to say. Run daily by alex's
 # crontab. No AI, and nothing is changed but the package index, so that updates are noticed.
 # There is at most one unread note, with everything open at the time; what was in an earlier note
 # is not news. A problem that went away and came back is.
 set -u
 export LC_ALL=C PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-dir=$HOME/.local/state/pocketbrain
+dir=$HOME/.local/state/balaur
 inbox=$dir/inbox
 mkdir -p "$inbox/done"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 doas -n apk update -q >/dev/null 2>&1 # on failure the index ages, which status reports
-pocketbrain-status > "$tmp/status" 2>/dev/null
+balaur-status > "$tmp/status" 2>/dev/null
 section() { sed -n "/^## $1/,/^\$/p" "$tmp/status" | sed '1d;/^$/d'; }
 
 section 'Needs attention' > "$tmp/open"
 if [ ! -s "$tmp/open" ] && ! grep -q '^Nothing needs attention' "$tmp/status"; then
-    echo "- pocketbrain-status did not finish: run it to see why" > "$tmp/open"
+    echo "- balaur-status did not finish: run it to see why" > "$tmp/open"
 fi
 
 # What each problem is recognised by. Counts change without news, so digits are dropped; updates

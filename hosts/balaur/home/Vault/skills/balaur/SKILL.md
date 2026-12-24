@@ -1,5 +1,5 @@
 ---
-name: pocketbrain
+name: balaur
 description: What balaur is (Alex's Alpine VPS, the machine you run on when `hostname` says balaur), where
   things are and what to ask first. Read before any task about this machine, its config, software or files.
 ---
@@ -11,10 +11,10 @@ Only when `hostname` prints `balaur`: Alex's other machines are different system
 
 ## Before you act
 
-- Run **`pocketbrain-status`** before and after a change: services, disk, errors, updates, drift. It is read-only and
+- Run **`balaur-status`** before and after a change: services, disk, errors, updates, drift. It is read-only and
   takes a second. What you remember about the state may be old.
 - The whole configuration is a git repo, **`~/Projects/alpine-fleet`**. Its `AGENTS.md` and `README.md` bind you.
-  Lasting changes go through it, never by hand (skill `pocketbrain-change`): `make apply` undoes hand edits.
+  Lasting changes go through it, never by hand (skill `balaur-change`): `make apply` undoes hand edits.
 - `inbox` shows notes waiting for Alex, left by a daily check without AI. When he asks what is new, read them and explain;
   once he has dealt with one or says to drop it, run `inbox done`, which puts all of them away.
 
@@ -52,5 +52,5 @@ Never put a secret in a repo, in the Vault or in your memory.
 
 ## Changing these skills
 
-`pocketbrain*` skills are copied from `home/Vault/skills/` in the repo, under `hosts/balaur/` or `common/`. Edit them there and apply; an edit
+`balaur*` skills are copied from `home/Vault/skills/` in the repo, under `hosts/balaur/` or `common/`. Edit them there and apply; an edit
 in `~/Vault/skills` is overwritten.

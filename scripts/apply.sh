@@ -15,7 +15,7 @@ case "$#:${1:-}" in
 esac
 
 DRIFT=0
-BACKUP=/var/backups/pocketbrain/$(date +%Y%m%d-%H%M%S)
+BACKUP=/var/backups/balaur/$(date +%Y%m%d-%H%M%S)
 tmp=$(mktemp -d)
 chmod 755 "$tmp" # alex copies his own files from it
 WANT=$tmp # the merged desired state: world, services, rootfs/, home/

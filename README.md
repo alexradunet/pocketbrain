@@ -30,7 +30,7 @@ make plan              # show drift, with file diffs; changes nothing
 make apply             # fix drift, then verify there is none left
 make status            # plan + service states + active firewall
 make check             # shell syntax, and that every machine merges
-pocketbrain-status     # the whole machine at a glance: services, errors, updates, drift
+balaur-status          # the whole machine at a glance: services, errors, updates, drift
 make test-idempotence  # cause harmless drift on this host, prove it is repaired
 ```
 
@@ -46,17 +46,17 @@ make test-idempotence  # cause harmless drift on this host, prove it is repaired
   other services yourself after changing their files.
 
 Removing a file from `rootfs/` or `home/` stops managing it but does not delete it from the
-host. Replaced files are saved in `/var/backups/pocketbrain/`.
+host. Replaced files are saved in `/var/backups/balaur/`.
 
 ## Between panes
 
 `pane` lists the tmux panes, `pane read` prints the one beside you, and `pane paste` types
 stdin into it without Enter. It is for AI harnesses above all: barec and Claude Code learn it
-from the `pocketbrain-panes` skill, and any other can be told to run `pane --help`.
+from the `balaur-panes` skill, and any other can be told to run `pane --help`.
 
 ## Inbox
 
-`pocketbrain-check` runs daily at 09:00, without AI. When `pocketbrain-status` has something
+`balaur-check` runs daily at 09:00, without AI. When `balaur-status` has something
 new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads the notes and
 `inbox done` puts them away. It says each thing once, and never installs updates.
 

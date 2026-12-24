@@ -1,7 +1,7 @@
 #!/bin/sh
 # The machine's state now, for alex and for barec: the facts, then what needs attention.
 # Read-only, no network, about a second. Run it before and after a change.
-# Ported from balaur-status. Run as alex; uses doas only to read the kernel log and drift.
+# Run as alex; uses doas only to read the kernel log and drift.
 set -u
 export LC_ALL=C
 REPO=/home/alex/Projects/alpine-fleet

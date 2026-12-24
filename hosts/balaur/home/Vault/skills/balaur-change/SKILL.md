@@ -1,5 +1,5 @@
 ---
-name: pocketbrain-change
+name: balaur-change
 description: Make a lasting change to balaur (a config file, package, service, script or cron job) through its git
   repo and `make apply`. Use for any change that should survive a rebuild.
 ---
@@ -9,7 +9,7 @@ The host is made to match `~/Projects/alpine-fleet`. Edit the repo, preview, app
 Paths below are inside `hosts/balaur/`. What the laptop should have too goes at the same path in `common/`
 instead, never in both. `hosts/zmeu/` is the laptop: leave it alone unless Alex asks.
 
-1. `pocketbrain-status`. If there is already drift or uncommitted work, tell Alex before adding to it.
+1. `balaur-status`. If there is already drift or uncommitted work, tell Alex before adding to it.
 2. Read `AGENTS.md` and `README.md` there, and `git log -- PATH` for why a file is as it is.
 3. Edit:
 
@@ -27,14 +27,14 @@ instead, never in both. `hosts/zmeu/` is the laptop: leave it alone unless Alex 
    else's change: stop and ask.
 5. Show Alex the plan and get his yes, then `make apply`. It refuses changes that would lock out SSH. Don't work around
    a refusal.
-6. Check that the thing itself works, then `make plan` (it should say "In sync") and `pocketbrain-status`.
+6. Check that the thing itself works, then `make plan` (it should say "In sync") and `balaur-status`.
    After an SSH or firewall change, ask Alex to try a second login before he closes this one.
 7. `git add` the files you changed and commit with `area: what and why`. Push when he says so.
 
 Apply restarts or reloads only sshd, sysctl, cron and the firewall. Restart anything else yourself
-(`pocketbrain-services`). tmux: `tmux source-file /etc/tmux.conf`.
+(`balaur-services`). tmux: `tmux source-file /etc/tmux.conf`.
 
 Removing a file from `rootfs/` or `home/` leaves it on the host: delete it there too. Files that apply replaced are in
-`/var/backups/pocketbrain/`. To undo a change, `git revert` it and apply again.
+`/var/backups/balaur/`. To undo a change, `git revert` it and apply again.
 
 To try something first, do it by hand, then either put it in the repo or undo it before you finish.

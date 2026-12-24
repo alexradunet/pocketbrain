@@ -1,5 +1,5 @@
 ---
-name: pocketbrain-packages
+name: balaur-packages
 description: Find, install, remove, explain or update software on balaur with apk. Use when a command is missing,
   Alex wants a program, or updates, a new kernel or a reboot come up.
 ---
@@ -19,7 +19,7 @@ Programs built for glibc usually do not run here (musl): look for a static or mu
 
 ## Install and remove
 
-Add or delete the line in `hosts/balaur/world` and apply (`pocketbrain-change`). A package from a plain `apk add` is removed by the
+Add or delete the line in `hosts/balaur/world` and apply (`balaur-change`). A package from a plain `apk add` is removed by the
 next `make apply`. Nothing from outside Alpine's own repositories without Alex's yes, and never `curl ... | sh`.
 
 ## Update
@@ -30,7 +30,7 @@ next `make apply`. Nothing from outside Alpine's own repositories without Alex's
 3. Read the output for errors. `doas -n find /etc -name '*.apk-new'` lists new default configs apk did not install;
    compare them with ours.
 4. Restart services whose package or libraries changed: `doas -n sshd -t && doas -n rc-service sshd restart`.
-5. After a kernel update `pocketbrain-status` asks for a reboot. Tell Alex; never reboot yourself. The old kernel's
+5. After a kernel update `balaur-status` asks for a reboot. Tell Alex; never reboot yourself. The old kernel's
    modules are already gone, so don't leave it for weeks.
 
 There is no undo: apk keeps no history to go back to and Alpine's mirrors drop old versions. `/var/log/apk.log` says

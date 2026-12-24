@@ -1,5 +1,5 @@
 ---
-name: pocketbrain-services
+name: balaur-services
 description: Inspect, start, stop, add or schedule services and cron jobs on balaur, which uses OpenRC, not
   systemd. Use for anything about daemons, boot, background jobs or timers.
 ---
@@ -17,7 +17,7 @@ There is no `systemctl` and no `journalctl`.
 | read its log | `grep NAME /var/log/messages`, or a file of its own in `/var/log` |
 
 Starting or stopping by hand lasts until the next boot or `make apply`. For good: add or remove
-`<runlevel> <service>` in `hosts/balaur/services` and apply (`pocketbrain-change`). Normal daemons go in `default`.
+`<runlevel> <service>` in `hosts/balaur/services` and apply (`balaur-change`). Normal daemons go in `default`.
 
 - Test a config before a restart (`doas -n sshd -t`), and check the status after it.
 - Ask before touching `sshd`, `nftables` or `networking`: they are how Alex gets in.
