@@ -39,10 +39,12 @@ mesa-dri-gallium
 mesa-va-gallium
 mesa-vulkan-ati
 
-# Sound; pulseaudio-utils has the `pactl` behind the volume keys
+# Sound; pulseaudio-utils has the `pactl` behind the volume keys;
+# pipewire-spa-bluez is for Bluetooth headphones and speakers
 pipewire
 pipewire-alsa
 pipewire-pulse
+pipewire-spa-bluez
 pulseaudio-utils
 wireplumber
 
