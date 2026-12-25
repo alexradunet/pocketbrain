@@ -9,6 +9,7 @@ bash-completion
 curl
 git
 hx
+jq
 less
 make
 man-db

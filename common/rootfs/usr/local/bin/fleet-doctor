@@ -185,6 +185,26 @@ if [ "$net" = 1 ]; then
     fi
 fi
 
+h "barec"
+# Set on the server; the vault carries it to the others (README: barec).
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}/barec/config.json
+if [ ! -x "$HOME/.local/bin/barec" ]; then warn "barec is not installed: barec-update"; fi
+if [ ! -f "$cfg" ]; then
+    if [ "$HOST" = server ]; then warn "barec is not configured: write $cfg (README: barec)"
+    else warn "no $cfg yet: it comes from the server with the next vault-sync (barec-config)"; fi
+elif ! var=$(jq -er '.api_key_env // ""' "$cfg" 2>/dev/null); then bad "$cfg is not valid JSON"
+else
+    ok "barec is configured: $(jq -r '"\(.model // "no model") at \(.api_base // "no api_base")"' "$cfg")"
+    if [ "$HOST" != server ] && [ -f "$HOME/Vault/.barec/config.json" ] &&
+        ! jq -e -n --slurpfile s "$HOME/Vault/.barec/config.json" --slurpfile m "$cfg" '$s[0] == ($m[0] | del(.projects))' >/dev/null 2>&1; then
+        warn "$cfg differs from the server's settings: barec-config"
+    fi
+    if [ -z "$var" ]; then ok "the model server wants no API key"
+    elif [ -s "$HOME/Vault/.barec/env/$var" ]; then ok "the API key $var is in the vault"
+    elif sh -lc "[ -n \"\${$var:-}\" ]" 2>/dev/null; then warn "$var is set in this machine's own profile, not in ~/Vault/.barec/env/$var: the others do not get it"
+    else bad "no API key: put it in ~/Vault/.barec/env/$var on the server (README: barec)"; fi
+fi
+
 h "Vault"
 v=$HOME/Vault state=$HOME/.local/state/fleet
 if [ ! -d "$v/.git" ]; then

@@ -1,0 +1,40 @@
+#!/bin/sh
+# One barec configuration for every machine: set on the server, carried by ~/Vault (.barec/config.json).
+# Runs before and after every vault-sync (vault-sync@USER.service; droid: fleet-timers).
+#   barec-config   on the server: publish ~/.config/barec/config.json to the vault
+#                  elsewhere: make ~/.config/barec/config.json what the vault has
+# "projects", barec's record of the folders you trust, is each machine's own: never published, never
+# replaced. Says something only when it changed a file. A running barec reads its settings at its next start.
+# The API key travels beside it, a file per variable in ~/Vault/.barec/env/ (/etc/profile.d/barec.sh).
+set -eu
+umask 077
+. /etc/fleet.conf
+shared=$HOME/Vault/.barec/config.json
+mine=${XDG_CONFIG_HOME:-$HOME/.config}/barec/config.json
+fail() { echo "barec-config: $*" >&2; exit 1; }
+[ $# -eq 0 ] || { sed -n '2,5p' "$0" >&2; exit 2; }
+[ "$(id -u)" -ne 0 ] || fail "run as yourself, not root"
+command -v jq >/dev/null || fail "jq is not installed (make apply)"
+[ -d "$HOME/Vault/.git" ] || exit 0 # no vault yet: vault-sync says so
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+put() { # FILE: what is in $tmp becomes FILE, unless it already is
+    if cmp -s "$tmp" "$1"; then return 1; fi
+    mkdir -p "${1%/*}"
+    cp "$tmp" "$1.new" && mv -f "$1.new" "$1"
+}
+object='if type == "object" then . else error("not a JSON object") end'
+
+if [ "$HOST" = server ]; then
+    [ -f "$mine" ] || exit 0 # barec is not configured here yet
+    jq -S "$object | del(.projects)" "$mine" > "$tmp" || fail "$mine cannot be read as JSON; the vault keeps what it has"
+    if put "$shared"; then chmod 644 "$shared"; echo "barec-config: published to $shared"; fi
+else
+    [ -f "$shared" ] || exit 0 # the server has published nothing yet
+    [ -f "$mine" ] || { mkdir -p "${mine%/*}" && echo '{}' > "$mine"; }
+    jq -S -n --slurpfile s "$shared" --slurpfile m "$mine" \
+        "(\$s[0] | $object) + (\$m[0] | $object | if has(\"projects\") then {projects} else {} end)" > "$tmp" ||
+        fail "$shared or $mine cannot be read as JSON; $mine stays as it is"
+    if put "$mine"; then echo "barec-config: $mine now has the server's settings"; fi
+fi

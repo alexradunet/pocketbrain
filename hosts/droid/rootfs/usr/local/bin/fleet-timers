@@ -32,6 +32,7 @@ while kill -0 "$session" 2>/dev/null; do
     if [ $((now - synced)) -ge 300 ]; then
         synced=$now
         run vault-sync
+        barec-config >> "$log" 2>&1 9>&- || : # barec's settings, which the sync brought from the server
         tail -n 1000 "$log" > "$log.new" && mv "$log.new" "$log"
     fi
     if [ $((now - pulled)) -ge 900 ]; then pulled=$now; run fleet-pull; fi

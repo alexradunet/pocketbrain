@@ -36,7 +36,7 @@ creates `alex`, with that user's SSH keys (or those in `FLEET_KEYS`, a file or U
 4. Restart, log in, and run the installer as above.
 5. Restart, and log in as `alex` on the first console: it becomes Sway, and leaving Sway logs out. Join the Wi-Fi with `nmtui` in a terminal
    (Super+Return): NetworkManager has taken over.
-6. Run `barec-update`, or wait until 04:30. barec needs its API key in `~/.profile`, as on the server.
+6. Run `barec-update`, or wait until 04:30. barec's settings and API key come from the server with the vault (below).
 
 **droid.** Debian in [Termux](https://termux.dev), through [proot-distro](https://github.com/termux/proot-distro). Install
 Termux from [F-Droid](https://f-droid.org/en/packages/com.termux/), and in it:
@@ -67,7 +67,7 @@ echo '[ "$SHLVL" = 1 ] && [ -z "$NO_DROID" ] && droid' >> ~/.bashrc
 
 Open a new Termux session: it goes straight into droid as `alex`. `exit` drops back to Termux itself, where
 `proot-distro login debian` (no `--user`) is root in Debian, for when `sudo` is broken. Always give the hostname: the vault and barec tell machines apart by it. Then
-run `barec-update`; barec needs its API key in `~/.profile`, as on the server.
+run `barec-update`; barec's settings and API key come from the server with the vault (below).
 
 There is no Sway, browser, SSH server, firewall or systemd. `fleet-timers` runs the scheduled jobs instead, only while a
 session is open; everything stops when the session that started it closes. `sudo` asks for no password: root is only
@@ -205,6 +205,19 @@ so barec asks Alex to run such commands. `barec-update --rollback` restores the 
 one. Results are in `journalctl -t barec-update`, on droid in
 `~/.local/state/fleet/timers.log`. Run development builds from their checkout
 (`~/Projects/barec/build/barec`) instead of installing them.
+
+barec is configured once, on the server, and the vault carries it to the others:
+
+- **Settings.** Edit `~/.config/barec/config.json` on the server (model, server, effort: barec's `docs/config.md`).
+  `barec-config`, which runs before and after every vault-sync, publishes it to `~/Vault/.barec/config.json` there and
+  writes it into `~/.config/barec/config.json` on laptop and droid, within ten minutes. Only `projects`, the folders
+  you told barec to trust, stays each machine's own. A change made on another machine is overwritten: make it on the server.
+- **API key.** `config.json` names the variable (`api_key_env`), and `~/Vault/.barec/env/NAME` holds its value, such as
+  `~/Vault/.barec/env/OPENROUTER_API_KEY`. Every login shell exports it (`/etc/profile.d/barec.sh`), so it is in no
+  `~/.profile`. A new key: write that file on the server, then open barec again (`Ctrl+b a`, `/quit`).
+
+The key is then in the vault's git history on every machine, for good: whoever reads one machine's `~/Vault` has it,
+and replacing the file does not take the old key back. Revoke a key that leaked at its provider.
 
 ## Vault
 
