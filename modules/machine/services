@@ -8,6 +8,3 @@ fleet-pull.timer
 
 # Daily: notes in the inbox about what needs attention, such as fleet commits to pull (fleet-check)
 fleet-check@%u.timer
-
-# Daily: the latest barec release, into ~/.local/bin (barec-update)
-barec-update@%u.timer
