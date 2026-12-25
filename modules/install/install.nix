@@ -17,6 +17,7 @@ let
     ".cache"
     ".claude/skills/fleet*"
     ".config/foot"
+    ".config/gh/config.yml"
     ".config/git/config"
     ".config/helix/config.toml"
     ".config/fuzzel"

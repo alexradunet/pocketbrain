@@ -57,7 +57,7 @@ This erases it.
      github:alexradunet/nix-fleet#install-laptop -- /mnt2/home.tar.gz
    ```
    It shows the disk and asks before it erases, then asks for the disk's passphrase and, at the end, your password.
-5. `reboot`. Log in on the first console: it becomes niri. Wi-Fi: `nmtui`. Then `fleet-status`.
+5. `reboot`. Log in on the first console: it becomes niri. Wi-Fi: `nmtui`. Then `fleet-status`, and `gh auth login` (Keys).
 
 ## Keys
 
@@ -66,7 +66,8 @@ does not count.
 
 | Key | Where | Opens |
 | --- | --- | --- |
-| `~/.ssh/id_ed25519` | laptop | the server, and pushing to GitHub |
+| `~/.ssh/id_ed25519` | laptop | the server |
+| `~/.config/gh/hosts.yml` | laptop | the GitHub account: a token, from `gh auth login` |
 | `~/.ssh/vault` | laptop | only the server's `Vault.git` |
 | `~/.ssh/github-REPO` | server | pushing to that one repository (a deploy key) |
 
@@ -81,8 +82,16 @@ Host server
     User alex
 ```
 
-Checkouts fetch over HTTPS and push over SSH: `git remote set-url --push origin git@github.com:alexradunet/REPO.git` on
-the laptop, `github-fleet:alexradunet/nix-fleet.git` or `github-barec:alexradunet/barec.git` on the server.
+Git talks to GitHub over HTTPS. On the laptop `gh` logs it in, once, without an SSH key; `workflow` is for changes to
+`.github/workflows`:
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+```
+
+The token is in that file as plain text, on the encrypted disk; `gh auth logout` takes it away here, and GitHub's settings
+(Applications) for good. The server gets no such login but deploy keys: there, push to
+`github-fleet:alexradunet/nix-fleet.git` or `github-barec:alexradunet/barec.git`.
 
 ## Vault
 

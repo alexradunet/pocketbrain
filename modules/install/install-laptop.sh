@@ -36,7 +36,6 @@ mkdir -p "$home"
 if [ -n "$archive" ]; then tar -xzf "$archive" -C "$home" --no-same-owner @leaveOut@; fi
 if [ ! -e "$home/@checkout@" ]; then
     git clone -q "https://github.com/@repo@.git" "$home/@checkout@"
-    git -C "$home/@checkout@" remote set-url --push origin "git@github.com:@repo@.git"
 fi
 chown -R 1000:100 "$home"
 chmod 700 "$home"
