@@ -16,7 +16,8 @@ network-manager
 wireless-regdb
 wpasupplicant
 
-# Login session, screen lock and brightness keys
+# Login session, screen lock and brightness keys; brightness-udev lets the group video set it
+brightness-udev
 brightnessctl
 dbus-user-session
 libpam-systemd
