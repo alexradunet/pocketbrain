@@ -141,6 +141,7 @@
           include = "${pkgs.foot.themes}/share/foot/themes/catppuccin-mocha";
           font = "JetBrainsMono Nerd Font:size=11";
           pad = "8x8";
+          selection-target = "both"; # what the mouse selects is copied, for Ctrl+v too
         };
       };
     };
