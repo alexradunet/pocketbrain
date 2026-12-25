@@ -6,6 +6,7 @@
 # ~/Projects, which any program of the user's can write. That checkout is only moved along, when it is clean.
 # It applies nothing, and leaves a note in the inbox, when
 #   - the machine differs from the commit applied last: somebody is trying something here
+#   - a commit is not signed, where that is asked for (/etc/fleet-signers): then fleet-approve, not make
 #   - the change touches SSH, the firewall, sudo or the network: those could lock you out
 # Then `make plan` and `make apply` are yours, and once they are done it goes on by itself.
 set -eu
@@ -20,6 +21,7 @@ cd /
 REMOTE=${REMOTE:-https://github.com/alexradunet/debian-fleet.git} BRANCH=${BRANCH:-main}
 STATE=/var/lib/fleet
 held=$STATE/pull.held # why the newest commit is not applied; fleet-status shows it
+signers=/etc/fleet-signers
 user_home=$(getent passwd "$FLEET_USER" | cut -d: -f6)
 mkdir -p "$STATE"
 exec 9> "$STATE/pull.lock"
@@ -49,6 +51,24 @@ hold() { # why
     fi
     exit 0
 }
+signed() { # commit
+    g -c gpg.ssh.allowedSignersFile="$signers" -c gpg.minTrustLevel=fully -c gpg.program=false \
+        verify-commit "$1" 2>/dev/null
+}
+vouched() { # is each commit from $old to $new signed, or approved by one that is?
+    if [ -z "$old" ]; then signed "$new"; return; fi
+    approved=''
+    for c in $(g rev-list "$new" "^$old"); do
+        signed "$c" || continue
+        for a in $(g log -1 --format='%(trailers:key=Fleet-Approved,valueonly)' "$c" | grep -Ex '[0-9a-f]{40}'); do
+            # Only what the approval stands on: that is what was read.
+            if g merge-base --is-ancestor "$a" "$c" 2>/dev/null; then approved="$approved ^$a"; fi
+        done
+    done
+    for c in $(g rev-list "$new" "^$old" $approved); do
+        signed "$c" || { echo "Not signed: $(g log -1 --format='%h %an: %s' "$c")"; return 1; }
+    done
+}
 done_with() {
     g update-ref refs/fleet/applied "$new"
     g update-ref -d refs/fleet/trying
@@ -61,6 +81,13 @@ if ! g fetch -q --no-tags "$REMOTE" "+refs/heads/$BRANCH:refs/fleet/new"; then
 fi
 new=$(ref new) old=$(ref applied) trying=$(ref trying)
 name=$(g log -1 --format='%h "%s"' "$new")
+
+# Where /etc/fleet-signers is (laptop, droid), nothing of a commit is run, not even its plan, before one of
+# the keys in it has signed it, or has signed an approval of it (fleet-approve). On the first run only the
+# newest commit is asked for: somebody applied by hand what is below it.
+if [ -e "$signers" ] && [ "$new" != "$old" ] && ! vouched; then
+    hold "it has commits that no key in $signers signed: read and approve them with fleet-approve, on laptop or droid"
+fi
 
 # The user's checkout follows, so that fleet-status and `make` there speak of the same commit. As the
 # user: git runs what a repository's config says.

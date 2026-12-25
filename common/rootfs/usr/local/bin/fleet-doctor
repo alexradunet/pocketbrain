@@ -77,6 +77,11 @@ for name in $want; do [ -f "$s/$name" ] || bad "no ~/.ssh/$name (README: $(
     case $name in vault) echo Vault ;; *) echo 'Pushing to GitHub' ;; esac))"; done
 [ "$HOST" = server ] || { [ ! -f "$s/vault" ] || nopass "$s/vault" || bad "~/.ssh/vault has a passphrase: the timer cannot type it"; }
 
+if [ -e /etc/fleet-signers ] && [ -f "$s/id_ed25519.pub" ]; then
+    if grep -qF "$(cut -d' ' -f2 "$s/id_ed25519.pub")" /etc/fleet-signers; then ok "the fleet obeys commits signed with id_ed25519"
+    else bad "id_ed25519 is not in /etc/fleet-signers: laptop and droid will not apply what is committed here"; fi
+fi
+
 h "Who can log in here (~/.ssh/authorized_keys)"
 ak=$s/authorized_keys logins=''
 if [ "$HOST" = server ]; then

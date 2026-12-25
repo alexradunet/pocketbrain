@@ -22,8 +22,9 @@ Work from this repository:
 - `make doctor` — whether the machine is set up as designed: SSH keys, logins, GitHub, vault (`fleet-doctor`).
 - `make check` — run non-modifying static checks.
 
-**A push to `main` changes every machine it touches**, without anyone looking: `fleet-pull` applies it as root within
-15 minutes. Push only what has been applied and works on the machine it was made on.
+**A push to `main` changes every machine it touches**: `fleet-pull` applies it as root within 15 minutes. laptop and droid
+first want it signed by one of their keys (`/etc/fleet-signers`); a commit made on the server waits there for
+`fleet-approve`, which only Alex runs. Never sign, approve, or edit `fleet-signers` to get past that. Push only what has been applied and works on the machine it was made on.
 
 The desired state of a machine is `common/`, plus the `layers/` that `hosts/HOST/includes` names, plus `hosts/HOST/`.
 Each has `packages`, `services` (systemd units), `required` (what apply must never do without; do not shorten it to get

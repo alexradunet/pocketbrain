@@ -1,0 +1,4 @@
+# Managed by fleet. Whose signature fleet-pull obeys on this machine, in ssh-keygen's allowed_signers format.
+# Never a key the server holds: it faces the internet, and could then change this machine (README: Updating the fleet).
+alex@laptop namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFzUGC702HdLrwmaIFenQ/eCVlprBuplUx/NwqHc6pVQ
+alex@droid namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPaQgPbmKWHU3h8SjJBpomDghwLqOHM7m8XoW5PZIaaR

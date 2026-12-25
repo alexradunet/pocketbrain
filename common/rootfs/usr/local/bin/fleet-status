@@ -82,7 +82,7 @@ fi
 # The server writes, for each host, the newest commits that change it (fleet-announce); a commit not in
 # this checkout is one to pull. Only the 20 newest are listed.
 news=$HOME/Vault/.fleet/$HOST
-if [ -f "$news" ]; then
+if [ -f "$news" ] && [ ! -s /var/lib/fleet/pull.held ]; then # else it was said above
     new=$(grep -v '^#' "$news" | while read -r c s; do
         git -C "$REPO" merge-base --is-ancestor "$c" HEAD 2>/dev/null || echo "$c $s"; done)
     if [ -n "$new" ]; then

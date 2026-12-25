@@ -1,0 +1,9 @@
+# Managed by fleet. Commits to debian-fleet made here are signed with the machine's own key (/etc/fleet-signers).
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = /etc/fleet-signers
+[user]
+	signingKey = ~/.ssh/id_ed25519.pub
+[commit]
+	gpgSign = true

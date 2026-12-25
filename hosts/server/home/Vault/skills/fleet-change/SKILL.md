@@ -30,7 +30,8 @@ in both. The other hosts, and `layers/`, reach other machines: leave them alone 
 6. Check that the thing itself works, then `make plan` (it should say "In sync") and `fleet-status`.
    After an SSH or firewall change, ask Alex to try a second login before closing this one.
 7. `git add` the files you changed and commit with `area: what and why`. Push when Alex says so: within
-   15 minutes `fleet-pull` applies it, as root, on every machine it touches.
+   15 minutes `fleet-pull` applies it, as root, on every machine it touches. laptop and droid wait until Alex has run
+   `fleet-approve` on one of them: this server's commits are not signed.
 
 Apply restarts or reloads only sshd, sysctl, systemd's units and timers, and the firewall. Restart anything else yourself
 (`fleet-services`). tmux: `tmux source-file /etc/tmux.conf`.

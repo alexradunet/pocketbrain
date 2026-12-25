@@ -29,7 +29,8 @@ in both. The other hosts, and `layers/`, reach other machines: leave them alone 
 5. Show Alex the plan and get a yes, then `make apply`. Don't work around a refusal.
 6. Check that the thing itself works, then `make plan` (it should say "In sync") and `fleet-status`.
 7. `git add` the files you changed and commit with `area: what and why`. Push when Alex says so: within
-   15 minutes `fleet-pull` applies it, as root, on every machine it touches.
+   15 minutes `fleet-pull` applies it, as root, on every machine it touches. Commits here are signed by themselves. For
+   what came from the server, Alex runs `fleet-approve`; never do that for them.
 
 Apply restarts nothing here. `fleet-timers` and `/etc/profile.d` take effect at the next login; tmux: `tmux source-file /etc/tmux.conf`.
 
