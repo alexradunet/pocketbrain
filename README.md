@@ -84,7 +84,6 @@ A machine gets `common/`, the `layers/` it includes, and its own `hosts/HOST/`:
 
 ```
 common ─┬─────────────────────────────── droid       machine      systemd timers, SSH, firewall, clock
-        │                                              signed       only signed commits (droid and laptop)
         ├─ machine ──────────────────── server      sway         Sway, its programs and fonts
         └─ machine + sway ── workstation ─── laptop   workstation  firmware, Wi-Fi, sound, screen lock
 ```
@@ -159,32 +158,20 @@ does it now. It installs what the repo lists, but never upgrades Debian or reboo
 
 It applies nothing, and says so in the inbox, when:
 
-- a commit is not signed, on laptop and droid (below): run `fleet-approve`;
 - the machine differs from the commit applied last, because somebody is trying something there;
 - the change touches SSH, the firewall, sudo or the network, which could lock you out;
 - the plan fails, `main` was rewritten, or the machine has never matched the repo (a new one).
 
-For the rest, look with `make plan`, then `make apply`; after that it goes on by itself. An apply that fails halfway is tried again.
+Look with `make plan`, then `make apply`; after that it goes on by itself. An apply that fails halfway is tried again.
 
 It runs as root from its own clone, `/var/lib/fleet/repo.git`, never from `~/Projects/debian-fleet`, which any program
 of yours could change. It does move that checkout along when it is on `main` and clean. What it did is in
 `journalctl -u fleet-pull`, on droid in `~/.local/state/fleet/timers.log`. To pause it until the next boot or `make apply`:
 `sudo systemctl stop fleet-pull.timer`.
 
-### Signed commits
-
-Whoever can push to `main` could otherwise be root on every machine, and the server, which faces the internet, can
-push. So laptop and droid (`layers/signed`) run nothing of a commit until a key in `/etc/fleet-signers` has signed it:
-the two machines' own `~/.ssh/id_ed25519`, never one of the server's. The server obeys unsigned commits too.
-
-- Commits to this repository made on laptop or droid are signed by themselves (`~/.config/git/fleet-signing`).
-- Commits made on the server are not. The server applies them; the others leave a note. Run `fleet-approve` on laptop
-  or droid: it shows what is new, asks, and pushes a signed empty commit that vouches for it, for both machines.
-- There, use `fleet-approve` and not `git pull`: `make` runs as root whatever is in the checkout.
-- A key that is new or gone: change `layers/signed/rootfs/etc/fleet-signers`, in a commit signed by one that stays.
-- Never forward your SSH agent to the server (`ssh -A`): it could then sign with your key.
-
-It does not help against somebody who is already in as you on laptop or droid.
+**Whoever can push to `main` is root on every machine**, the laptop included: the account's keys, and the server's
+deploy key. Commits are not checked for a signature, and holding back SSH and firewall changes is against accidents,
+not against an attacker.
 
 ## Inbox
 

@@ -1,8 +1,5 @@
 # Who commits, on every machine. ~/.gitconfig stays the machine's own for anything else.
 # GitHub: fetch over public HTTPS, push over SSH to the remote's pushurl (README: Pushing to GitHub).
-# laptop and droid sign their commits to debian-fleet; elsewhere the file is missing, and git passes over it.
-[includeIf "gitdir:~/Projects/debian-fleet/"]
-	path = fleet-signing
 [user]
 	name = alex
 	email = alex@alexradu.net
