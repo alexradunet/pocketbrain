@@ -1,0 +1,17 @@
+#!/bin/sh
+# Sound volume and output, for niri's keys and bar: volume up|down|mute|mic|next
+#   next    switch to the next sound output (speakers, monitor, headphones...)
+case "$1" in
+    up)   now=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -o "[0-9]*%" | head -n 1)
+          if [ "${now%\%}" -ge 95 ]; then pactl set-sink-volume @DEFAULT_SINK@ 100%
+          else pactl set-sink-volume @DEFAULT_SINK@ +5%; fi ;;
+    down) pactl set-sink-volume @DEFAULT_SINK@ -5% ;;
+    mute) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
+    mic)  pactl set-source-mute @DEFAULT_SOURCE@ toggle ;;
+    next)
+        new=$(pactl list short sinks | awk -v cur="$(pactl get-default-sink)" '
+            { name[NR] = $2 } $2 == cur { i = NR }
+            END { if (NR) print name[i % NR + 1] }')
+        [ -n "$new" ] && pactl set-default-sink "$new" ;;
+    *)    echo "usage: volume up|down|mute|mic|next" >&2; exit 64 ;;
+esac

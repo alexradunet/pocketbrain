@@ -1,0 +1,44 @@
+/* Catppuccin Mocha */
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+window#waybar {
+    background: #11111b;
+    color: #cdd6f4;
+}
+#workspaces button {
+    color: #a6adc8;
+    margin: 4px 2px;
+    padding: 0 8px;
+    border-radius: 8px;
+}
+#workspaces button.active {
+    background: #313244;
+}
+#workspaces button.focused {
+    background: #cba6f7;
+    color: #11111b;
+}
+#window {
+    color: #a6adc8;
+}
+#network,
+#pulseaudio,
+#battery,
+#tray,
+#clock {
+    padding: 4px 10px;
+}
+#pulseaudio.muted {
+    color: #f9e2af;
+}
+#battery.charging {
+    color: #a6e3a1;
+}
+#battery.critical:not(.charging) {
+    color: #f38ba8;
+}

@@ -1,7 +1,7 @@
 # nix-fleet
 
 Alex's two machines, whole, in one [NixOS](https://nixos.org) flake: `server`, a VPS reached over SSH, and `laptop`,
-with Sway.
+with niri.
 
 ```
 flake.nix            the inputs; imports everything in modules/
@@ -24,7 +24,7 @@ fleet-status                              # how is this machine?
 sudo nixos-rebuild test --flake .         # try what is here, until the next boot
 sudo nixos-rebuild switch --flake .       # keep it
 sudo nixos-rebuild switch --rollback      # go back; older ones are in the boot menu
-nix build -L .#machines-test              # both machines in VMs: logins, vault, Sway, tools
+nix build -L .#machines-test              # both machines in VMs: logins, vault, niri, tools
 nix shell nixpkgs#NAME                    # a program, for now only
 ```
 
@@ -57,7 +57,7 @@ This erases it. Do it before the server, and keep the Debian server running mean
      github:alexradunet/nix-fleet#install-laptop -- /mnt2/home.tar.gz
    ```
    It shows the disk and asks before it erases, then asks for the disk's passphrase and, at the end, your password.
-5. `reboot`. Log in on the first console: it becomes Sway. Wi-Fi: `nmtui`. Then `fleet-status`, and `ssh server`.
+5. `reboot`. Log in on the first console: it becomes niri. Wi-Fi: `nmtui`. Then `fleet-status`, and `ssh server`.
 
 ## Install the server
 

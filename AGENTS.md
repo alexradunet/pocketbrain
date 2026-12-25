@@ -3,7 +3,7 @@
 It configures:
 
 - **server**: headless, reached over SSH (an OVHcloud VPS).
-- **laptop**: Sway on its own hardware.
+- **laptop**: niri on its own hardware.
 
 `hostname` says which one you are on. Unless Alex names another target, a request means the machine you are on. If
 `/etc/os-release` says Debian, that machine has not been moved yet: nothing here applies to it, and its configuration is
@@ -27,7 +27,7 @@ Every `.nix` file in `modules/` is a flake-parts module, imported by itself (imp
 
 - `git add` new files: Nix does not see untracked ones.
 - `nix fmt`; `nixos-rebuild build --flake .` builds without root; `nix flake check` builds both machines.
-- `nix build -L .#machines-test` starts both in VMs and tests logins, the vault, Sway and the tools. Run it after a change
+- `nix build -L .#machines-test` starts both in VMs and tests logins, the vault, niri and the tools. Run it after a change
   to any of those.
 - `sudo nixos-rebuild test --flake .` runs a change until the next boot, `switch` for good, `switch --rollback` goes back.
 - `fleet-status` says how the machine is.

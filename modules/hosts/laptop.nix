@@ -1,7 +1,7 @@
 # The laptop: a Lenovo with an AMD Ryzen 7 7840HS, one NVMe disk, encrypted as a whole but for /boot.
 { config, inputs, ... }:
 let
-  inherit (config) fleet nixos;
+  inherit (config) nixos;
 in
 {
   hosts.laptop = {
@@ -68,19 +68,5 @@ in
         };
       };
     };
-
-    home-manager.users.${fleet.user}.xdg.configFile."sway/config.d/laptop".text = ''
-      input type:touchpad {
-          tap enabled
-          natural_scroll enabled
-          dwt enabled
-      }
-
-      # Lid closed: laptop screen off, its workspaces move to the monitor. Opened: they return.
-      # Screen names: swaymsg -t get_outputs
-      set $laptop eDP-1
-      bindswitch --reload --locked lid:on output $laptop disable
-      bindswitch --reload --locked lid:off output $laptop enable
-    '';
   };
 }

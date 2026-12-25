@@ -1,4 +1,4 @@
-# Both machines, started together in VMs, doing what matters: logins, the vault, Sway, the tools.
+# Both machines, started together in VMs, doing what matters: logins, the vault, niri, the tools.
 #   nix build -L .#machines-test
 { config, ... }:
 let
@@ -103,20 +103,44 @@ in
               server.succeed("grep \"the machine runs\" /var/lib/fleet/held")
               assert "fleet-pull waits" in user(server, "inbox")
 
-          with subtest("a login on the laptop's first console becomes Sway"):
+          with subtest("a login on the laptop's first console becomes niri"):
               laptop.wait_until_tty_matches("1", "login: ")
               laptop.send_chars("${user}\n")
               laptop.wait_until_tty_matches("1", "Password: ")
               laptop.send_chars("test\n")
               laptop.wait_for_file("/run/user/1000/wayland-1")
-              laptop.wait_until_succeeds("pgrep -u ${user} bar-status && pgrep -u ${user} swayidle")
+              laptop.wait_until_succeeds("pgrep -u ${user} waybar && pgrep -u ${user} swayidle")
+              laptop.sleep(4)
               laptop.send_key("meta_l-ret")
               laptop.wait_until_succeeds("pgrep -u ${user} -x foot")
+              laptop.succeed("systemctl --user -M ${user}@ is-active niri waybar swayidle")
+
+          # On a console niri wants a real GPU, so above it has no screen. Inside another compositor it draws without one.
+          with subtest("an agent can read, type and see on niri"):
+              def screen(command, display="wayland-2"):
+                  return user(laptop, f"export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY={display} NIRI_SOCKET=$(ls /run/user/1000/niri.{display}.*.sock); {command}")
+
+              screen(
+                  "systemd-run --user --unit=nested -E WLR_BACKENDS=headless -E WLR_RENDERER=pixman -E WLR_LIBINPUT_NO_DEVICES=1 ${pkgs.cage}/bin/cage -- niri",
+                  "wayland-1",
+              )
+              laptop.wait_for_file("/run/user/1000/wayland-2")
               laptop.sleep(4)
-              laptop.send_chars("tmux\n")
-              laptop.sleep(4)
-              laptop.screenshot("sway")
-              print(laptop.succeed("cat /home/${user}/.sway.log"))
+              screen("niri msg action spawn -- waybar")
+              screen("niri msg action spawn -- foot")
+              laptop.sleep(6)
+              windows = screen("niri msg --json windows")
+              assert "\"foot\"" in windows, windows
+              screen("wtype \"touch typed\" -k Return")
+              laptop.wait_for_file("/home/${user}/typed")
+              screen("wlrctl pointer move 10 10")
+              screen("niri msg action screenshot-window --path /tmp/window.png")
+              laptop.wait_for_file("/tmp/window.png")
+              screen("niri msg action spawn -- fuzzel")
+              laptop.sleep(3)
+              screen("grim /tmp/niri.png")
+              laptop.copy_from_machine("/tmp/niri.png")
+              laptop.copy_from_machine("/tmp/window.png")
         '';
       };
     };

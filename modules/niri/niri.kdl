@@ -1,0 +1,149 @@
+// niri. The file in use is a copy: a change here is live after a rebuild.
+// Windows stand in columns on an endless strip; workspaces lie below each other, and there is always an empty one.
+//   Super+Shift+/ shows the keys   Super+o everything at once
+//   Super+Return terminal   Super+d run a program   Super+Shift+q close a window
+//   Super+Shift+b LibreWolf   Super+Escape lock   Super+Shift+e leave
+//   Super+] louder   Super+[ quieter   Super+\ mute   Super+Shift+\ next sound output
+
+input {
+    keyboard {
+        xkb {
+            // Another keyboard layout, for example Romanian:
+            // layout "ro"
+        }
+    }
+    touchpad {
+        tap
+        natural-scroll
+        dwt
+    }
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+// With the lid closed and a monitor connected, niri turns the laptop's screen off by itself.
+// Screens are found by themselves; to change one, see `niri msg outputs`.
+
+layout {
+    gaps 8
+    background-color "#11111b"
+    default-column-width { proportion 0.5; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+    focus-ring { off; }
+    border {
+        width 2
+        active-gradient from="#cba6f7" to="#89b4fa" angle=45
+        inactive-color "#313244"
+        urgent-color "#f38ba8"
+    }
+    shadow {
+        on
+        softness 20
+        color "#0007"
+    }
+}
+
+overview {
+    backdrop-color "#181825"
+}
+
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+}
+
+prefer-no-csd
+hotkey-overlay { skip-at-startup; }
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+O repeat=false { toggle-overview; }
+
+    Mod+Return { spawn "foot"; }
+    Mod+D { spawn "fuzzel"; }
+    Mod+Shift+B { spawn "librewolf"; }
+    Mod+Escape { spawn "swaylock" "-f" "-c" "1e1e2e"; }
+    Mod+Shift+Q repeat=false { close-window; }
+    Mod+Shift+E { quit; }
+
+    // Focus and move, as in vim or with the arrows. At the edge: the next screen, or the next workspace.
+    Mod+H { focus-column-or-monitor-left; }
+    Mod+Shift+H { move-column-left-or-to-monitor-left; }
+    Mod+Left { focus-column-or-monitor-left; }
+    Mod+Shift+Left { move-column-left-or-to-monitor-left; }
+    Mod+L { focus-column-or-monitor-right; }
+    Mod+Shift+L { move-column-right-or-to-monitor-right; }
+    Mod+Right { focus-column-or-monitor-right; }
+    Mod+Shift+Right { move-column-right-or-to-monitor-right; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Down { focus-window-or-workspace-down; }
+    Mod+Shift+Down { move-window-down-or-to-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+Up { focus-window-or-workspace-up; }
+    Mod+Shift+Up { move-window-up-or-to-workspace-up; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+
+    // Move the current workspace to the other screen
+    Mod+Ctrl+Left { move-workspace-to-monitor-left; }
+    Mod+Ctrl+Right { move-workspace-to-monitor-right; }
+
+    // Size and place
+    Mod+R { switch-preset-column-width; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+    Mod+M { maximize-column; }
+    Mod+F { fullscreen-window; }
+    Mod+C { center-column; }
+    Mod+Shift+Space { toggle-window-floating; }
+    Mod+Space { switch-focus-between-floating-and-tiling; }
+
+    // Several windows in one column: take in the next one, put one out, show them as tabs
+    Mod+Comma { consume-window-into-column; }
+    Mod+Period { expel-window-from-column; }
+    Mod+W { toggle-column-tabbed-display; }
+
+    // Volume. The bar shows the output and its volume, "Speakers 65%"; that text takes the mouse too.
+    Mod+BracketRight allow-when-locked=true { spawn "volume" "up"; }
+    Mod+BracketLeft allow-when-locked=true { spawn "volume" "down"; }
+    Mod+Backslash allow-when-locked=true { spawn "volume" "mute"; }
+    Mod+Shift+Backslash allow-when-locked=true { spawn "volume" "next"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "volume" "up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "volume" "down"; }
+    XF86AudioMute allow-when-locked=true { spawn "volume" "mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "volume" "mic"; }
+
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+
+    // Screenshots, to the clipboard and ~/Pictures/Screenshots: a part, the screen, the window
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+}

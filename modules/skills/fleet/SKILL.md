@@ -5,7 +5,7 @@ description: What this machine is (one of Alex's two NixOS machines), where thin
 ---
 # This machine
 
-One of Alex's machines, `server` (a VPS, reached over SSH) or `laptop` (Sway); `hostname` says which. Both run NixOS and
+One of Alex's machines, `server` (a VPS, reached over SSH) or `laptop` (niri); `hostname` says which. Both run NixOS and
 are built from one git repository.
 
 **Read `~/Vault/skills/fleet/machine.md` now.** It says how root works here, what else to ask first, and where to look
