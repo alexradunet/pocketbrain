@@ -11,6 +11,7 @@ from the same repo but are set up differently: check `/etc/fleet.conf`.
 
 ## Before you act
 
+- **`fleet-hosts`** shows which commit each machine of the fleet has applied, and when it was last heard from.
 - Run **`fleet-status`** before and after a change: services, disk, errors, updates, drift. It is read-only and
   takes a second. What you remember about the state may be old.
 - The whole configuration is a git repo, **`~/Projects/debian-fleet`**. Its `AGENTS.md` and `README.md` bind you.

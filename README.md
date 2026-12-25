@@ -169,6 +169,10 @@ of yours could change. It does move that checkout along when it is on `main` and
 `journalctl -u fleet-pull`, on droid in `~/.local/state/fleet/timers.log`. To pause it until the next boot or `make apply`:
 `sudo systemctl stop fleet-pull.timer`.
 
+`fleet-hosts` on the server, or `ssh server fleet-hosts`, shows which commit each machine has applied, why one is on hold,
+and when it was last heard from. Each says so with every vault-sync, through its vault key; only the last report is
+kept, in `~/.local/state/fleet/hosts/`. A machine that is off is silent, not broken.
+
 **Whoever can push to `main` is root on every machine**, the laptop included: the account's keys, and the server's
 deploy key. Commits are not checked for a signature, and holding back SSH and firewall changes is against accidents,
 not against an attacker.
@@ -216,7 +220,7 @@ So does a server that has not been reachable for an hour, such as when ssh canno
 To set it up, once on the server: `vault-sync serve`. Then on every other machine:
 
 1. `vault-sync key` makes `~/.ssh/vault`, a key with no passphrase (the timer cannot type one), and prints its line.
-2. Add that line to `~/.ssh/authorized_keys` on the server. It allows only fetch and push of `Vault.git`
+2. Add that line to `~/.ssh/authorized_keys` on the server. It allows only fetch and push of `Vault.git`, and the report for `fleet-hosts`
    (`vault-git-shell`), though the key logs in as alex.
 3. `vault-sync join alex@SERVER` checks that the server let the key in through that line, then makes `~/Vault` a
    clone, keeping files that are only here, which go up with the next sync.

@@ -6,7 +6,7 @@
 #   vault-sync join USER@HOST  make ~/Vault a clone of the server's, keeping what is already in it
 #   vault-sync serve           on the server, once: make ~/Vault.git from ~/Vault
 # The server's ~/Vault reaches Vault.git directly. Every other machine reaches it only with its vault key,
-# which the server lets do nothing but git (vault-git-shell): never with a key that can log in.
+# which the server lets do nothing but git and the report below (vault-git-shell): never with a key that can log in.
 # What stays out of git (each machine's own) is in /etc/vault-sync.gitignore. A conflict stops the sync
 # and leaves a note in the inbox; nothing is ever forced.
 set -eu
@@ -60,6 +60,18 @@ unreachable() {
     exit 0
 }
 
+# Tell the server which debian-fleet commit this machine has applied, and why not the newest (fleet-hosts shows
+# it). A report that fails is no problem of the vault's: the next one is 5 minutes away.
+report() {
+    applied=$(git --git-dir=/var/lib/fleet/repo.git rev-parse -q --verify refs/fleet/applied 2>/dev/null) || applied=none
+    line="$host $applied $(head -n 1 /var/lib/fleet/pull.held 2>/dev/null)"
+    url=$(g remote get-url origin)
+    case $url in
+        /*) echo "$line" | SSH_ORIGINAL_COMMAND=fleet-ping /usr/local/bin/vault-git-shell ;;
+        *) echo "$line" | $ssh -o BatchMode=yes -o ConnectTimeout=8 "${url%:*}" fleet-ping ;;
+    esac >/dev/null 2>&1 || :
+}
+
 sync() {
     if [ ! -d "$vault/.git" ]; then echo "~/Vault is not a clone yet: see vault-sync --help"; exit 0; fi
     case $(g remote get-url origin 2>/dev/null) in
@@ -76,6 +88,7 @@ sync() {
     for try in 1 2; do # a second time when another machine pushed in between
         if ! g fetch -q origin; then unreachable; fi
         rm -f "$state/vault-sync.unreachable"
+        [ "$try" = 2 ] || report
         if ! g rebase -q '@{upstream}' >/dev/null; then
             g rebase --abort
             problem "another machine changed the same file: cd ~/Vault && git pull --rebase, then resolve it"

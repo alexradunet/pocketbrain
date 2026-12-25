@@ -1,9 +1,16 @@
 #!/bin/sh
 # The one command a vault key may run (its authorized_keys line comes from `vault-sync key`): git's
-# fetch and push of ~/Vault.git. The key logs in as the user, who can use sudo, so it may do nothing else.
+# fetch and push of ~/Vault.git, and a machine's word on its debian-fleet version, for fleet-hosts. The key logs in as the user, who can use sudo, so it may do nothing else.
 case ${SSH_ORIGINAL_COMMAND:-} in
     "git-upload-pack 'Vault.git'") exec git-upload-pack "$HOME/Vault.git" ;;
     "git-receive-pack 'Vault.git'") exec git-receive-pack "$HOME/Vault.git" ;;
     vault-ping) echo vault ;; # vault-sync join: it came in through this line, not as a login
-    *) echo "This key is only for git fetch and push of Vault.git." >&2; exit 1 ;;
+    fleet-ping) # one line on stdin: NAME COMMIT WHY-HELD. The name becomes a file name, so it is checked first.
+        dir=$HOME/.local/state/fleet/hosts
+        line=$(head -c 400 | head -n 1 | LC_ALL=C tr -cd ' -~')
+        printf '%s\n' "$line" | LC_ALL=C grep -Eqx '[a-z0-9][a-z0-9-]{0,62} ([0-9a-f]{40}|none)( .*)?' ||
+            { echo "not a fleet-ping" >&2; exit 1; }
+        mkdir -p "$dir"
+        tmp=$(mktemp "$dir/.new.XXXXXX") && printf '%s\n' "$line" > "$tmp" && mv "$tmp" "$dir/${line%% *}" ;;
+    *) echo "This key is only for git fetch and push of Vault.git, and fleet-ping." >&2; exit 1 ;;
 esac

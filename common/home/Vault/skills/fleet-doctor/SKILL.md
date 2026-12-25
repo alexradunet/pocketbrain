@@ -22,7 +22,7 @@ that need it are skipped: ask Alex to run `sudo -v` first if they matter.
 | Machine | Keys in `~/.ssh` | What they open |
 |---|---|---|
 | laptop, droid | `id_ed25519` | logging in to the server, and pushing to GitHub (a key of Alex's account) |
-| | `vault` | only fetch and push of the server's `Vault.git`, no passphrase (a timer uses it) |
+| | `vault` | only fetch and push of the server's `Vault.git` and the report for `fleet-hosts`, no passphrase (a timer uses it) |
 | server | `github-debian-fleet`, `github-barec` | pushing to that one repository (a deploy key), nothing else |
 
 - Only the server takes SSH logins, with keys only, never root. Its `authorized_keys` has each machine's
