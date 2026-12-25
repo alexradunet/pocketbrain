@@ -14,7 +14,12 @@ if [ "${1-}" = --ssh ]; then # what the window of a remote terminal runs
     while :; do
         code=0
         ssh -t -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=3 "$2" "zmx attach $3" || code=$?
-        [ "$code" -eq 255 ] || exit "$code" # 255 is ssh's own: no connection
+        [ "$code" -ne 0 ] || exit 0
+        if [ "$code" -ne 255 ]; then # 255 is ssh's own: no connection
+            printf '\nterm: this ended with an error (%s) on %s. Enter closes the window. ' "$code" "$2"
+            read -r _ || :
+            exit "$code"
+        fi
         sleep 3
         printf '\033c' # what the lost program had set, such as the mouse
     done
