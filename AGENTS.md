@@ -16,6 +16,9 @@ commit, `6deec59`; nothing here applies to it, and `apply.sh` refuses.
 
 Work from this repository:
 
+- `make diff` — what the edits here change on every host, against `origin/main`; needs no root.
+- `make try HOST=laptop` — push the current commit to `try-laptop`, which only that host applies, as root, within
+  15 minutes; `make try-end HOST=laptop` takes it back. Like a push to `main`, only when Alex asks.
 - `make plan` — validate and preview changes without modifying the machine.
 - `make apply` — apply the Git-managed configuration idempotently.
 - `make status` — the machine at a glance: services, errors, updates, drift.

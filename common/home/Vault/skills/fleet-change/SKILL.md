@@ -37,13 +37,15 @@ and leave other hosts alone unless asked.
    A package or service whose line goes is **removed or stopped** by apply, and so is any package installed by hand.
    What came with the image stays (`/var/lib/fleet/baseline`). Never write the user's name into a file: `%u` in
    `services`, `$HOME` or `id -un` in a script.
-4. `make check` validates without root. `make plan` needs root; it shows the exact differences and changes nothing.
-   Read all of it. A line you did not expect is someone else's change: stop and ask.
+4. `make check` validates without root, and `make diff` shows what changes on each host. `make plan` needs root;
+   it shows this machine's exact differences and changes nothing. Read all of it. A line you did not expect is someone else's change: stop and ask.
 5. Show Alex the plan and get a yes, then `make apply`, which needs root too. Where a mistake could lock Alex out,
    apply refuses. Don't work around a refusal.
 6. Check that the thing itself works, then that a second `make plan` says "In sync", and `fleet-status`.
 7. `git add` the files you changed and commit with `area: what and why`. Push when Alex says so: within
    15 minutes `fleet-pull` applies it, as root, on every machine it touches.
+   For another machine, `make try HOST=laptop` lets that one try the commit before `main` (README: Trying a commit on
+   one machine); that too only when Alex says so.
 
 Apply restarts little by itself: `machine.md` says what, and how to restart the rest. tmux: `tmux source-file
 /etc/tmux.conf`.

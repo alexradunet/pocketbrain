@@ -4,6 +4,8 @@
 #   fleet-pull
 # Root applies from its own clone, /var/lib/fleet/repo.git: what runs as root must not come from
 # ~/Projects, which any program of the user's can write. That checkout is only moved along, when it is clean.
+# While GitHub has a branch try-HOST on top of main, this host follows that instead (`make try`). It goes back to
+# main when the branch is deleted, or main moves past it.
 # It applies nothing, and leaves a note in the inbox, when
 #   - the machine differs from the commit applied last: somebody is trying something here
 #   - the change touches SSH, the firewall, sudo or the network: those could lock you out
@@ -20,6 +22,7 @@ cd /
 REMOTE=${REMOTE:-https://github.com/alexradunet/debian-fleet.git} BRANCH=${BRANCH:-main}
 STATE=/var/lib/fleet
 held=$STATE/pull.held # why the newest commit is not applied; fleet-status shows it
+trial=$STATE/pull.trial # the commit on trial, while one is applied; fleet-status shows it
 user_home=$(getent passwd "$FLEET_USER" | cut -d: -f6)
 mkdir -p "$STATE"
 exec 9> "$STATE/pull.lock"
@@ -51,30 +54,45 @@ hold() { # why
 }
 done_with() {
     g update-ref refs/fleet/applied "$new"
+    g update-ref refs/fleet/base "$main"
     g update-ref -d refs/fleet/trying
-    release
+    settle
 }
-release() { # nothing is held any more: the note in the inbox should not go on saying so
-    [ -e "$held" ] || return 0
+settle() { # $new is applied and nothing is held: when that is news, the note in the inbox should say so
+    now=''
+    [ "$new" = "$main" ] || now=$name
+    [ -e "$held" ] || [ "$(cat "$trial" 2>/dev/null)" != "$now" ] || return 0
     rm -f "$held"
+    if [ -n "$now" ]; then echo "$now" > "$trial"; else rm -f "$trial"; fi
     as_user fleet-check --quick || :
 }
 
 [ -d "$STATE/repo.git" ] || git init -q --bare "$STATE/repo.git"
-if ! g fetch -q --no-tags "$REMOTE" "+refs/heads/$BRANCH:refs/fleet/new"; then
+# --prune: a try- branch that is gone from GitHub goes here too.
+if ! g fetch -q --no-tags --prune "$REMOTE" "+refs/heads/$BRANCH:refs/fleet/new" '+refs/heads/try-*:refs/fleet/try-*'; then
     echo "$REMOTE cannot be reached; trying again later."; exit 0
 fi
-new=$(ref new) old=$(ref applied) trying=$(ref trying)
-name=$(g log -1 --format='%h "%s"' "$new")
+main=$(ref new) old=$(ref applied) trying=$(ref trying) try=$(ref "try-$HOST")
+base=$(ref base) # the main that $old is, or was a trial on top of
+base=${base:-$old} new=$main on=''
+if [ -n "$try" ] && [ "$try" != "$main" ]; then
+    if g merge-base --is-ancestor "$main" "$try"; then new=$try on=" on try-$HOST"
+    else echo "try-$HOST is ignored: it is not on top of $BRANCH."; fi
+fi
+name=$(g log -1 --format='%h "%s"' "$new")$on
 
-# The user's checkout follows, so that fleet-status and `make` there speak of the same commit. As the
-# user: git runs what a repository's config says.
+# The user's checkout follows, so that fleet-status and `make` there speak of the same commit; never to a
+# trial, which would be pushed to main with the next commit made there. As the user: git runs what a repository's config says.
 as_user sh -c 'cd "$1" && [ "$(git symbolic-ref -q --short HEAD)" = "$2" ] || exit 0
     [ "$(git rev-parse HEAD)" != "$3" ] && [ -z "$(git status --porcelain)" ] || exit 0
-    git fetch -q origin && git merge -q --ff-only "$3" 2>/dev/null' sh "$REPO" "$BRANCH" "$new" ||
-    echo "$REPO was not moved to $name."
+    git fetch -q origin && git merge -q --ff-only "$3" 2>/dev/null' sh "$REPO" "$BRANCH" "$main" ||
+    echo "$REPO was not moved to the newest $BRANCH."
 
-if [ "$new" = "$old" ]; then release; exit 0; fi
+# A trial that broke off halfway, and was then deleted, has left drift: $trying says so.
+if [ "$new" = "$old" ] && [ -z "$trying" ]; then
+    if g merge-base --is-ancestor "$base" "$main"; then g update-ref refs/fleet/base "$main"; fi
+    settle; exit 0
+fi
 
 unpack "$new" new
 rc=0; plan new || rc=$?
@@ -84,7 +102,7 @@ case $rc in
     *) cat "$tmp/new.plan"; hold "its plan fails (make plan)" ;;
 esac
 [ -n "$old" ] || hold "this machine has to match the repo once before fleet-pull takes over (make plan, make apply)"
-if [ -n "$old" ] && ! g merge-base --is-ancestor "$old" "$new"; then
+if ! g merge-base --is-ancestor "$base" "$main"; then
     hold "$BRANCH was rewritten, and no longer has the commit applied last (move the checkout to it, then make plan, make apply)"
 fi
 

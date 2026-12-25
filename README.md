@@ -109,6 +109,8 @@ The lists are added together. A file lives in one place only: there are no overr
 ## Use
 
 ```sh
+make diff              # what your edits change on every host, against origin/main (or BASE=COMMIT); no root
+make try HOST=laptop   # try the current commit on one host only, before main; make try-end takes it back
 make plan              # show drift, with file diffs; changes nothing
 make apply             # fix drift, then verify there is none left
 make status            # the machine at a glance: services, errors, updates, drift (fleet-status)
@@ -173,9 +175,23 @@ of yours could change. It does move that checkout along when it is on `main` and
 and when it was last heard from. Each says so with every vault-sync, through its vault key; only the last report is
 kept, in `~/.local/state/fleet/hosts/`. A machine that is off is silent, not broken.
 
-**Whoever can push to `main` is root on every machine**, the laptop included: the account's keys, and the server's
+**Whoever can push to `main`, or a `try-` branch, is root on every machine**, the laptop included: the account's keys, and the server's
 deploy key. Commits are not checked for a signature, and holding back SSH and firewall changes is against accidents,
 not against an attacker.
+
+### Trying a commit on one machine
+
+`make diff` shows, from any machine, what your edits change on each host: packages, services and files, not drift. To
+try it for real before the others get it, commit without pushing and run `make try HOST=laptop`. That pushes the commit
+to the branch `try-laptop`, which only the laptop's `fleet-pull` follows. `HOST` is the one in `/etc/fleet.conf`.
+
+- Keep it: `git push origin HEAD:main`. The laptop is then on `main` again, and the others follow.
+- Change it: commit again, or amend, and `make try` again.
+- Drop it: `make try-end HOST=laptop`. The laptop goes back to `main`: packages, services and managed files, not data.
+- Anything else pushed to `main` ends the trial too: `git pull --rebase`, and `make try` again.
+
+A trial is a real apply, with the same holds as above. Meanwhile `fleet-status` there says it is on trial; `make apply`
+there from `main` would undo it. The branch stays on GitHub until `make try-end`, harmless once it is in `main`.
 
 ## Inbox
 

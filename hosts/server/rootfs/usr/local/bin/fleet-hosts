@@ -28,6 +28,7 @@ for name in $({ ls "$dir" 2>/dev/null; g ls-tree --name-only "$new" hosts/ | sed
     if [ "$commit" = none ]; then state="fleet-pull has applied nothing yet"
     elif [ "$commit" = "$new" ]; then state=latest
     elif g merge-base --is-ancestor "$commit" "$new"; then state="$(g rev-list --count "$commit..$new") behind"
+    elif g for-each-ref --points-at "$commit" 'refs/fleet/try-*' | grep -q .; then state="on trial: $(g log -1 --format=%s "$commit")"
     else state="not a commit the server knows"; fi
     row "$name" "$(ago $((now - $(stat -c %Y "$dir/$name"))))" "$(echo "$commit" | cut -c1-7)" "$state"
     [ -z "$why" ] || echo "             on hold: $why"

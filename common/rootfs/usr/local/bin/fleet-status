@@ -80,6 +80,11 @@ ahead=$(git -C "$REPO" rev-list --count '@{u}..HEAD' 2>/dev/null)
 if [ -s /var/lib/fleet/pull.held ]; then
     echo "fleet-pull waits: $(cat /var/lib/fleet/pull.held)"; flag "fleet-pull did not apply $(cat /var/lib/fleet/pull.held)"
 fi
+# A commit that is not in main yet (`make try`).
+trial=$(cat /var/lib/fleet/pull.trial 2>/dev/null)
+if [ -n "$trial" ]; then
+    echo "on trial: $trial"; flag "$trial is on trial here: push it to main, or make try-end HOST=$HOST"
+fi
 # The server writes, for each host, the newest commits that change it (fleet-announce); a commit not in
 # this checkout is one to pull. Only the 20 newest are listed.
 news=$HOME/Vault/.fleet/$HOST
@@ -95,8 +100,10 @@ fi
 
 h "Drift (machine vs repo; fix with make apply)"
 # Without a password (fleet-check's timer, on the laptop), sudo cannot run it: no news is not a failure.
-if sudo -n true 2>/dev/null; then out=$(sudo -n "$REPO/scripts/apply.sh" --check 2>&1); rc=$?; else rc=nosudo; fi
+if [ -n "$trial" ]; then rc=trial
+elif sudo -n true 2>/dev/null; then out=$(sudo -n "$REPO/scripts/apply.sh" --check 2>&1); rc=$?; else rc=nosudo; fi
 case $rc in
+    trial) echo "not checked: the machine has a commit on trial, not the repo's (make apply would undo it)" ;;
     nosudo) echo "not checked: sudo wants a password (make plan)" ;;
     0) echo "none" ;;
     2) echo "$out" | grep '^\* '; flag "the machine differs from the repo (make plan)" ;;
