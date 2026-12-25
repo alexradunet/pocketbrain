@@ -26,4 +26,10 @@ in
       };
       systemd.timers.fleet-check.timerConfig.Persistent = true;
     };
+
+  nixos.server.programs.bash.interactiveShellInit = ''
+    fleet_inbox=$(inbox --count)
+    [ -z "$fleet_inbox" ] || echo "inbox: $fleet_inbox unread"
+    unset fleet_inbox
+  '';
 }

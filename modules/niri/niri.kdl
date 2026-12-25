@@ -1,7 +1,8 @@
 // niri. The file in use is a copy: a change here is live after a rebuild.
 // Windows stand in columns on an endless strip; workspaces lie below each other, and there is always an empty one.
 //   Super+Shift+/ shows the keys   Super+o everything at once
-//   Super+Return terminal   Super+d run a program   Super+Shift+q close a window
+//   Super+Return terminal   Super+s terminal on the server   with Shift: those whose window was closed
+//   Super+d run a program   Super+a barec   Super+Shift+q close a window
 //   Super+Shift+b LibreWolf   Super+Escape lock   Super+Shift+e leave
 //   Super+] louder   Super+[ quieter   Super+\ mute   Super+Shift+\ next sound output
 
@@ -56,6 +57,18 @@ window-rule {
     clip-to-geometry true
 }
 
+// The server has its own colour, so that it cannot be mistaken for this machine. `term` names the windows.
+window-rule {
+    match app-id=r#"^foot\.server\."#
+    border {
+        active-color "#fab387"
+    }
+}
+window-rule {
+    match app-id="^foot\\.barec$"
+    default-column-width { proportion 0.33333; }
+}
+
 prefer-no-csd
 hotkey-overlay { skip-at-startup; }
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
@@ -64,7 +77,11 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+O repeat=false { toggle-overview; }
 
-    Mod+Return { spawn "foot"; }
+    Mod+Return { spawn "term"; }
+    Mod+Shift+Return { spawn "term" "--back"; }
+    Mod+S { spawn "term" "server"; }
+    Mod+Shift+S { spawn "term" "server" "--back"; }
+    Mod+A repeat=false { spawn "barec-window"; }
     Mod+D { spawn "fuzzel"; }
     Mod+Shift+B { spawn "librewolf"; }
     Mod+Escape { spawn "swaylock" "-f" "-c" "1e1e2e"; }

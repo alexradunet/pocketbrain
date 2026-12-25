@@ -90,7 +90,7 @@ in
                   print(user(machine, "fleet-status"))
                   user(machine, "fleet-check")
                   user(machine, "inbox")
-                  user(machine, "tmux new -d -s main && sleep 2 && tmux list-sessions && cat .ssh/config")
+                  user(machine, "zmx run main -d echo from-the-session && sleep 2 && pane read main | grep -x from-the-session && cat .ssh/config")
                   user(machine, "hx --version && claude --version && jq --version && barec --version")
                   user(machine, "test -e Vault/skills/fleet/SKILL.md && test -e Vault/skills/fleet/machine.md")
                   machine.succeed("jq . /etc/fleet/access.json")
@@ -112,7 +112,7 @@ in
               laptop.wait_until_succeeds("pgrep -u ${user} waybar && pgrep -u ${user} swayidle")
               laptop.sleep(4)
               laptop.send_key("meta_l-ret")
-              laptop.wait_until_succeeds("pgrep -u ${user} -x foot")
+              laptop.wait_for_file("/home/${user}/.local/state/term/last") # foot itself ends at once without a screen
               laptop.succeed("systemctl --user -M ${user}@ is-active niri waybar swayidle")
 
           # On a console niri wants a real GPU, so above it has no screen. Inside another compositor it draws without one.
@@ -133,6 +133,20 @@ in
               assert "\"foot\"" in windows, windows
               screen("wtype \"touch typed\" -k Return")
               laptop.wait_for_file("/home/${user}/typed")
+              # Terminals of `term`, here and on the server, read and filled by `pane`; closing one leaves it running.
+              for app, args in ("foot.t2", ""), ("foot.server.laptop-3", "server"):
+                  screen(f"term {args}")
+                  laptop.wait_until_succeeds(f"pgrep -u ${user} -f \"^foot -a {app} \"")
+                  laptop.sleep(4)
+                  assert "beside" in screen("pane")
+                  screen("echo \"echo pasted-$((40+2))\" | pane paste")
+                  assert "pasted-42" in screen("pane read")
+              screen("niri msg action close-window")
+              server.wait_until_succeeds("su - ${user} -c 'XDG_RUNTIME_DIR=/run/user/1000 zmx ls | grep laptop-3 | grep -q clients=0'")
+              screen("term server --back")
+              server.wait_until_succeeds("su - ${user} -c 'XDG_RUNTIME_DIR=/run/user/1000 zmx ls | grep laptop-3 | grep -q clients=1'")
+              screen("barec-window")
+              laptop.wait_until_succeeds("su - ${user} -c 'XDG_RUNTIME_DIR=/run/user/1000 zmx ls | grep name=barec | grep -q clients=1'")
               screen("wlrctl pointer move 10 10")
               screen("niri msg action screenshot-window --path /tmp/window.png")
               laptop.wait_for_file("/tmp/window.png")

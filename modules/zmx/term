@@ -1,0 +1,53 @@
+#!/bin/sh
+# Terminals as niri windows, each in a zmx session of its own.
+#   term               a new one here
+#   term HOST          a new one on HOST; it connects again by itself, as after sleep
+#   term [HOST] --back  open a window for each session that has none
+# Closing a window leaves its session running; `exit` ends it. Here, one that sits idle at its prompt without
+# a window is ended when the next terminal opens.
+# The window's app-id says what is in it, for `pane` and niri.kdl: foot.SESSION or foot.HOST.SESSION
+set -eu
+unset ZMX_SESSION # inside a session, attach would switch that one
+usage() { sed -n '3,5p' "$0" >&2; exit 2; }
+
+if [ "${1-}" = --ssh ]; then # what the window of a remote terminal runs
+    while :; do
+        code=0
+        ssh -t -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=3 "$2" "zmx attach $3" || code=$?
+        [ "$code" -eq 255 ] || exit "$code" # 255 is ssh's own: no connection
+        sleep 3
+        printf '\033c' # what the lost program had set, such as the mouse
+    done
+fi
+
+host=
+case ${1-} in "" | --back) ;; -*) usage ;; *) host=$1; shift ;; esac
+case $host in *[!A-Za-z0-9_-]*) usage ;; esac
+
+window() { # SESSION; it keeps nothing of ours open, or whoever runs this would wait for it
+    if [ -n "$host" ]; then setsid -f foot -a "foot.$host.$1" term --ssh "$host" "$1" </dev/null >/dev/null 2>&1
+    else setsid -f foot -a "foot.$1" zmx attach "$1" </dev/null >/dev/null 2>&1; fi
+}
+sessions() { # those without a window: NAME PID
+    if [ -n "$host" ]; then ssh -o ConnectTimeout=5 "$host" zmx ls; else zmx ls; fi 2>/dev/null |
+        awk '/clients=0/ { for (i = 1; i <= NF; i++) { split($i, f, "="); v[f[1]] = f[2] }
+            if (v["name"] ~ /^[A-Za-z0-9_-]+$/ && v["name"] != "barec") print v["name"], v["pid"] }'
+}
+
+case ${1-} in
+    --back)
+        [ $# -eq 1 ] || usage
+        sessions | while read -r name _; do window "$name"; done ;;
+    "")
+        if [ -z "$host" ]; then
+            sessions | while read -r name pid; do
+                case $name in t[0-9]*) pgrep -P "$pid" >/dev/null || zmx kill "$name" >/dev/null 2>&1 || : ;; esac
+            done
+        fi
+        # A number never used before: the server's sessions outlive a restart of this machine.
+        state=${XDG_STATE_HOME:-$HOME/.local/state}/term
+        mkdir -p "$state"
+        n=$(flock "$state" sh -c 'n=$(($(cat "$1" 2>/dev/null || echo 0) + 1)); echo "$n" > "$1"; echo "$n"' - "$state/last")
+        if [ -n "$host" ]; then window "$(hostname)-$n"; else window "t$n"; fi ;;
+    *) usage ;;
+esac

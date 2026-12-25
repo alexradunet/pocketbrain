@@ -1,0 +1,75 @@
+#!/bin/sh
+# Read and fill other terminals, for any AI harness (barec, Claude Code, ...), scripts and people.
+#   pane                    list the terminals; "beside" is the one you get when you name none
+#   pane read [ID] [LINES]  print what a terminal shows; with LINES, that many lines of scrollback too
+#   pane paste [ID]         type one line from stdin into a terminal, without Enter: a person reads it and runs it
+# An ID is a zmx session, such as t3, or HOST:SESSION for one on another machine. "beside" is the terminal window
+# used last on niri, other than yours and barec's; without niri, the only other one that is open, if there is one.
+set -eu
+me=${ZMX_SESSION-}
+fail() { echo "pane: $*" >&2; exit 1; }
+
+# A session can be older than the niri that runs now.
+[ -S "${NIRI_SOCKET-}" ] || NIRI_SOCKET=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^NIRI_SOCKET=//p')
+export NIRI_SOCKET
+windows() { # the terminals on niri, last used first
+    [ -S "$NIRI_SOCKET" ] || return 0
+    niri msg --json windows 2>/dev/null | jq -r 'sort_by(.focus_timestamp.secs, .focus_timestamp.nanos) | reverse | .[]
+        | .app_id // "" | select(startswith("foot.")) | ltrimstr("foot.") | sub("\\."; ":")'
+}
+sessions() { # NAME PID CLIENTS DIRECTORY
+    zmx ls 2>/dev/null | awk -F '\t' '/clients=/ { for (i = 1; i <= NF; i++) { gsub(/^ +/, "", $i); k = $i; sub(/=.*/, "", k)
+        w = $i; sub(/^[^=]*=/, "", w); v[k] = w }; sub(/^file:\/\/[^\/]*/, "", v["cwd"]); print v["name"] "\t" v["pid"] "\t" v["clients"] "\t" v["cwd"] }'
+}
+beside=$(windows | awk -v me="$me" '$0 != me && $0 != "barec" { print; exit }')
+if [ -z "$beside" ] && [ ! -S "$NIRI_SOCKET" ]; then
+    beside=$(sessions | awk -F '\t' -v me="$me" '$1 != me && $1 != "barec" && $3 > 0 { n++; s = $1 } END { if (n == 1) print s }')
+fi
+
+cmd=${1:-list}
+[ $# -eq 0 ] || shift
+to=$beside
+case $cmd in
+    read) case ${1-} in *[!0-9]*) to=$1; shift ;; esac
+        [ $# -le 1 ] || fail "too many arguments; use: pane read [ID] [LINES]"
+        case ${1-0} in "" | *[!0-9]*) fail "LINES must be a number" ;; esac ;;
+    paste) if [ $# -gt 0 ]; then to=$1; shift; fi
+        [ $# -eq 0 ] || fail "too many arguments; use: pane paste [ID]" ;;
+esac
+if [ "$cmd" = read ] || [ "$cmd" = paste ]; then
+    [ -n "$to" ] || fail "no terminal beside this one; give an ID from: pane"
+    [ "$to" != "$me" ] || fail "$to is your own terminal"
+    case ${to#*:} in "" | *[!A-Za-z0-9_-]*) fail "not an ID: $to" ;; esac
+    case $to in
+        -*) fail "not an ID: $to" ;;
+        *:*) # the machine it is on does the rest
+            case ${to%%:*} in "" | *[!A-Za-z0-9_-]*) fail "not an ID: $to" ;; esac
+            exec ssh -o BatchMode=yes -o ConnectTimeout=5 "${to%%:*}" pane "$cmd" "${to#*:}" "$@" ;;
+    esac
+    zmx ls --short 2>/dev/null | grep -Fqx -- "$to" || fail "no terminal $to"
+fi
+
+case $cmd in
+    list)
+        mark() { if [ "$1" = "$me" ]; then echo "  <- you"; elif [ "$1" = "$beside" ]; then echo "  <- beside"; fi; }
+        sessions | while IFS='	' read -r name pid clients dir; do
+            [ "$clients" -gt 0 ] || dir="$dir  (no window)"
+            printf '%-20s %-16s %s%s\n' "$name" "$(ps -o comm= --ppid "$pid" | head -n 1)" "$dir" "$(mark "$name")"
+        done
+        windows | grep : | while read -r name; do printf '%-20s %s\n' "$name" "$(mark "$name")"; done || : ;;
+    read)
+        # The blank rest of the screen is dropped
+        if [ "${1-0}" -gt 0 ]; then zmx history --scrollback "$1" "$to"; else zmx history --screen "$to"; fi |
+            sed 's/ *$//' | awk '/^$/ { blank++; next } { while (blank) { print ""; blank-- } print }' ;;
+    paste)
+        # Only printable text: no control sequences, and no tab, which a shell would complete. $() drops the last
+        # line break.
+        text=$(tr '\t' ' ' | tr -d '\000-\010\013-\037\177')
+        [ -n "$text" ] || fail "nothing on stdin"
+        # One line only: a shell without bracketed paste runs each line as it arrives.
+        [ "$(printf '%s\n' "$text" | wc -l)" -eq 1 ] ||
+            fail "one line only, since more could run by themselves; join commands with && or paste the name of a script"
+        printf '%s' "$text" | zmx send "$to"
+        echo "typed into $to, not run" ;;
+    *) sed -n '3,5p' "$0" >&2; exit 2 ;;
+esac

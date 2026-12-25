@@ -9,7 +9,7 @@
         systemPackages = [
           inputs.barec.packages.${pkgs.stdenv.hostPlatform.system}.default
           (pkgs.writeScriptBin "barec-config" (builtins.readFile ./barec-config))
-          (pkgs.writeScriptBin "barec-sidebar" (builtins.readFile ./barec-sidebar))
+          (pkgs.writeScriptBin "barec-window" (builtins.readFile ./barec-window))
         ];
         # The API key, for every login shell.
         loginShellInit = builtins.readFile ./barec.sh;

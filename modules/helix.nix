@@ -8,11 +8,9 @@
   home.base.programs.helix = {
     enable = true;
     settings = {
-      theme = "catppuccin_mocha"; # the palette tmux uses
+      theme = "catppuccin_mocha"; # the palette of niri and foot
       editor = {
         true-color = true; # the terminals used over SSH have it, but don't always announce it
-        # Space y / Space p use tmux buffers, like `clip`; tmux passes copies on to the SSH client.
-        clipboard-provider = "tmux";
         bufferline = "multiple";
         line-number = "relative";
         color-modes = true;

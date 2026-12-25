@@ -58,6 +58,7 @@
           modules-left = [ "niri/workspaces" ];
           modules-center = [ "niri/window" ];
           modules-right = [
+            "custom/inbox"
             "network"
             "pulseaudio"
             "battery"
@@ -65,6 +66,12 @@
             "clock"
           ];
           "niri/window".max-length = 80;
+          # Notes that wait; nothing when there are none.
+          "custom/inbox" = {
+            exec = "/run/current-system/sw/bin/inbox --count";
+            interval = 60;
+            format = "inbox {}";
+          };
           network = {
             format = "";
             format-wifi = "wifi {essid} {signalStrength}%";

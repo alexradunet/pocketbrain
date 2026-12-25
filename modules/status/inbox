@@ -1,8 +1,8 @@
 #!/bin/sh
-# Notes that want your attention, such as those of fleet-check. tmux's status bar counts them.
+# Notes that want your attention, such as those of fleet-check. The laptop's bar and a login on the server count them.
 #   inbox           read them
 #   inbox done      put them all away, in the done/ folder
-#   inbox --count   how many, or nothing when there are none (for tmux)
+#   inbox --count   how many, or nothing when there are none (for those)
 set -eu
 dir=$HOME/.local/state/fleet/inbox
 set -- "${1:-read}" "$dir"/*.md

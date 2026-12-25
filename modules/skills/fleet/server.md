@@ -1,6 +1,6 @@
 # The server
 
-Alex's OVHcloud VPS, reached over SSH, in tmux. No screen. The laptop syncs `~/Vault` through `~/Vault.git` here, and
+Alex's OVHcloud VPS, reached over SSH, its terminals in zmx sessions. No screen. The laptop syncs `~/Vault` through `~/Vault.git` here, and
 takes barec's settings from here.
 
 - Root is `sudo -n COMMAND`, without a password. You run it yourself.

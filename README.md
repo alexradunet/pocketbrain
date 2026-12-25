@@ -118,7 +118,7 @@ What stays out of git is in `modules/vault/gitignore`.
 
 ## barec
 
-`Ctrl+b a` in tmux opens [barec](https://github.com/alexradunet/barec) in a sidebar. It is an input of the flake: Nix
+`Super+a` opens [barec](https://github.com/alexradunet/barec) in a window; on the server, `barec-window` does. It is an input of the flake: Nix
 builds it from barec's `main`, runs its tests, and the nightly update brings its newest commit. Its settings
 are made on the server, in `~/.config/barec/config.json`, and the vault carries them to the laptop, with the API key in
 `~/Vault/.barec/env/`. That key is in the vault's history for good: revoke it at its provider if it leaks.

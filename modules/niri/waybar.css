@@ -26,6 +26,7 @@ window#waybar {
 #window {
     color: #a6adc8;
 }
+#custom-inbox,
 #network,
 #pulseaudio,
 #battery,
@@ -33,6 +34,7 @@ window#waybar {
 #clock {
     padding: 4px 10px;
 }
+#custom-inbox,
 #pulseaudio.muted {
     color: #f9e2af;
 }

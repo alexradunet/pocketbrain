@@ -1,0 +1,19 @@
+#!/bin/sh
+# barec beside your work. On niri (Super+a): open its window, go to it, or close it if you are in it.
+# Elsewhere: barec in this terminal; ctrl+\ leaves it.
+# barec lives in its own zmx session, `barec`, working in ~/Vault, so closing the window leaves it running.
+# Quitting barec starts it again on that conversation; /new in barec starts another.
+#   barec-window --attach   what the window runs
+set -eu
+unset ZMX_SESSION # inside a session, attach would switch that one
+if [ "${1-}" = --attach ] || [ -z "${NIRI_SOCKET-}" ]; then
+    cd "$HOME/Vault"
+    # A login shell, for the API key
+    exec zmx attach barec sh -lc 'barec; while :; do sleep 1; barec -c || barec; done'
+fi
+window=$(niri msg --json windows | jq -r 'map(select(.app_id == "foot.barec")) | .[0] // empty | "\(.id) \(.is_focused)"')
+case $window in
+    "") setsid -f foot -a foot.barec barec-window --attach </dev/null >/dev/null 2>&1 ;;
+    *true) niri msg action close-window --id "${window% *}" ;;
+    *) niri msg action focus-window --id "${window% *}" ;;
+esac

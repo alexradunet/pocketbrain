@@ -1,0 +1,7 @@
+#!/bin/sh
+# Copy a file (or stdin) to the clipboard of the machine you sit at: `clip FILE` or `cmd | clip`.
+# Over SSH the terminal does it (OSC 52), through the zmx session: an AI's shell has no terminal of its own.
+set -eu
+if [ -n "${WAYLAND_DISPLAY-}" ]; then cat -- "${@:--}" | wl-copy; exit; fi
+osc() { printf '\033]52;c;%s\a' "$(cat -- "${@:--}" | base64 -w 0)"; }
+if [ -n "${ZMX_SESSION-}" ]; then osc "$@" | zmx print "$ZMX_SESSION"; else osc "$@" > /dev/tty; fi
