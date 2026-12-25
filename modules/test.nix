@@ -98,10 +98,22 @@ in
                   machine.succeed("jq . /etc/fleet/access.json")
                   assert "0 loaded" in machine.succeed("systemctl --failed")
 
-          with subtest("the script for Termux"):
-              server.succeed("mkdir -p /tmp/termux/usr/bin /tmp/termux/home && printf '#!/bin/sh\\n' > /tmp/termux/usr/bin/dpkg && chmod +x /tmp/termux/usr/bin/dpkg")
-              server.succeed("termux-config > /tmp/termux/setup && env HOME=/tmp/termux/home PREFIX=/tmp/termux/usr PATH=/tmp/termux/usr/bin:$PATH sh /tmp/termux/setup")
-              server.succeed("cmp /tmp/termux/home/.ssh/config /home/${user}/.ssh/config -n 19 && grep catppuccin /tmp/termux/home/.config/helix/config.toml && test -x /tmp/termux/usr/bin/fleet-apply")
+          with subtest("Termux, with the vault"):
+              server.succeed("termux-config > /tmp/setup && chmod 644 /tmp/setup")
+              laptop.succeed("mkdir -p /tmp/termux/usr/bin /tmp/termux/home && printf '#!/bin/sh\\n' > /tmp/termux/usr/bin/dpkg && chmod +x /tmp/termux/usr/bin/dpkg && chown -R ${user} /tmp/termux")
+              user(laptop, f"{ssh} ${user}@server cat /tmp/setup > /tmp/termux/setup")
+              termux = "env HOME=/tmp/termux/home PREFIX=/tmp/termux/usr PATH=/tmp/termux/usr/bin:$PATH"
+              user(laptop, f"{termux} sh /tmp/termux/setup")
+              user(laptop, "grep catppuccin /tmp/termux/home/.config/helix/config.toml && test -x /tmp/termux/usr/bin/fleet-apply")
+              key = user(laptop, f"{termux} vault-sync key 2>/dev/null").strip()
+              assert key.endswith("vault@tablet"), key
+              server.succeed(
+                  f"echo 'restrict,command=\"${shell}/bin/vault-git-shell\" {key}' >> /etc/ssh/test-keys"
+              )
+              user(laptop, f"{termux} vault-sync join ${user}@server")
+              user(laptop, f"echo from-the-tablet > /tmp/termux/home/Vault/third.md && {termux} vault-sync")
+              server.succeed("systemctl start vault-sync.service")
+              assert "from-the-tablet" in user(server, "cat Vault/third.md")
 
           with subtest("fleet-pull waits while the machine runs something that is not on main"):
               server.succeed("git init -q -b main /srv/fleet && cd /srv/fleet && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m test")

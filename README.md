@@ -95,6 +95,9 @@ From then on `server` opens a terminal on the server, which goes on when the con
 what changed here. To work offline: `gh auth login`, then `gh repo clone alexradunet/nix-fleet ~/Projects/nix-fleet`; commit there,
 and push when there is a connection. Nothing builds on the tablet: there is no Nix.
 
+`~/Vault` syncs there too (Vault, "For a new machine"), every 5 minutes while a terminal is open: Android has no timers for
+Termux. Before you close it, `vault-sync` does it at once.
+
 ## Keys
 
 Only the server takes SSH logins: keys only, never root, and only those in `modules/ssh.nix`. `~/.ssh/authorized_keys`
@@ -104,7 +107,7 @@ does not count.
 | --- | --- | --- |
 | `~/.ssh/id_ed25519` | laptop, and the tablet its own | the server |
 | `~/.config/gh/hosts.yml` | laptop, and the server once logged in | the GitHub account: a token, from `gh auth login` |
-| `~/.ssh/vault` | laptop | only the server's `Vault.git` |
+| `~/.ssh/vault` | laptop, and the tablet its own | only the server's `Vault.git` |
 | `~/.ssh/github-REPO` | server | pushing to that one repository (a deploy key) |
 
 A new or replaced key: put the `.pub` in `modules/ssh.nix`, push, and `nixos-rebuild switch` on the server, where

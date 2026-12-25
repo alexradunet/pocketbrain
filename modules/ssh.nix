@@ -22,6 +22,7 @@ in
     # Only the git repository of ~/Vault (modules/vault).
     fleet.keys.vault = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOu3De5UWp1PPC9Hd6AVshee51UXLEwCd9G3PEvN853Y vault@laptop"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHpjxr/wCjkg/2Q+uQtdDLfvH1wLQIWavoaOSf8sbsQ1 vault@tablet" # Termux
     ];
 
     nixos.server = {
