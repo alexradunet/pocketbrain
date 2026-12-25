@@ -74,6 +74,27 @@ Anything else on the server is gone. It takes some minutes, and at the end `ssh 
 
 If it does not come back: OVHcloud's console, or its rescue mode, and the copy. Delete the copy when all is well.
 
+## The tablet
+
+An Android tablet is no machine of this flake, but a client: [Termux](https://github.com/termux/termux-app#installation)
+(from F-Droid or GitHub), with this Helix, git and SSH configuration, so that it also works offline. The server makes a
+script of them, `termux-config`, and the tablet runs it. Once, in Termux:
+
+1. ```sh
+   pkg upgrade && pkg install openssh
+   ssh-keygen -t ed25519 -C alex@tablet     # with a passphrase
+   mkdir -p ~/.ssh/config.d
+   ```
+2. Put `~/.ssh/id_ed25519.pub` in `modules/ssh.nix` (Keys), and the server's address in `~/.ssh/config.d/server`, as on
+   the laptop.
+3. ```sh
+   ssh -F ~/.ssh/config.d/server server termux-config > setup && sh setup
+   ```
+
+From then on `server` opens a terminal on the server, which goes on when the connection ends, and `fleet-apply` takes in
+what changed here. To work offline: `gh auth login`, then `gh repo clone alexradunet/nix-fleet ~/Projects/nix-fleet`; commit there,
+and push when there is a connection. Nothing builds on the tablet: there is no Nix.
+
 ## Keys
 
 Only the server takes SSH logins: keys only, never root, and only those in `modules/ssh.nix`. `~/.ssh/authorized_keys`

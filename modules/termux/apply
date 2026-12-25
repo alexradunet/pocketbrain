@@ -1,0 +1,38 @@
+#!/bin/sh
+# Made by termux-config on the server, from github.com/alexradunet/nix-fleet. A change here is lost at the next
+# fleet-apply: make it there. A file that was already in the way is kept as FILE.before-fleet.
+set -eu
+umask 077
+case ${PREFIX-} in */usr) ;; *) echo "This is for Termux." >&2; exit 1 ;; esac
+
+put() { # FILE below the home directory: becomes stdin, unless it already is
+    new=$HOME/$1.new
+    mkdir -p "$(dirname "$new")"
+    cat > "$new"
+    if cmp -s "$new" "$HOME/$1"; then rm "$new"; return; fi
+    if [ -e "$HOME/$1" ] && [ ! -e "$HOME/$1.before-fleet" ]; then cp "$HOME/$1" "$HOME/$1.before-fleet"; fi
+    mv "$new" "$HOME/$1"
+    echo "changed ~/$1"
+}
+profile() {
+    mkdir -p "$PREFIX/etc/profile.d"
+    cat > "$PREFIX/etc/profile.d/fleet.sh"
+}
+program() { # NAME
+    cat > "$PREFIX/bin/$1.new"
+    chmod 700 "$PREFIX/bin/$1.new"
+    mv "$PREFIX/bin/$1.new" "$PREFIX/bin/$1" # never into a script that is running
+}
+finish() {
+    mkdir -p "$HOME/.ssh/config.d"
+    if [ -n "${TERMUX_VERSION-}" ]; then termux-reload-settings || :; fi
+    echo "Applied. Close this terminal and open a new one; then the server is: server"
+}
+
+missing=
+for package in git gh helix jq openssh; do
+    dpkg -s "$package" >/dev/null 2>&1 || missing="$missing $package"
+done
+# shellcheck disable=SC2086
+[ -z "$missing" ] || pkg install -y $missing
+

@@ -1,0 +1,11 @@
+#!/bin/sh
+# The zmx session "tablet" on the server. It goes on there when the connection or Termux ends, and this connects
+# again by itself. `exit` ends it.
+while :; do
+    code=0
+    ssh -t -o AddKeysToAgent=yes -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=3 server "zmx attach ${1:-tablet}" || code=$?
+    [ "$code" -eq 255 ] || exit "$code" # 255 is ssh's own: no connection
+    echo "No connection to the server; trying again. Ctrl+C stops."
+    sleep 3 || exit 1
+    printf '\033c' # what the lost program had set, such as the mouse
+done
