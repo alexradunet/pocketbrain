@@ -1,0 +1,59 @@
+#!/bin/sh
+# Install or update barec from its GitHub releases, into ~/.local/bin. Run daily by barec-update.timer.
+#   barec-update             go to the latest release, if it is newer than what is installed
+#   barec-update --rollback  back to the previous binary, and skip the release it replaces
+# Drafts and prereleases are ignored. A running barec keeps its old binary until it restarts.
+# SHA256SUMS comes from the same release: it catches a bad download, not a hijacked account.
+set -eu
+umask 022
+url=https://github.com/alexradunet/barec/releases
+bin=$HOME/.local/bin/barec
+state=$HOME/.local/state/barec-update
+[ "$(id -u)" -ne 0 ] || { echo "barec-update: run as yourself, not root" >&2; exit 1; }
+mkdir -p "$state" "${bin%/*}"
+
+say() { echo "barec-update: $1"; [ -t 1 ] || logger -t barec-update -p "user.${2:-info}" -- "$1"; }
+fail() { say "$1" err >&2; exit 1; }
+version() { "$1" --version 2>/dev/null | sed -n 's/^barec \([0-9][0-9.]*\)$/\1/p'; }
+
+exec 9> "$state/lock"
+flock -n 9 || fail "another update is running"
+have=$(version "$bin" || :)
+
+case "$#:${1:-}" in
+    0:) ;;
+    1:--rollback)
+        old=$(version "$bin.previous" || :)
+        [ -n "$old" ] || fail "no previous version to go back to"
+        mv -f "$bin.previous" "$bin"
+        echo "$have" > "$state/skip"
+        say "back to $old; $have will be skipped"
+        exit 0 ;;
+    *) sed -n '2,4p' "$0" >&2; exit 2 ;;
+esac
+
+# releases/latest redirects to releases/tag/vX.Y.Z
+new=$(curl -fsSI --retry 3 -m 60 -o /dev/null -w '%{redirect_url}' "$url/latest") || fail "cannot reach GitHub"
+new=${new##*/tag/v}
+echo "$new" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || fail "unexpected latest release: $new"
+if [ "$new" = "$have" ]; then echo "barec-update: $have is the latest"; exit 0; fi
+if [ "$new" = "$(cat "$state/skip" 2>/dev/null)" ]; then echo "barec-update: skipping $new (rolled back)"; exit 0; fi
+if [ -n "$have" ] && [ "$(printf '%s\n' "$have" "$new" | sort -V | tail -n 1)" = "$have" ]; then
+    echo "barec-update: $have is newer than the latest release, $new"; exit 0; fi
+
+name=barec-linux-$(uname -m)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+for f in "$name.tar.gz" SHA256SUMS; do
+    curl -fsSL --retry 3 -m 300 -o "$tmp/$f" "$url/download/v$new/$f" || fail "cannot download $f of $new"
+done
+(cd "$tmp" && grep -F "  $name.tar.gz" SHA256SUMS > sum && sha256sum -c sum >/dev/null 2>&1) ||
+    fail "checksum of $new does not match; kept ${have:-nothing}"
+mkdir "$tmp/x"
+tar -xzf "$tmp/$name.tar.gz" -C "$tmp/x" "$name/barec" || fail "cannot unpack $new"
+[ "$(version "$tmp/x/$name/barec")" = "$new" ] || fail "the $new binary does not run here; kept ${have:-nothing}"
+
+[ -z "$have" ] || cp -p "$bin" "$bin.previous"
+install -m 755 "$tmp/x/$name/barec" "$bin.new"
+mv -f "$bin.new" "$bin"
+say "installed $new${have:+ (was $have)}"

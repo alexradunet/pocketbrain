@@ -1,0 +1,51 @@
+#!/bin/sh
+# Leave a note in the inbox when fleet-status has something new to say. Run daily by fleet-check.timer, and
+# by fleet-pull when it starts or stops waiting. No AI, and nothing is changed.
+# There is at most one unread note, with everything open at the time; what was in an earlier note
+# is not news. A problem that went away and came back is. An unread note is kept true: what was
+# solved since leaves it, and the note goes when nothing is open.
+set -u
+export LC_ALL=C
+dir=$HOME/.local/state/fleet
+inbox=$dir/inbox
+mkdir -p "$inbox/done"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+fleet-status > "$tmp/status" 2>/dev/null
+section() { sed -n "/^## $1/,/^\$/p" "$tmp/status" | sed '1d;/^$/d'; }
+
+section 'Needs attention' > "$tmp/open"
+if [ ! -s "$tmp/open" ] && ! grep -q '^Nothing needs attention' "$tmp/status"; then
+    echo "- fleet-status did not finish: run it to see why" > "$tmp/open"
+fi
+
+# What each problem is recognised by. Counts change without news, so digits are dropped; errors
+# go by the newest one.
+{
+    grep -v ' errors logged' "$tmp/open" | tr -d 0-9
+    section Errors | grep -v -e '^none$' -e ' in all$' | tail -n 1
+} | sort -u > "$tmp/keys"
+
+note() { # everything open now
+    echo "# $(hostname) needs you, $(date '+%F %R')"
+    echo
+    cat "$tmp/open"
+    section Errors > "$tmp/s"
+    if grep -q ' in all$' "$tmp/s"; then printf '\n## Errors\n'; cat "$tmp/s"; fi
+}
+unread=$(ls "$inbox"/*-check.md 2>/dev/null | tail -n 1)
+
+touch "$dir/seen"
+if [ -n "$(comm -13 "$dir/seen" "$tmp/keys")" ]; then
+    note > "$tmp/note"
+    rm -f "${inbox:?}"/*-check.md # the new note repeats what is still open
+    mv "$tmp/note" "$inbox/$(date +%Y%m%d-%H%M)-check.md"
+elif [ ! -s "$tmp/open" ]; then
+    for f in "$inbox"/*-check.md; do [ -e "$f" ] && mv "$f" "$inbox/done/"; done
+elif [ -n "$unread" ] && ! cmp -s "$dir/seen" "$tmp/keys"; then
+    # Nothing new, but less than the unread note says: a note already put away stays away.
+    note > "$tmp/note" && mv "$tmp/note" "$unread"
+fi
+cp "$tmp/keys" "$dir/seen"
+exit 0

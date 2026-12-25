@@ -1,5 +1,0 @@
-# Who commits, on every machine. ~/.gitconfig stays the machine's own for anything else.
-# GitHub: fetch over public HTTPS, push over SSH to the remote's pushurl (README: Pushing to GitHub).
-[user]
-	name = alex
-	email = alex@alexradu.net

@@ -1,9 +1,0 @@
-# A machine of its own, real or virtual, as opposed to droid's proot: it has systemd, a firewall
-# and a clock to keep. Only the server takes SSH logins: that is in hosts/server.
-
-nftables
-systemd-timesyncd
-
-# Debian's security updates, installed daily, on mains power (rootfs/etc/apt/apt.conf.d/20auto-upgrades).
-# Everything else waits for `apt full-upgrade`.
-unattended-upgrades

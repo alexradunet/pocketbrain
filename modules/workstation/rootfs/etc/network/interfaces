@@ -1,4 +1,0 @@
-# Managed by fleet. Only loopback: NetworkManager leaves alone what is listed here, and it
-# should run Wi-Fi and cable.
-auto lo
-iface lo inet loopback

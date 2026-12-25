@@ -1,0 +1,131 @@
+#!/bin/sh
+# Keep ~/Vault the same on every machine, through the git repository ~/Vault.git on the server.
+# vault-sync.timer runs it every 5 minutes.
+#   vault-sync                 commit what changed here, take in what the others pushed, push
+#   vault-sync key             make the vault's own key (~/.ssh/vault); prints its public half, for modules/ssh.nix
+#   vault-sync join USER@HOST  make ~/Vault a clone of the server's, keeping what is already in it
+#   vault-sync serve           on the server, once: make ~/Vault.git from ~/Vault
+# The server's ~/Vault reaches Vault.git directly. Every other machine reaches it only with its vault key,
+# which the server lets do nothing but git (vault-git-shell): never with a key that can log in.
+# What stays out of git (each machine's own) is in /etc/vault-sync.gitignore. A conflict stops the sync
+# and leaves a note in the inbox; nothing is ever forced.
+set -eu
+export LC_ALL=C
+vault=$HOME/Vault bare=$HOME/Vault.git key=$HOME/.ssh/vault
+# Only the vault's key: no agent, and no default key such as ~/.ssh/id_ed25519.
+ssh="ssh -i $key -o IdentitiesOnly=yes -o IdentityAgent=none"
+host=$(hostname) user=$(id -un)
+state=$HOME/.local/state/fleet
+fail() { echo "vault-sync: $*" >&2; exit 1; }
+nokey="no vault key (~/.ssh/vault): run vault-sync key, and add it to fleet.keys.vault in modules/ssh.nix"
+g() { git -C "$vault" "$@"; }
+
+# Set on every run, so that a change here reaches every clone.
+configure() {
+    g config core.excludesFile /etc/vault-sync.gitignore
+    g config core.sshCommand "$ssh -o BatchMode=yes" # the timer cannot answer questions
+}
+
+# Commit everything that changed here. What is ignored now but was committed earlier stops being
+# tracked: the commit takes it out of git everywhere, and each machine keeps its own copy.
+commit_local() {
+    g ls-files -z -ci --exclude-standard | xargs -0r git -C "$vault" rm -q --cached --
+    g add -A
+    if ! g diff --cached --quiet; then
+        g -c user.name="vault-sync" -c user.email="$user@$host" commit -q -m "$host"
+    fi
+}
+
+# A note in the inbox when syncing starts to fail, not again until it has worked once.
+problem() {
+    echo "vault-sync: $1" >&2
+    if [ ! -e "$state/vault-sync.failed" ]; then
+        mkdir -p "$state/inbox"
+        printf '# %s: ~/Vault does not sync, %s\n\n- %s\n- then run `vault-sync`\n' \
+            "$host" "$(date '+%F %R')" "$1" > "$state/inbox/vault-sync-$(date +%Y%m%d%H%M).md"
+        touch "$state/vault-sync.failed"
+    fi
+    exit 1
+}
+
+# A fetch that fails is mostly a passing outage. After 12 of them in a row, an hour of tries, such as with a
+# host name that ssh cannot resolve, it is a problem. Tries are counted, not time: a laptop that slept all
+# night with one failure behind it has not been trying.
+unreachable() {
+    mkdir -p "$state"
+    tries=$(cat "$state/vault-sync.unreachable" 2>/dev/null) || tries=''
+    case $tries in '' | *[!0-9]*) tries=0 ;; esac
+    tries=$((tries + 1))
+    echo "$tries" > "$state/vault-sync.unreachable"
+    if [ "$tries" -ge 12 ]; then
+        problem "the server has not been reachable for an hour of tries: cd ~/Vault && git fetch, to see why"
+    fi
+    echo "The server cannot be reached; trying again later."
+    exit 0
+}
+
+sync() {
+    if [ ! -d "$vault/.git" ]; then echo "~/Vault is not a clone yet: see vault-sync --help"; exit 0; fi
+    case $(g remote get-url origin 2>/dev/null) in
+        /*) ;; # the server's own ~/Vault
+        *) [ -f "$key" ] || problem "$nokey" ;;
+    esac
+    exec 9>"$vault/.git/vault-sync.lock"
+    flock -n 9 || exit 0 # a run still at work
+    configure
+    for f in rebase-merge rebase-apply MERGE_HEAD; do
+        if [ -e "$vault/.git/$f" ]; then problem "a merge or rebase is under way in ~/Vault: finish or abort it"; fi
+    done
+    commit_local
+    for try in 1 2; do # a second time when another machine pushed in between
+        if ! g fetch -q origin; then unreachable; fi
+        rm -f "$state/vault-sync.unreachable"
+        if ! g rebase -q '@{upstream}' >/dev/null; then
+            g rebase --abort
+            problem "another machine changed the same file: cd ~/Vault && git pull --rebase, then resolve it"
+        fi
+        if g push -q origin HEAD; then rm -f "$state/vault-sync.failed"; exit 0; fi
+    done
+    problem "the server refused the push: cd ~/Vault && git push, to see why"
+}
+
+case ${1:-sync} in
+    sync) sync ;;
+    key)
+        mkdir -p -m 700 "$HOME/.ssh"
+        [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C "vault@$host" -f "$key"
+        cat "$key.pub"
+        echo "Add that to fleet.keys.vault in modules/ssh.nix, switch the server to it, then: vault-sync join $user@SERVER" >&2 ;;
+    join)
+        [ $# -eq 2 ] || fail "usage: vault-sync join USER@HOST"
+        [ ! -e "$vault/.git" ] || fail "~/Vault is already a clone"
+        [ -f "$key" ] || fail "$nokey"
+        # Without BatchMode, so that ssh can ask about a host key it does not know yet. Only the vault
+        # line answers: a key that can log in, such as one IdentityFile names in ~/.ssh/config, does not.
+        [ "$($ssh "$2" vault-ping)" = vault ] ||
+            fail "the server did not let ~/.ssh/vault in through its vault line: add the key from vault-sync key to modules/ssh.nix"
+        mkdir -p "$vault"
+        g init -q
+        configure
+        g remote add origin "$2:Vault.git"
+        GIT_SSH_COMMAND=$ssh g fetch -q origin
+        branch=$(g ls-remote --symref origin HEAD | awk '$1 == "ref:" { sub("refs/heads/", "", $2); print $2 }')
+        g checkout -q -b "$branch" --track "origin/$branch" ||
+            fail "move the files named above out of ~/Vault, then: vault-sync join $2 (again, after rm -rf ~/Vault/.git)"
+        echo "Joined. What was only here goes to the others with the next sync." ;;
+    serve)
+        [ -d "$vault/.git" ] || fail "~/Vault is not a git repository"
+        [ ! -e "$bare" ] || fail "$bare is already there"
+        ! g remote get-url origin >/dev/null 2>&1 || fail "~/Vault already has a remote called origin"
+        configure
+        commit_local
+        git clone -q --bare "$vault" "$bare"
+        # Nothing a machine pushes can rewrite or delete history.
+        git -C "$bare" config receive.denyNonFastForwards true
+        git -C "$bare" config receive.denyDeletes true
+        g remote add origin "$bare"
+        g fetch -q origin
+        g branch -q -u "origin/$(g symbolic-ref --short HEAD)"
+        echo "Serving $bare. On each other machine: vault-sync join." ;;
+    *) sed -n '3,7p' "$0" >&2; exit 2 ;;
+esac

@@ -1,2 +1,0 @@
-# On a server, members of sudo need no password: they log in with a key, and may not have one.
-%sudo ALL=(ALL:ALL) NOPASSWD: ALL

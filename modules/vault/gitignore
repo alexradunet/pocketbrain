@@ -1,0 +1,14 @@
+# What vault-sync keeps out of git: each machine's own files in ~/Vault.
+
+# The fleet skills differ by machine; the fleet repo installs them. Skills of your own are synced.
+/skills/fleet*
+
+# barec's lock on a session open on this machine. Sessions/HOST/ is written by that machine only.
+/Sessions/*/*/lock
+
+# A session barec is still putting together; it is renamed into place once complete.
+/Sessions/*/.new-*/
+
+# The full output of every command: the largest part of a session, and git would keep every byte of it for good.
+# A session carried on elsewhere loses only the pointers to it, as a barec fork does.
+/Sessions/*/*/log/outputs/

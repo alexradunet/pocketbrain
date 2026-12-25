@@ -1,0 +1,35 @@
+# Every night: newer packages. Takes the newest nixpkgs and Home Manager of this release, builds both machines
+# with them, and only then commits flake.lock to main, where fleet-pull picks it up.
+name: update
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NIX_CONFIG: experimental-features = nix-command flakes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Nix
+        run: |
+          curl -fsSL https://releases.nixos.org/nix/nix-2.36.1/install | sh -s -- --no-daemon
+          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
+      - run: nix flake update nixpkgs home-manager
+      - name: Build both machines
+        run: |
+          for host in laptop server; do
+            nix build --no-link -L ".#nixosConfigurations.$host.config.system.build.toplevel"
+          done
+      - name: Commit
+        run: |
+          git diff --quiet flake.lock && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git commit -qm "flake.lock: newer packages" flake.lock
+          git push

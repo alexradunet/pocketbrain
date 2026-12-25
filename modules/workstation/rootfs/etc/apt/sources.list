@@ -1,4 +1,0 @@
-# Managed by fleet. non-free-firmware is for Wi-Fi and graphics.
-deb http://deb.debian.org/debian trixie main contrib non-free-firmware
-deb http://deb.debian.org/debian trixie-updates main contrib non-free-firmware
-deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware

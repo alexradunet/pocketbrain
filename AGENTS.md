@@ -1,45 +1,42 @@
-# debian-fleet: which machine you are changing
+# debian-fleet: Alex's machines, on NixOS
 
-This repository configures every machine Alex runs, all on Debian 13:
+(The name is from before; the repository is NixOS only.) It configures:
 
 - **server**: headless, reached over SSH (an OVHcloud VPS).
 - **laptop**: Sway on its own hardware.
-- **droid**: Debian in Termux on Alex's Android tablet, through `proot-distro`: the command line only, no Sway, no
-  systemd.
 
-`/etc/fleet.conf` says which one you are on (`HOST=`). `make` acts only on the machine it runs on. Unless Alex names
-another target, "update", "rebuild" and configuration requests mean that machine itself, not a VM or an image. Never
-apply one machine's configuration to another.
+`hostname` says which one you are on. Unless Alex names another target, a request means the machine you are on. If
+`/etc/os-release` says Debian, that machine has not been moved yet: nothing here applies to it, and its configuration is
+the last Debian commit, `fb4784e`.
 
-If `/etc/os-release` says Alpine, the machine has not been moved to Debian yet. Its configuration is the last Alpine
-commit, `6deec59`; nothing here applies to it, and `apply.sh` refuses.
+## The dendritic pattern
 
-Work from this repository:
+Every `.nix` file in `modules/` is a flake-parts module, imported by itself (import-tree). So:
 
-- `make diff` — what the edits here change on every host, against `origin/main`; needs no root.
-- `make try HOST=laptop` — push the current commit to `try-laptop`, which only that host applies, as root, within
-  15 minutes; `make try-end HOST=laptop` takes it back. Like a push to `main`, only when Alex asks.
-- `make plan` — validate and preview changes without modifying the machine.
-- `make apply` — apply the Git-managed configuration idempotently.
-- `make status` — the machine at a glance: services, errors, updates, drift.
-- `make doctor` — whether the machine is set up as designed: SSH keys, logins, GitHub, vault (`fleet-doctor`).
-- `make check` — run non-modifying static checks.
+- **One file is one feature**, for every machine it concerns, and its path names the feature. A script or config file
+  lies beside it.
+- A feature adds to `nixos.base` (every machine), `nixos.pc` (the laptop) or `nixos.server`, and for the user's own files
+  to `home.base`, `home.pc` or `home.server`. These merge. Don't add more names, or `enable` options: being there is on.
+- What only one machine has is in `modules/hosts/NAME.nix`.
+- What files share is an option of the top level, such as `config.fleet.user`. Never `specialArgs`, and no path imports
+  between `.nix` files.
+- Never hardcode the user: `config.fleet.user`.
+- Prefer a NixOS or Home Manager option to a package, and a package to a script.
 
-**A push to `main` changes every machine it touches**, without anyone looking: `fleet-pull` applies it as root within
-15 minutes. Push only what has been applied and works on the machine it was made on.
+## Work
 
-The desired state of a machine is `common/`, plus the `modules/` that the file `fleet` gives it, plus `hosts/HOST/`.
-Each has `packages`, `services` (systemd units), `required` (what apply must never do without; do not shorten it to get
-past a refusal), `rootfs/` (system files) and `home/` (the user's files). A
-module is one feature, whole. A file is in one of them, never in two. A
-change in `common/` or `modules/` reaches several machines. Change a machine by editing these files, not with ad hoc
-`apt install`, `systemctl enable`, or edits in `/etc`: packages asked for by hand are removed on apply.
+- `git add` new files: Nix does not see untracked ones.
+- `nix fmt`; `nixos-rebuild build --flake .` builds without root; `nix flake check` builds both machines.
+- `nix build -L .#machines-test` starts both in VMs and tests logins, the vault, Sway and the tools. Run it after a change
+  to any of those.
+- `sudo nixos-rebuild test --flake .` runs a change until the next boot, `switch` for good, `switch --rollback` goes back.
+- `fleet-status` says how the machine is.
 
-Never hardcode the user or their group: `FLEET_USER` may differ. In `services`, `%u` is the user. `common/` reaches droid,
-where proot has no systemd and only pretends to be root: units and `services` go in the `systemd/` part of a module, which has the
-same shape and which droid does not get. A scheduled job for droid goes in its `fleet-timers`.
+**A push to `main` changes every machine**, without anyone looking: `fleet-pull` switches to it as root within 15 minutes.
+Push only when Alex asks, and only what has been built for both and works on the machine it was made on.
 
-Use non-interactive `sudo -n` for privileged commands; on laptop it needs Alex's password, so ask Alex to run
-them. Before OS upgrades, rebuilds, firewall changes, or reboots, inspect the current state and preserve working
-key-based SSH access. Obtain explicit confirmation before a full OS upgrade or reboot unless that operation was clearly
-requested.
+This repository is public, and so is everything Nix builds on a machine: no secrets, no addresses.
+
+On the server use `sudo -n`. On the laptop sudo needs Alex's password: ask Alex to run the command. Before a change to
+SSH, the firewall or the network, make sure that a key in `modules/ssh.nix` still gets in. A reboot, a new NixOS release
+and the two installers (they erase a disk) only when Alex clearly asks for them.

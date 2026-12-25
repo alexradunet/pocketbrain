@@ -1,0 +1,22 @@
+Only in /home/alex/.cache/fleet-nix/res.a/scripts: restore.exp
+--- a/scripts/restore.sh
++++ b/scripts/restore.sh
+@@ -176,6 +176,7 @@
+ restore_pane() {
+ 	local pane="$1"
+ 	while IFS=$d read line_type session_name window_number window_active window_flags pane_index pane_title dir pane_active pane_command pane_full_command; do
++		pane_title="$(remove_first_char "$pane_title")"
+ 		dir="$(remove_first_char "$dir")"
+ 		pane_full_command="$(remove_first_char "$pane_full_command")"
+ 		if [ "$session_name" == "0" ]; then
+--- a/scripts/save.sh
++++ b/scripts/save.sh
+@@ -39,7 +39,7 @@
+ 	format+="${delimiter}"
+ 	format+="#{pane_index}"
+ 	format+="${delimiter}"
+-	format+="#{pane_title}"
++	format+=":#{pane_title}"
+ 	format+="${delimiter}"
+ 	format+=":#{pane_current_path}"
+ 	format+="${delimiter}"
