@@ -4,11 +4,10 @@ ssh.service
 # Hourly: which debian-fleet commits each machine has yet to pull, through ~/Vault/.fleet/
 fleet-announce@%u.timer
 
-# The image's own: network from cloud-init, DNS, security updates
+# The image's own: network from cloud-init, DNS
 cloud-init-local.service
 cloud-init-network.service
 cloud-config.service
 cloud-final.service
 systemd-networkd.service
 systemd-resolved.service
-unattended-upgrades.service

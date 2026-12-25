@@ -193,9 +193,10 @@ safety net: it speaks up when a machine falls behind.
 ## barec
 
 On every machine, `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault`
-(`barec-sidebar`). What barec knows about the machine is in `hosts/server/home/Vault/skills/` for the
-server, `hosts/droid/home/Vault/skills/` for droid and `layers/workstation/home/Vault/skills/` for the
-laptop. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
+(`barec-sidebar`). What barec knows about the machine is in the `fleet*` skills, each thing written once: what holds
+everywhere in `common/home/Vault/skills/`, what holds where there is systemd in `layers/machine/home/Vault/skills/`,
+and what holds on one machine in its `fleet/machine.md`, under `hosts/server/`, `layers/workstation/` (the laptop) and
+`hosts/droid/`. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
 release into `~/.local/bin`, and a timer runs it daily at 04:30, or at the next boot if the machine was
@@ -299,7 +300,8 @@ SSH takes keys only, from members of the group `sudo`. On a server that includes
 `sudo deluser --remove-home debian && sudo rm /etc/sudoers.d/90-cloud-init-users`. cloud-init makes no users after that. On the server, `sudo` asks for no password;
 on the laptop it does.
 
-Apply never upgrades the system as a whole or reboots. To install updates: `sudo apt update && sudo apt full-upgrade`.
+Apply never upgrades the system as a whole or reboots. Debian's security updates install themselves daily on the server
+and the laptop (`unattended-upgrades`; on the laptop only on mains power). Everything else: `sudo apt update && sudo apt full-upgrade`.
 
 ## From the Alpine machines
 

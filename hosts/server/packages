@@ -20,6 +20,3 @@ cloud-initramfs-growroot
 netplan.io
 systemd-resolved
 libnss-resolve
-
-# Debian's security updates, installed daily (layers/machine/rootfs/etc/apt/apt.conf.d/20auto-upgrades)
-unattended-upgrades

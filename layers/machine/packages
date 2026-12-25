@@ -3,3 +3,7 @@
 
 nftables
 systemd-timesyncd
+
+# Debian's security updates, installed daily, on mains power (rootfs/etc/apt/apt.conf.d/20auto-upgrades).
+# Everything else waits for `apt full-upgrade`.
+unattended-upgrades
