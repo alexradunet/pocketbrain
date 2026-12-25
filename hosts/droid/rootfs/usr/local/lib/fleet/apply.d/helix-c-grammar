@@ -1,0 +1,44 @@
+#!/bin/sh
+# Check or build the single pinned C grammar in droid's managed Helix config.
+# fleet runs this as the user: check is read-only and offline; apply may use the network.
+set -eu
+
+config=$HOME/.config/helix/languages.toml
+grammars=$HOME/.config/helix/runtime/grammars
+source_dir=$grammars/sources/c
+library=$grammars/c.so
+
+remote=$(sed -n 's/.*git = "\([^"]*\)".*/\1/p' "$config" | head -n 1)
+revision=$(sed -n 's/.*rev = "\([0-9a-f]\{40\}\)".*/\1/p' "$config" | head -n 1)
+if [ -z "$remote" ] || [ ${#revision} -ne 40 ]; then
+    echo "Cannot read the pinned C grammar from $config" >&2
+    exit 2
+fi
+
+drift() { echo "$*"; exit 1; }
+
+check() {
+    [ -f "$library" ] || drift "Missing Helix C grammar: $library"
+    [ -d "$source_dir/.git" ] || drift "Missing Helix C grammar source: $source_dir"
+    [ "$(git -C "$source_dir" remote get-url origin 2>/dev/null || :)" = "$remote" ] ||
+        drift "Helix C grammar source has the wrong remote"
+    [ "$(git -C "$source_dir" rev-parse HEAD 2>/dev/null || :)" = "$revision" ] ||
+        drift "Helix C grammar source is not at $revision"
+    for src in parser.c scanner.c scanner.cc; do
+        if [ -f "$source_dir/src/$src" ] && [ "$source_dir/src/$src" -nt "$library" ]; then
+            drift "Helix C grammar is older than $src"
+        fi
+    done
+    nm -D "$library" 2>/dev/null | grep -q ' T tree_sitter_c$' ||
+        drift "Helix C grammar is not a valid C parser library"
+}
+
+case ${1:-check} in
+    check) check ;;
+    apply)
+        hx --grammar fetch
+        hx --grammar build
+        check
+        ;;
+    *) echo "Usage: $0 [check|apply]" >&2; exit 2 ;;
+esac

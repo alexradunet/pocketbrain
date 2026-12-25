@@ -303,6 +303,21 @@ for s in $(cat "$tmp/units"); do
 done
 if [ "$CHECK" = 0 ]; then cp "$tmp/units" "$STATE/services"; fi
 
+### Generated user state #####################################################
+
+# Hooks run as the user, after packages and files are in place. Check must be read-only;
+# apply must repair the drift so that the verification pass can succeed.
+for hook in "$WANT"/rootfs/usr/local/lib/fleet/apply.d/*; do
+    [ -f "$hook" ] || continue
+    # Run the desired version: on the first apply it has not been installed yet. The merged
+    # tree is root-owned and read-only to the user, so a hook cannot replace itself mid-apply.
+    if runuser -u "$FLEET_USER" -- env HOME="$HOME_DIR" "$hook" check; then continue; fi
+    if change "apply hook ${hook##*/}"; then
+        runuser -u "$FLEET_USER" -- env HOME="$HOME_DIR" "$hook" apply ||
+            fail "apply hook ${hook##*/} failed"
+    fi
+done
+
 ### Result ###################################################################
 
 # What apply replaced or deleted is kept for 90 days.

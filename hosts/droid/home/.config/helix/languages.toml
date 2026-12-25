@@ -1,0 +1,7 @@
+# Debian's hx package includes highlight queries but no compiled grammars.
+# fleet's apply hook fetches and builds only this pinned C grammar as the user.
+use-grammars = { only = [ "c" ] }
+
+[[grammar]]
+name = "c"
+source = { git = "https://github.com/tree-sitter/tree-sitter-c", rev = "7175a6dd5fc1cee660dce6fe23f6043d75af424a" }

@@ -154,6 +154,11 @@ make test-idempotence  # cause harmless drift on this machine, prove it is repai
   `mode_of` in `scripts/apply.sh`. SSH, sysctl, systemd units, timers and the firewall take effect immediately. Restart other
   services yourself after changing their files.
 
+**Generated user state:** an executable under `rootfs/usr/local/lib/fleet/apply.d/` is a user-state hook. After packages
+and files are synced, apply runs it as the user with `check`, then with `apply` if the read-only check finds drift. The
+verification pass must succeed afterwards. Hooks never run as root; droid uses one to fetch and build its pinned Helix C
+grammar without downloading anything during `make plan`.
+
 Removing a file from `rootfs/` or `home/` deletes it from the machine at the next `make apply` (`/var/lib/fleet/files`
 lists what fleet installed), except a file a Debian package also ships, such as `/etc/nftables.conf`: that one stays as it
 is. Empty folders stay. Replaced and deleted files are saved in `/var/backups/fleet/`, for 90 days.
