@@ -10,7 +10,7 @@ There is no systemd in proot: no `systemctl`, `journalctl` or units. Timers and 
 
 ## Scheduled jobs
 
-`fleet-timers` runs them while a session is open: `vault-sync` every 5 minutes, `barec-update` daily from 04:30 and
+`fleet-timers` runs them while a session is open: `vault-sync` every 5 minutes, `fleet-pull` every 15, `barec-update` daily from 04:30 and
 `fleet-check` daily from 09:00. A daily job missed while Termux was closed runs at the next login. `/etc/profile.d/droid.sh`
 starts one per login session; one works, the others wait to take over.
 

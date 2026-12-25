@@ -231,6 +231,7 @@ fi
 if [ "$systemd" = 1 ]; then
     h "Sync timers"
     timer "vault-sync@$FLEET_USER.timer"
+    timer fleet-pull.timer
     [ "$HOST" != server ] || timer "fleet-announce@$FLEET_USER.timer"
 fi
 

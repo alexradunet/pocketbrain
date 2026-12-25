@@ -26,7 +26,7 @@ daily() { # HHMM command
     run "$2"
 }
 
-synced=0
+synced=0 pulled=0
 while kill -0 "$session" 2>/dev/null; do
     now=$(date +%s)
     if [ $((now - synced)) -ge 300 ]; then
@@ -34,6 +34,7 @@ while kill -0 "$session" 2>/dev/null; do
         run vault-sync
         tail -n 1000 "$log" > "$log.new" && mv "$log.new" "$log"
     fi
+    if [ $((now - pulled)) -ge 900 ]; then pulled=$now; run fleet-pull; fi
     daily 0430 barec-update
     daily 0900 fleet-check
     sleep 30 9>&-

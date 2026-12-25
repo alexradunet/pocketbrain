@@ -148,6 +148,29 @@ include command lines but not scrollback. Which programs start again is set in `
 The work is done by a copy of [tmux-resurrect](https://github.com/tmux-plugins/tmux-resurrect) at
 `cff343c`, in `common/rootfs/usr/local/share/`, with one fix: panes without a title (PR 583).
 
+## Updating the fleet
+
+Change a machine, `make apply` there, commit and push: the others follow by themselves. Every 15 minutes `fleet-pull`
+fetches `main` from GitHub and applies it if it changes that machine; one that was off catches up. `sudo fleet-pull`
+does it now. It installs what the repo lists, but never upgrades Debian or reboots.
+
+It applies nothing, and says so in the inbox, when:
+
+- the machine differs from the commit applied last, because somebody is trying something there;
+- the change touches SSH, the firewall, sudo or the network, which could lock you out;
+- the plan fails, `main` was rewritten, or the machine has never matched the repo (a new one).
+
+Look with `make plan`, then `make apply`; after that it goes on by itself. An apply that fails halfway is tried again.
+
+It runs as root from its own clone, `/var/lib/fleet/repo.git`, never from `~/Projects/debian-fleet`, which any program
+of yours could change. It does move that checkout along when it is on `main` and clean. What it did is in
+`journalctl -u fleet-pull`, on droid in `~/.local/state/fleet/timers.log`. To pause it until the next boot or `make apply`:
+`sudo systemctl stop fleet-pull.timer`.
+
+**Whoever can push to `main` is root on every machine**, the laptop included: the account's keys, and the server's
+deploy key. Commits are not checked for a signature, and holding back SSH and firewall changes is against accidents,
+not against an attacker.
+
 ## Inbox
 
 On every machine, `fleet-check` runs daily at 09:00, without AI. When `fleet-status` has something
@@ -158,7 +181,8 @@ Every hour the server's `fleet-announce` fetches this repository from GitHub (fe
 and writes, for each host, the newest commits that change it to `~/Vault/.fleet/HOST`: those in `common/`, `scripts/`,
 the layers it includes and `hosts/HOST/`. vault-sync carries that to every machine. There, `fleet-status` lists those
 commits that the machine's checkout does not have yet, and `fleet-check` turns them into a note: `git pull`,
-`make plan`, `make apply`. A machine hears nothing of a change that does not touch it.
+`make plan`, `make apply`. A machine hears nothing of a change that does not touch it. Since `fleet-pull` that is the
+safety net: it speaks up when a machine falls behind.
 
 ## barec
 

@@ -1,0 +1,9 @@
+# Managed by fleet.
+[Unit]
+Description=Apply the newest debian-fleet to this machine
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/fleet-pull

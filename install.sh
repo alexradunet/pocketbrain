@@ -97,10 +97,12 @@ if [ "$repo" = https://github.com/alexradunet/debian-fleet.git ]; then
 fi
 
 cat > /etc/fleet.conf <<EOF
-# Which of the fleet this machine is. Written by install.sh, read by scripts/apply.sh.
+# Which of the fleet this machine is. Written by install.sh, read by scripts/apply.sh and fleet-pull.
 HOST=$host
 FLEET_USER=$user
 REPO=$dir
+REMOTE=$repo
+BRANCH=$ref
 EOF
 
 ### Apply ####################################################################
