@@ -62,9 +62,11 @@ Back in Termux, get the font that tmux's icons need, and a short way in:
 mkdir -p ~/.termux && curl -fsSLo ~/.termux/font.ttf https://raw.githubusercontent.com/alexradunet/debian-fleet/main/common/rootfs/usr/local/share/fonts/jetbrains-mono-nerd/JetBrainsMonoNerdFont-Regular.ttf
 termux-reload-settings
 echo "alias droid='termux-wake-lock; proot-distro login debian --user alex --hostname droid'" >> ~/.bashrc
+echo '[ "$SHLVL" = 1 ] && [ -z "$NO_DROID" ] && droid' >> ~/.bashrc
 ```
 
-Open a new Termux session and run `droid`. Always give the hostname: the vault and barec tell machines apart by it. Then
+Open a new Termux session: it goes straight into droid as `alex`. `exit` drops back to Termux itself, where
+`proot-distro login debian` (no `--user`) is root in Debian, for when `sudo` is broken. Always give the hostname: the vault and barec tell machines apart by it. Then
 run `barec-update`; barec needs its API key in `~/.profile`, as on the server.
 
 There is no Sway, browser, SSH server, firewall or systemd. `fleet-timers` runs the scheduled jobs instead, only while a
