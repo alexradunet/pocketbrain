@@ -64,8 +64,9 @@ unreachable() {
 # it). A report that fails is no problem of the vault's: the next one is 5 minutes away.
 report() {
     applied=$(git --git-dir=/var/lib/fleet/repo.git rev-parse -q --verify refs/fleet/applied 2>/dev/null) || applied=none
-    line="$host $applied $(head -n 1 /var/lib/fleet/pull.held 2>/dev/null)"
-    url=$(g remote get-url origin)
+    why=$(head -n 1 /var/lib/fleet/pull.held 2>/dev/null) || why='' # no such file: nothing is held
+    line="$host $applied $why"
+    url=$(g remote get-url origin) || return 0
     case $url in
         /*) echo "$line" | SSH_ORIGINAL_COMMAND=fleet-ping /usr/local/bin/vault-git-shell ;;
         *) echo "$line" | $ssh -o BatchMode=yes -o ConnectTimeout=8 "${url%:*}" fleet-ping ;;
