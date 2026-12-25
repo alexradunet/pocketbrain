@@ -20,7 +20,7 @@ in
     ];
     # Only the git repository of ~/Vault (modules/vault).
     fleet.keys.vault = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBchUxuDmJCKz85Qai1Tyo4e+b+r0pItU1oOFnenSvoE vault@laptop"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOu3De5UWp1PPC9Hd6AVshee51UXLEwCd9G3PEvN853Y vault@laptop"
     ];
 
     nixos.server = {
