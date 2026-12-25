@@ -4,5 +4,6 @@
 case ${SSH_ORIGINAL_COMMAND:-} in
     "git-upload-pack 'Vault.git'") exec git-upload-pack "$HOME/Vault.git" ;;
     "git-receive-pack 'Vault.git'") exec git-receive-pack "$HOME/Vault.git" ;;
+    vault-ping) echo vault ;; # vault-sync join: it came in through this line, not as a login
     *) echo "This key is only for git fetch and push of Vault.git." >&2; exit 1 ;;
 esac

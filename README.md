@@ -184,14 +184,18 @@ out of git, such as fleet's skills, which differ by machine, is in `common/rootf
 
 When two machines changed the same file between syncs, the sync stops and leaves a note in the inbox. Resolve it with
 `cd ~/Vault && git pull --rebase`. The server refuses force-pushes and deletions, so history stays.
+So does a server that has not been reachable for an hour, such as when ssh cannot resolve its name.
 
-To set it up, once on the server: `vault-sync serve`. Then on every other machine that can log in to the server,
-`vault-sync join alex@SERVER`. It makes `~/Vault` a clone, keeping files that are only here, which go up with the next
-sync. It uses the machine's usual SSH key, so that key must have no passphrase: the timer cannot type one.
+To set it up, once on the server: `vault-sync serve`. Then on every other machine:
 
-For a key that can do nothing but this, `vault-sync key` makes `~/.ssh/vault` and prints its line for the server's
-`~/.ssh/authorized_keys`. That line allows only fetch and push of `Vault.git` (`vault-git-shell`). Once that key exists,
-vault-sync uses it instead of the usual one. Never put it on GitHub: `install.sh` would make it a full login.
+1. `vault-sync key` makes `~/.ssh/vault`, a key with no passphrase (the timer cannot type one), and prints its line.
+2. Add that line to `~/.ssh/authorized_keys` on the server. It allows only fetch and push of `Vault.git`
+   (`vault-git-shell`), though the key logs in as alex.
+3. `vault-sync join alex@SERVER` checks that the server let the key in through that line, then makes `~/Vault` a
+   clone, keeping files that are only here, which go up with the next sync.
+
+vault-sync uses only that key, never the machine's usual one or the agent, and without it does not sync. Never put it on
+GitHub, and never add it to the server without its `restrict,command=` prefix: either would make it a full login.
 
 All the same, anything pushed to the vault is read by barec on every machine, the server included.
 
