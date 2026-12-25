@@ -17,6 +17,7 @@ in
     # Full logins, with sudo.
     fleet.keys.login = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHVYb684gwNyrdYjDov2lOcZNKFUMlqVfi+QAG3Qkw09 alex@laptop"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN9mp2+Ke6zekvKqugm3yLg+KEDNtAn4dbsd4Iei1UsD alex@tablet" # Termux
     ];
     # Only the git repository of ~/Vault (modules/vault).
     fleet.keys.vault = [

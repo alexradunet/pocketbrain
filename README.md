@@ -102,7 +102,7 @@ does not count.
 
 | Key | Where | Opens |
 | --- | --- | --- |
-| `~/.ssh/id_ed25519` | laptop | the server |
+| `~/.ssh/id_ed25519` | laptop, and the tablet its own | the server |
 | `~/.config/gh/hosts.yml` | laptop, and the server once logged in | the GitHub account: a token, from `gh auth login` |
 | `~/.ssh/vault` | laptop | only the server's `Vault.git` |
 | `~/.ssh/github-REPO` | server | pushing to that one repository (a deploy key) |
