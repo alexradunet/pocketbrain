@@ -40,7 +40,7 @@ It is not a virtual machine: proot only makes a folder of Termux look like a who
 Alex usually talks to you in a tmux sidebar (`Ctrl+b a`, `barec-sidebar`), where you start in `~/Vault`. On a tablet
 screen it is narrow: keep answers short.
 
-Tools here: `hx` (Helix), `tmux` (prefix Ctrl+b), `clip`, `pane`, `git`, `gh`, `curl`, `make`, `gcc`, and man pages.
+Tools here: `hx` (Helix), `tmux` (prefix Ctrl+b), `clip`, `pane`, `git`, `curl`, `make`, `gcc`, and man pages.
 Don't count on Python or `jq`: check first. `/bin/sh` is dash, so scripts for it must not use bash's extras.
 
 ## Ask Alex first

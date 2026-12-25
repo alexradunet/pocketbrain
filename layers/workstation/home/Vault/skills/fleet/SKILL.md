@@ -30,7 +30,7 @@ pane (`fleet-panes` can put the command there without Enter). Then read the resu
 
 Alex usually talks to you in a tmux sidebar (`Ctrl+b a`, `barec-sidebar`), where you start in `~/Vault`.
 
-Tools here: `hx` (Helix), `tmux` (prefix Ctrl+b), `foot` (the terminal), `clip`, `pane`, `git`, `gh`, `curl`, `make`,
+Tools here: `hx` (Helix), `tmux` (prefix Ctrl+b), `foot` (the terminal), `clip`, `pane`, `git`, `curl`, `make`,
 `nmcli` (Wi-Fi), `bluetoothctl`, `wpctl` (sound), `brightnessctl`, `grim` and `slurp` (screenshots), and man pages.
 Don't count on Python or `jq`: check first. `/bin/sh` is dash, so scripts for it must not use bash's extras.
 

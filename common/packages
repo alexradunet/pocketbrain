@@ -7,7 +7,6 @@ tzdata
 # Admin tools
 bash-completion
 curl
-gh
 git
 hx
 less

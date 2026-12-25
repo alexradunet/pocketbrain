@@ -24,7 +24,7 @@ applies it. Run it again whenever something went wrong halfway. For a second ser
 `sudo sh install.sh server web2`. No `curl` yet? `apt install curl`, or use `wget`.
 
 **server.** Order it with Debian 13 and your SSH key, and log in as the provider's user, usually `debian`. The installer
-creates `alex`, with the keys from <https://github.com/alexradunet.keys>. Before you close that session, check that
+creates `alex`, with that user's SSH keys (or those in `FLEET_KEYS`, a file or URL). Before you close that session, check that
 `ssh alex@SERVER` works from another terminal. Then run `barec-update` as `alex`, or wait until 04:30.
 
 **laptop.** This erases the computer. Install from the
@@ -198,6 +198,31 @@ vault-sync uses only that key, never the machine's usual one or the agent, and w
 GitHub, and never add it to the server without its `restrict,command=` prefix: either would make it a full login.
 
 All the same, anything pushed to the vault is read by barec on every machine, the server included.
+
+## Pushing to GitHub
+
+Fetching needs nothing: `debian-fleet` and `barec` are public, and the checkouts fetch over HTTPS. Pushing goes over SSH,
+to the remote's pushurl. There is no `gh` and no token to expire.
+
+**laptop and droid** push with the machine's own key, `~/.ssh/id_ed25519`, the one that logs in to the server. Once per
+machine:
+
+1. No key yet? `ssh-keygen -t ed25519 -C "$(id -un)@$(hostname)"`. Add `~/.ssh/id_ed25519.pub` on GitHub under
+   your account's Settings > SSH and GPG keys, titled after the machine, and to the server's `authorized_keys`.
+2. `ssh -T git@github.com` says hello. The first time, check that GitHub's key is
+   `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`.
+3. In each checkout: `git remote set-url --push origin git@github.com:alexradunet/REPO.git` (`install.sh` already did
+   it for `debian-fleet`).
+
+**server** faces the internet, so it never holds a key of the account: it pushes with a deploy key per repository,
+which reaches that one repository only. `hosts/server/home/.ssh/config.d/github` names them: `github-fleet` uses
+`~/.ssh/github-debian-fleet`, `github-barec` uses `~/.ssh/github-barec`. For each:
+
+1. `ssh-keygen -t ed25519 -N '' -C "server deploy key: REPO" -f ~/.ssh/github-REPO`
+2. Add the `.pub` on GitHub in the repository's Settings > Deploy keys, with *Allow write access*.
+3. `git remote set-url --push origin github-fleet:alexradunet/debian-fleet.git` (or `github-barec:alexradunet/barec.git`).
+
+A machine that is gone: delete its key on GitHub and its line in the server's `authorized_keys`.
 
 ## Claude Code
 

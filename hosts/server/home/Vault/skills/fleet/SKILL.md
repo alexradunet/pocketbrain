@@ -30,7 +30,7 @@ from the same repo but are set up differently: check `/etc/fleet.conf`.
 Alex usually talks to you in a tmux sidebar (`Ctrl+b a`, `barec-sidebar`), where you start in `~/Vault`.
 
 Tools here: `hx` (Helix, the editor), `tmux` (prefix Ctrl+b), `clip` (copy a file or stdin), `pane` (read or paste into
-other panes), `git`, `gh`, `curl`, `make`, `gcc`, and man pages. Don't count on Python or `jq`: check first. `/bin/sh` is
+other panes), `git`, `curl`, `make`, `gcc`, and man pages. Don't count on Python or `jq`: check first. `/bin/sh` is
 dash, so scripts for it must not use bash's extras.
 
 ## Ask Alex first

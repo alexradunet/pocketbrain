@@ -5,12 +5,13 @@
 # otherwise the same. -y skips the question.
 # Settings, as in `sudo FLEET_USER=ana sh install.sh server`:
 #   FLEET_USER  the machine's user, created if missing. Default: alex
-#   FLEET_KEYS  where to get the SSH keys of a user who has none
+#   FLEET_KEYS  a file or URL with the SSH keys of a user who has none. Default: those of the user
+#               who ran sudo, such as the provider's `debian`
 #   FLEET_REPO, FLEET_REF  another repository or branch
 set -eu
 repo=${FLEET_REPO:-https://github.com/alexradunet/debian-fleet.git}
 ref=${FLEET_REF:-main}
-keys=${FLEET_KEYS:-https://github.com/alexradunet.keys}
+keys=${FLEET_KEYS:-}
 fail() { echo "Error: $*" >&2; exit 1; }
 usage() { sed -n "3,5p" "$0" >&2; exit 1; }
 
@@ -58,7 +59,14 @@ home=$(getent passwd "$user" | cut -d: -f6)
 as_user() { runuser -u "$user" -- env HOME="$home" "$@"; }
 
 if [ "$host" != droid ] && [ ! -s "$home/.ssh/authorized_keys" ]; then
-    new=$(curl -fsSL "$keys") && [ -n "$new" ] || fail "cannot get SSH keys from $keys"
+    if [ -z "$keys" ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "$user" ]; then
+        keys=$(getent passwd "$SUDO_USER" | cut -d: -f6)/.ssh/authorized_keys
+    fi
+    [ -n "$keys" ] || fail "$user has no SSH keys: give them, as in FLEET_KEYS=/root/keys.pub sh install.sh ..."
+    case $keys in
+        *://*) new=$(curl -fsSL "$keys") ;;
+        *) new=$(grep -E '^[^#]' "$keys") ;;
+    esac && [ -n "$new" ] || fail "cannot get SSH keys from $keys"
     echo "SSH keys for $user, from $keys:"
     printf '%s\n' "$new" | ssh-keygen -lf - 2>/dev/null || printf '%s\n' "$new"
     printf '%s\n' "$new" | as_user sh -c 'umask 077; mkdir -p ~/.ssh && cat > ~/.ssh/authorized_keys'
@@ -78,6 +86,14 @@ if [ -d "$dir" ]; then
 else
     as_user mkdir -p "$home/Projects"
     as_user git clone -b "$ref" "$repo" "$dir"
+fi
+# Fetch stays public HTTPS; push goes over SSH (README: Pushing to GitHub).
+if [ "$repo" = https://github.com/alexradunet/debian-fleet.git ]; then
+    case $host in
+        server) push=github-fleet:alexradunet/debian-fleet.git ;;
+        *) push=git@github.com:alexradunet/debian-fleet.git ;;
+    esac
+    as_user git -C "$dir" config remote.origin.pushurl "$push"
 fi
 
 cat > /etc/fleet.conf <<EOF
