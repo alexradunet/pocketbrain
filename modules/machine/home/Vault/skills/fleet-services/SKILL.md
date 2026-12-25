@@ -50,7 +50,7 @@ WantedBy=multi-user.target
 
 ## Scheduled jobs
 
-Copy the pair `barec-update@.service` and `barec-update@.timer` from `layers/machine/rootfs/etc/systemd/system/`: a
+Copy the pair `barec-update@.service` and `barec-update@.timer` from `modules/machine/rootfs/etc/systemd/system/`: a
 service that runs once, and a timer that says when (`OnCalendar`; check it with `systemd-analyze calendar
 '*-*-* 04:30'`). List `NAME@%u.timer` in `services`. Jobs run with a bare environment: no `~/.profile`, so no API key
 and no `~/.local/bin` on `PATH`. Use full paths. With `Persistent=true` a job missed while the machine was off or asleep

@@ -1,7 +1,7 @@
 # The laptop (`HOST=laptop`)
 
 What the `fleet*` skills do not say, because it holds only here. Managed by fleet: edit it in the repo, at
-`layers/workstation/home/Vault/skills/fleet/machine.md`.
+`modules/workstation/home/Vault/skills/fleet/machine.md`.
 
 Alex's own computer: Debian 13 (glibc, systemd, apt) with Sway, the screen in front of Alex. Nobody logs in to it over
 SSH: there is no SSH server, and it connects out to the server.
@@ -31,8 +31,8 @@ Tools: `foot` (the terminal), `nmcli` (Wi-Fi), `bluetoothctl`, `wpctl` (sound), 
 
 ## A change (`fleet-change`)
 
-- Nearly everything of the laptop's is in `layers/workstation/` and `layers/sway/`; `hosts/laptop/` has the touchpad
-  and the lid. It also gets `common/` and `layers/machine/`.
+- Nearly everything of the laptop's is in `modules/workstation/` and `modules/sway/`; `hosts/laptop/` has the touchpad
+  and the lid. It also gets `common/` and `modules/machine/`.
 - Apply restarts or reloads only sysctl, systemd's units and timers, and the firewall. Anything else needs a restart:
   user services and Sway's own programs you can restart yourself; system services Alex does with sudo. Sway:
   `swaymsg reload`.
@@ -60,5 +60,5 @@ Alex is in no log group, so only your own journal (`journalctl --user`) is reada
 - There are two systemds: the system's, which needs root to change, and yours (`--user`: pipewire, wireplumber and the
   like), which you can run freely: `systemctl --user --failed`, `systemctl --user restart NAME`.
 - Ask before touching `nftables`, `NetworkManager` or `bluetooth`.
-- The firewall is `layers/workstation/rootfs/etc/nftables.conf`. Nothing is let in but answers, DHCP and mDNS.
+- The firewall is `modules/workstation/rootfs/etc/nftables.conf`. Nothing is let in but answers, DHCP and mDNS.
 - The machine is often off or asleep at night: keep `Persistent=true` in a timer.

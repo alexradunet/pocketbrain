@@ -18,9 +18,12 @@ fleet=$(g show "$ref:fleet" 2>/dev/null | sed 's/#.*//') || fleet=''
 hosts=$(echo "$fleet" | awk '$1 == "host" { print $2 }')
 [ -n "$hosts" ] || { echo "$ref has no file fleet yet."; exit 0; }
 for host in $hosts; do
-    # What decides the host's state: its layers, and the scripts that apply them.
-    paths="common scripts Makefile fleet hosts/$host $(echo "$fleet" |
-        awk -v h="$host" '$1 == "host" { on = $2 == h } on && $1 == "use" { for (i = 2; i <= NF; i++) print "layers/" $i }')"
+    # What decides the host's state: what it gets, and the scripts that apply it.
+    paths="common scripts Makefile fleet hosts/$host $(echo "$fleet" | awk -v h="$host" '
+        $1 == "all" { on = 1 }
+        $1 == "host" { on = $2 == h }
+        on && $1 == "use" { for (i = 2; i <= NF; i++) print "modules/" $i }
+        on && $1 == "systemd" && $2 == "no" { print ":(exclude,glob)**/systemd/**" }')"
     tmp=$(mktemp)
     {
         echo "# Written by fleet-announce on $(hostname): the newest debian-fleet commits that change $host."

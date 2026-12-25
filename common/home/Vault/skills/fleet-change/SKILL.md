@@ -13,12 +13,13 @@ Where a change goes decides which machines get it:
 | For | Under |
 |---|---|
 | this machine only | `hosts/HOST/` (`HOST=` from `/etc/fleet.conf`) |
-| every machine | `common/` |
-| machines with systemd (server, laptop) | `layers/machine/` |
-| a computer with a screen (the laptop) | `layers/workstation/`, and `layers/sway/` for Sway and its programs |
+| a feature (tmux, barec, ...) | its `modules/NAME/`; what needs systemd, in `modules/NAME/systemd/` |
+| every machine, and no feature's | `common/` |
+| server and laptop: firewall, clock, security updates | `modules/machine/` |
+| a computer with a screen (the laptop) | `modules/workstation/`, and `modules/sway/` for Sway and its programs |
 
-The file `fleet` says which layers each machine uses. A file is in exactly one of them, never in two. Anything outside `hosts/HOST/` reaches other machines: say so to Alex,
-and leave other hosts alone unless asked.
+The file `fleet` says which modules each machine uses. A new feature is a new directory in `modules/`, named there. A
+file is in exactly one place, never in two. Anything outside `hosts/HOST/` can reach other machines: say so to Alex, and leave other hosts alone unless asked.
 
 1. `fleet-status`, and `git status` in the repo. If there is already drift or uncommitted work, tell Alex before adding
    to it.

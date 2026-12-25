@@ -59,7 +59,7 @@ exit
 Back in Termux, get the font that tmux's icons need, and a short way in:
 
 ```sh
-mkdir -p ~/.termux && curl -fsSLo ~/.termux/font.ttf https://raw.githubusercontent.com/alexradunet/debian-fleet/main/layers/sway/rootfs/usr/local/share/fonts/jetbrains-mono-nerd/JetBrainsMonoNerdFont-Regular.ttf
+mkdir -p ~/.termux && curl -fsSLo ~/.termux/font.ttf https://raw.githubusercontent.com/alexradunet/debian-fleet/main/modules/sway/rootfs/usr/local/share/fonts/jetbrains-mono-nerd/JetBrainsMonoNerdFont-Regular.ttf
 termux-reload-settings
 echo "alias droid='termux-wake-lock; proot-distro login debian --user alex --hostname droid'" >> ~/.bashrc
 echo '[ "$SHLVL" = 1 ] && [ -z "$NO_DROID" ] && droid' >> ~/.bashrc
@@ -96,23 +96,19 @@ The server itself is not enrolled: its login keys come from `install.sh`, its de
 
 ## The desired state is data
 
-The file `fleet` lists every machine and the layers it uses:
+The file `fleet` lists every machine and the modules it uses. A module is a directory in `modules/` with all that one
+feature needs: its packages, files and services. Naming it turns it on; there is no other switch.
 
 ```
+all
+  use tmux ...
+
 host laptop
   use machine sway workstation
 ```
 
-Each machine gets `common/`, the `layers/` named there, and its own `hosts/HOST/` if there is one:
-
-| Layer | Holds |
-| --- | --- |
-| `machine` | systemd timers, firewall, clock |
-| `sway` | Sway, its programs and fonts |
-| `workstation` | firmware, Wi-Fi, sound, screen lock |
-
-A layer does not bring others along, so `fleet` shows all there is. A new machine is a `host` line, and a `hosts/HOST/` for
-what only it has.
+Each machine gets `common/`, the modules under `all` and its own name, and `hosts/HOST/` if there is one. A module does not
+bring others along, so `fleet` shows all there is. A new machine is a `host` line, and a `hosts/HOST/` for what only it has.
 
 Each of these directories has the same shape, and every part is optional:
 
@@ -124,11 +120,12 @@ Each of these directories has the same shape, and every part is optional:
 | `required` | what apply refuses to do without |
 | `rootfs/` | files and symlinks, at their real paths |
 | `home/` | the user's files, below their home directory |
+| `systemd/` | all of the above once more, left out where `fleet` says `systemd no` (droid) |
 
-The lists are added together. A file lives in one place only: there are no overrides, and apply refuses duplicates.
+The lists are added together. A file lives in one place only: there are no overrides, and apply refuses duplicates, and names it does not know.
 `/etc/fleet.conf`, written by the installer, says which host a machine is and who its user is.
 
-`scripts/merge.sh` combines the layers and `scripts/apply.sh` makes the machine match, using plain `apt`, systemd and
+`scripts/merge.sh` puts them together and `scripts/apply.sh` makes the machine match, using plain `apt`, systemd and
 `nft`.
 
 ## Use
@@ -232,7 +229,7 @@ new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads t
 
 Every hour the server's `fleet-announce` fetches this repository from GitHub (fetch only: its checkout is left alone)
 and writes, for each host, the newest commits that change it to `~/Vault/.fleet/HOST`: those in `common/`, `scripts/`,
-the layers it uses, `fleet` and `hosts/HOST/`. vault-sync carries that to every machine. There, `fleet-status` lists those
+the modules it uses, `fleet` and `hosts/HOST/`. vault-sync carries that to every machine. There, `fleet-status` lists those
 commits that the machine's checkout does not have yet, and `fleet-check` turns them into a note: `git pull`,
 `make plan`, `make apply`. A machine hears nothing of a change that does not touch it. Since `fleet-pull` that is the
 safety net: it speaks up when a machine falls behind.
@@ -241,8 +238,8 @@ safety net: it speaks up when a machine falls behind.
 
 On every machine, `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault`
 (`barec-sidebar`). What barec knows about the machine is in the `fleet*` skills, each thing written once: what holds
-everywhere in `common/home/Vault/skills/`, what holds where there is systemd in `layers/machine/home/Vault/skills/`,
-and what holds on one machine in its `fleet/machine.md`, under `hosts/server/`, `layers/workstation/` (the laptop) and
+everywhere in `common/home/Vault/skills/`, what holds where there is systemd in `modules/machine/home/Vault/skills/`,
+and what holds on one machine in its `fleet/machine.md`, under `hosts/server/`, `modules/workstation/` (the laptop) and
 `hosts/droid/`. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)

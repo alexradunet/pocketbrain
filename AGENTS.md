@@ -28,15 +28,16 @@ Work from this repository:
 **A push to `main` changes every machine it touches**, without anyone looking: `fleet-pull` applies it as root within
 15 minutes. Push only what has been applied and works on the machine it was made on.
 
-The desired state of a machine is `common/`, plus the `layers/` that the file `fleet` gives it, plus `hosts/HOST/`.
+The desired state of a machine is `common/`, plus the `modules/` that the file `fleet` gives it, plus `hosts/HOST/`.
 Each has `packages`, `services` (systemd units), `required` (what apply must never do without; do not shorten it to get
-past a refusal), `rootfs/` (system files) and `home/` (the user's files). A file is in one of them, never in two. A
-change in `common/` or `layers/` reaches several machines. Change a machine by editing these files, not with ad hoc
+past a refusal), `rootfs/` (system files) and `home/` (the user's files). A
+module is one feature, whole. A file is in one of them, never in two. A
+change in `common/` or `modules/` reaches several machines. Change a machine by editing these files, not with ad hoc
 `apt install`, `systemctl enable`, or edits in `/etc`: packages asked for by hand are removed on apply.
 
 Never hardcode the user or their group: `FLEET_USER` may differ. In `services`, `%u` is the user. `common/` reaches droid,
-where proot has no systemd and only pretends to be root: units and `services` go in `layers/machine`, and a scheduled job
-for droid goes in its `fleet-timers`.
+where proot has no systemd and only pretends to be root: units and `services` go in the `systemd/` part of a module, which has the
+same shape and which droid does not get. A scheduled job for droid goes in its `fleet-timers`.
 
 Use non-interactive `sudo -n` for privileged commands; on laptop it needs Alex's password, so ask Alex to run
 them. Before OS upgrades, rebuilds, firewall changes, or reboots, inspect the current state and preserve working

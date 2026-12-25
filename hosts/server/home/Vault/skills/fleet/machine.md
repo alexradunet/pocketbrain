@@ -27,7 +27,7 @@ it as `sudo -n COMMAND`. `make plan` and `make apply` you run yourself.
 
 ## A change (`fleet-change`)
 
-- This machine's own files are in `hosts/server/`; it also gets `common/` and `layers/machine/`.
+- This machine's own files are in `hosts/server/`; it also gets `common/` and `modules/machine/`.
 - Apply refuses changes that would lock out SSH. After an SSH or firewall change, ask Alex to try a second login
   before closing this one.
 - Apply restarts or reloads only sshd, sysctl, systemd's units and timers, and the firewall. Restart anything else
