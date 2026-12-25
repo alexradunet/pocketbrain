@@ -90,7 +90,7 @@ in
                   user(machine, "fleet-check")
                   user(machine, "inbox")
                   user(machine, "tmux new -d -s main && sleep 2 && tmux list-sessions && cat .ssh/config")
-                  user(machine, "hx --version && claude --version && jq --version")
+                  user(machine, "hx --version && claude --version && jq --version && barec --version")
                   user(machine, "test -e Vault/skills/fleet/SKILL.md && test -e Vault/skills/fleet/machine.md")
                   machine.succeed("jq . /etc/fleet/access.json")
                   assert "0 loaded" in machine.succeed("systemctl --failed")

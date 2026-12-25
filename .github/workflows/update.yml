@@ -1,4 +1,4 @@
-# Every night: newer packages. Takes the newest nixpkgs and Home Manager of this release, builds the laptop
+# Every night: newer packages. Takes the newest nixpkgs and Home Manager of this release, and barec, builds the laptop
 # with them, and only then commits flake.lock to main, where fleet-pull picks it up.
 name: update
 on:
@@ -20,7 +20,7 @@ jobs:
         run: |
           curl -fsSL https://releases.nixos.org/nix/nix-2.36.1/install | sh -s -- --no-daemon
           echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
-      - run: nix flake update nixpkgs home-manager
+      - run: nix flake update nixpkgs home-manager barec
       - name: Build the laptop
         run: |
           nix build --no-link -L ".#nixosConfigurations.laptop.config.system.build.toplevel"

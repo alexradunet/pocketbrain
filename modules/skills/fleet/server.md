@@ -7,7 +7,7 @@ takes barec's settings from here.
 - Ask first before anything that could cut off SSH: sshd, the firewall, the network, `sudo`, the keys in
   `modules/ssh.nix`. If SSH breaks, only OVHcloud's console is left. After such a change, ask Alex to try a second login
   before closing this one.
-- `~/Projects/barec` is barec's own source; the barec you run is still the release in `~/.local/bin`.
+- `~/Projects/barec` is barec's own source; the barec you run is the one Nix built, at the commit in `flake.lock`.
 - Refused SSH logins from bots, hundreds a day, are normal.
 
 ## Where to look

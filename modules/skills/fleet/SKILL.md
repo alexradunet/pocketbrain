@@ -23,7 +23,7 @@ when something is wrong. A command written with `sudo` needs root: `machine.md` 
 
 | What | Where |
 |---|---|
-| barec, the program you may be | a release in `~/.local/bin`, updated daily by `barec-update` (`--rollback` goes back) |
+| barec, the program you may be | built by Nix from `github:alexradunet/barec`, at the commit in `flake.lock`; newer every night |
 | Alex's notes, your memory and skills | `~/Vault`, kept in step with the other machine by `vault-sync` |
 | barec's settings | `~/.config/barec/config.json`; set on the server, and the vault carries them to the laptop |
 

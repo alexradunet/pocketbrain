@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "barec": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798210917,
+        "narHash": "sha256-oV/ml0gYDIOgfjBYy/WoM8IHB9cd6qtrJZlkKXNbO5U=",
+        "owner": "alexradunet",
+        "repo": "barec",
+        "rev": "dd6d496b0f555a8879d7313e8a4a47d4b40f9067",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexradunet",
+        "repo": "barec",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -94,6 +114,7 @@
     },
     "root": {
       "inputs": {
+        "barec": "barec",
         "disko": "disko",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
