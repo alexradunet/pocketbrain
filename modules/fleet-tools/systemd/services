@@ -1,0 +1,5 @@
+# Every 15 minutes: apply the newest commit of this repo (fleet-pull)
+fleet-pull.timer
+
+# Daily: notes in the inbox about what needs attention, such as fleet commits to pull (fleet-check)
+fleet-check@%u.timer

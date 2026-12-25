@@ -5,8 +5,8 @@ description: Inspect, run, add or change background and scheduled jobs on droid,
 ---
 # Background jobs on droid (no systemd)
 
-There is no systemd in proot: no `systemctl`, `journalctl` or units. Timers and services that the repo has under
-`modules/machine` are for the other machines.
+There is no systemd in proot: no `systemctl`, `journalctl` or units. Timers and services that the repo has in
+`systemd/` parts are for the other machines.
 
 ## Scheduled jobs
 

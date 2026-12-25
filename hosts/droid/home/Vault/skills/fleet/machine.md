@@ -28,7 +28,8 @@ yourself.
 
 ## A change (`fleet-change`)
 
-- This machine's own files are in `hosts/droid/`; it also gets `common/`, and nothing from `modules/`.
+- This machine's own files are in `hosts/droid/`; it also gets `common/` and the modules under `all` in the
+  file `fleet`, without their `systemd/` parts.
 - There is no `services` here. A scheduled job goes in `hosts/droid/rootfs/usr/local/bin/fleet-timers`
   (`fleet-services`).
 - Apply restarts nothing here. `fleet-timers` and `/etc/profile.d` take effect at the next login.

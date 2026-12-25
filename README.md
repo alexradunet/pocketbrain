@@ -238,8 +238,8 @@ safety net: it speaks up when a machine falls behind.
 
 On every machine, `Ctrl+b a` in tmux opens barec in a sidebar, working in `~/Vault`
 (`barec-sidebar`). What barec knows about the machine is in the `fleet*` skills, each thing written once: what holds
-everywhere in `common/home/Vault/skills/`, what holds where there is systemd in `modules/machine/home/Vault/skills/`,
-and what holds on one machine in its `fleet/machine.md`, under `hosts/server/`, `modules/workstation/` (the laptop) and
+everywhere in `modules/fleet-tools/home/Vault/skills/` (`fleet-panes` in `modules/tmux/`), what holds where there is systemd
+in the `systemd/` part of `fleet-tools`, and what holds on one machine in its `fleet/machine.md`, under `hosts/server/`, `modules/workstation/` (the laptop) and
 `hosts/droid/`. Edit it here: `make apply` copies it to `~/Vault/skills/`, where barec reads it.
 
 `barec-update` installs the latest [barec](https://github.com/alexradunet/barec)
@@ -269,7 +269,7 @@ and replacing the file does not take the old key back. Revoke a key that leaked 
 `~/Vault` is the same on every machine: `vault-sync` keeps it in step through the git repository
 `~/Vault.git` on the server. Every 5 minutes (`vault-sync@USER.timer`, or `fleet-timers` on droid), each machine commits what changed, takes in
 what the others pushed, and pushes. barec writes its sessions to `Sessions/HOSTNAME/`, each machine to its own. What stays
-out of git, such as fleet's skills, which differ by machine, is in `common/rootfs/etc/vault-sync.gitignore`.
+out of git, such as fleet's skills, which differ by machine, is in `modules/vault-sync/rootfs/etc/vault-sync.gitignore`.
 
 When two machines changed the same file between syncs, the sync stops and leaves a note in the inbox. Resolve it with
 `cd ~/Vault && git pull --rebase`. The server refuses force-pushes and deletions, so history stays.

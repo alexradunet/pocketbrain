@@ -32,7 +32,7 @@ Tools: `foot` (the terminal), `nmcli` (Wi-Fi), `bluetoothctl`, `wpctl` (sound), 
 ## A change (`fleet-change`)
 
 - Nearly everything of the laptop's is in `modules/workstation/` and `modules/sway/`; `hosts/laptop/` has the touchpad
-  and the lid. It also gets `common/` and `modules/machine/`.
+  and the lid. It also gets `common/`, the modules under `all` in the file `fleet`, and `modules/machine/`.
 - Apply restarts or reloads only sysctl, systemd's units and timers, and the firewall. Anything else needs a restart:
   user services and Sway's own programs you can restart yourself; system services Alex does with sudo. Sway:
   `swaymsg reload`.

@@ -1,4 +1,4 @@
-# Packages every machine has. Roles and hosts add their own; together they are what fleet wants
+# Packages every machine has. Modules and hosts add their own; together they are what fleet wants
 # installed. Dependencies are resolved by apt, without "recommended" extras: list what you want.
 
 ca-certificates

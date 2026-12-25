@@ -54,6 +54,6 @@ its value. Never put a secret in a repo, in your memory, or anywhere in the Vaul
 ## Changing these skills
 
 `fleet*` skills are copied from `home/Vault/skills/` in the repo; an edit in `~/Vault/skills` is overwritten. Each thing
-is written once: what holds on every machine in `common/`, what holds where there is systemd in `modules/machine/`, and
-what holds on one machine in its `fleet/machine.md` (`hosts/server/`, `modules/workstation/` for the laptop,
+is written once: what holds on every machine in `modules/fleet-tools/` (`fleet-panes` in `modules/tmux/`), what holds
+where there is systemd in its `systemd/` part, and what holds on one machine in its `fleet/machine.md` (`hosts/server/`, `modules/workstation/` for the laptop,
 `hosts/droid/`). Edit them there and apply.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# The scheduled jobs of a machine without systemd: what the timers in modules/machine do elsewhere.
+# The scheduled jobs of a machine without systemd: what the timers of the modules do elsewhere.
 #   fleet-timers PID   run them until the process PID, a login shell, has ended
 # /etc/profile.d/droid.sh starts one per session. One at a time works; the others wait for its lock,
 # so the jobs go on when its session closes. A daily job missed meanwhile is made up.
