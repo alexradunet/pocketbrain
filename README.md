@@ -177,7 +177,7 @@ server's.
 tmux next starts. `Ctrl+b Ctrl+s` saves at once. Saves are in `~/.local/share/tmux/resurrect`, and
 include command lines but not scrollback. Which programs start again is set in `/etc/tmux.conf`.
 The work is done by a copy of [tmux-resurrect](https://github.com/tmux-plugins/tmux-resurrect) at
-`cff343c`, in `common/rootfs/usr/local/share/`, with one fix: panes without a title (PR 583).
+`cff343c`, in `modules/tmux/rootfs/usr/local/share/`, with one fix: panes without a title (PR 583).
 
 ## Updating the fleet
 

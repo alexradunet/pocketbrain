@@ -7,7 +7,7 @@
 # `make check` reads it, `make diff` shows what a change here does. This repository is public: no addresses.
 
 all                  # features every machine has
-  use vault-sync barec
+  use vault-sync barec tmux
 
 host server          # a VPS, reached over SSH
   use machine

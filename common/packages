@@ -18,7 +18,6 @@ openssh-client
 procps
 psmisc
 sudo
-tmux
 xz-utils
 
 # AI; from Anthropic's own repository, in etc/apt/sources.list.d
