@@ -59,7 +59,7 @@ exit
 Back in Termux, get the font that tmux's icons need, and a short way in:
 
 ```sh
-mkdir -p ~/.termux && curl -fsSLo ~/.termux/font.ttf https://raw.githubusercontent.com/alexradunet/debian-fleet/main/common/rootfs/usr/local/share/fonts/jetbrains-mono-nerd/JetBrainsMonoNerdFont-Regular.ttf
+mkdir -p ~/.termux && curl -fsSLo ~/.termux/font.ttf https://raw.githubusercontent.com/alexradunet/debian-fleet/main/layers/sway/rootfs/usr/local/share/fonts/jetbrains-mono-nerd/JetBrainsMonoNerdFont-Regular.ttf
 termux-reload-settings
 echo "alias droid='termux-wake-lock; proot-distro login debian --user alex --hostname droid'" >> ~/.bashrc
 echo '[ "$SHLVL" = 1 ] && [ -z "$NO_DROID" ] && droid' >> ~/.bashrc
@@ -129,7 +129,7 @@ make test-idempotence  # cause harmless drift on this machine, prove it is repai
 
 Removing a file from `rootfs/` or `home/` deletes it from the machine at the next `make apply` (`/var/lib/fleet/files`
 lists what fleet installed), except a file a Debian package also ships, such as `/etc/nftables.conf`: that one stays as it
-is. Empty folders stay. Replaced and deleted files are saved in `/var/backups/fleet/`.
+is. Empty folders stay. Replaced and deleted files are saved in `/var/backups/fleet/`, for 90 days.
 
 ## Between panes
 
@@ -228,7 +228,7 @@ out of git, such as fleet's skills, which differ by machine, is in `common/rootf
 
 When two machines changed the same file between syncs, the sync stops and leaves a note in the inbox. Resolve it with
 `cd ~/Vault && git pull --rebase`. The server refuses force-pushes and deletions, so history stays.
-So does a server that has not been reachable for an hour, such as when ssh cannot resolve its name.
+So does a server that could not be reached 12 times in a row, an hour of tries, such as when ssh cannot resolve its name.
 
 To set it up, once on the server: `vault-sync serve`. Then on every other machine:
 

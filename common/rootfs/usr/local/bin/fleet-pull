@@ -45,14 +45,19 @@ hold() { # why
     echo "Not applied, $name: $1"
     if [ "$(cat "$held" 2>/dev/null)" != "$name: $1" ]; then
         echo "$name: $1" > "$held"
-        as_user fleet-check || : # the note in the inbox
+        as_user fleet-check --quick || : # the note in the inbox
     fi
     exit 0
 }
 done_with() {
     g update-ref refs/fleet/applied "$new"
     g update-ref -d refs/fleet/trying
+    release
+}
+release() { # nothing is held any more: the note in the inbox should not go on saying so
+    [ -e "$held" ] || return 0
     rm -f "$held"
+    as_user fleet-check --quick || :
 }
 
 [ -d "$STATE/repo.git" ] || git init -q --bare "$STATE/repo.git"
@@ -69,7 +74,7 @@ as_user sh -c 'cd "$1" && [ "$(git symbolic-ref -q --short HEAD)" = "$2" ] || ex
     git fetch -q origin && git merge -q --ff-only "$3" 2>/dev/null' sh "$REPO" "$BRANCH" "$new" ||
     echo "$REPO was not moved to $name."
 
-if [ "$new" = "$old" ]; then rm -f "$held"; exit 0; fi
+if [ "$new" = "$old" ]; then release; exit 0; fi
 
 unpack "$new" new
 rc=0; plan new || rc=$?
@@ -94,8 +99,9 @@ fi
 
 # What could lock you out, by what the plan would change and not by which files the commits touch.
 if grep -E \
-    -e '^\* (remove )?file /etc/(ssh|sudoers|nftables|network|NetworkManager|pam\.d|security|cloud|systemd/network)' \
+    -e '^\* (remove )?file /etc/(ssh|sudo|nftables|network|NetworkManager|pam\.d|security|cloud|systemd/network)' \
     -e '^\* (remove )?file /etc/systemd/system/(ssh|nftables|network|NetworkManager|systemd-networkd)' \
+    -e '^\* (remove )?file /usr/local/bin/vault-git-shell' \
     -e '^\* active firewall rules' \
     -e '^\* (enable|disable|start) service (ssh|nftables|network|NetworkManager|systemd-networkd)' \
     -e '^\* (install|remove) packages:.* (openssh-server|sudo|nftables|ifupdown|network-manager|wpasupplicant)( |$)' \

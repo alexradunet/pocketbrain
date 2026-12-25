@@ -21,7 +21,8 @@ expand() { # layer: what it includes, then itself
     echo "$1"
 }
 all=$(expand "hosts/$host") || exit 1
-all="common $all"
+# A layer included twice, by the host and by another layer say, counts once.
+all="common $(echo "$all" | awk '!seen[$0]++')"
 
 for l in packages unwanted services required; do
     for layer in $all; do

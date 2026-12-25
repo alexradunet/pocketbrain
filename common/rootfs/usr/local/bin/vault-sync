@@ -48,13 +48,17 @@ problem() {
     exit 1
 }
 
-# A fetch that fails is mostly a passing outage. After an hour of them, such as with a host name that ssh
-# cannot resolve, it is a problem.
+# A fetch that fails is mostly a passing outage. After 12 of them in a row, an hour of tries, such as with a
+# host name that ssh cannot resolve, it is a problem. Tries are counted, not time: a laptop that slept all
+# night with one failure behind it has not been trying.
 unreachable() {
     mkdir -p "$state"
-    [ -e "$state/vault-sync.unreachable" ] || touch "$state/vault-sync.unreachable"
-    if [ -n "$(find "$state/vault-sync.unreachable" -mmin +60)" ]; then
-        problem "the server has not been reachable for an hour: cd ~/Vault && git fetch, to see why"
+    tries=$(cat "$state/vault-sync.unreachable" 2>/dev/null) || tries=''
+    case $tries in '' | *[!0-9]*) tries=0 ;; esac
+    tries=$((tries + 1))
+    echo "$tries" > "$state/vault-sync.unreachable"
+    if [ "$tries" -ge 12 ]; then
+        problem "the server has not been reachable for an hour of tries: cd ~/Vault && git fetch, to see why"
     fi
     echo "The server cannot be reached; trying again later."
     exit 0

@@ -39,6 +39,12 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
 has() { command -v "$1" >/dev/null 2>&1; }
+# One apply at a time: fleet-pull's and one by hand would undo each other's work. --check only looks.
+if [ "$CHECK" = 0 ]; then
+    mkdir -p "$STATE"
+    exec 8> "$STATE/apply.lock"
+    flock -w 300 8 || fail "another apply is still running"
+fi
 # Report a difference. Succeeds only when it should also be fixed.
 change() { DRIFT=1; echo "* $*"; [ "$CHECK" = 0 ]; }
 apt() { apt-get -q -y -o APT::Install-Recommends=false -o DPkg::Lock::Timeout=300 \
@@ -101,8 +107,11 @@ sync_home() { # path relative to the home directory
     if [ -f "$dst" ]; then diff -u "$dst" "$src" || :; fi
     change "file $dst" || return 0
     backup "$dst"
-    runuser -u "$FLEET_USER" -- sh -c 'umask 022; mkdir -p "${2%/*}" && cp "$1" "$2.new" &&
-        chmod "$3" "$2.new" && mv -f "$2.new" "$2"' sh "$src" "$dst" "$mode" ||
+    # ssh wants ~/.ssh to be the user's alone, also when this is what creates it.
+    runuser -u "$FLEET_USER" -- sh -c 'umask 022
+        case $2 in "$4"/.ssh/*) mkdir -p -m 700 "$4/.ssh" ;; esac
+        mkdir -p "${2%/*}" && cp "$1" "$2.new" &&
+        chmod "$3" "$2.new" && mv -f "$2.new" "$2"' sh "$src" "$dst" "$mode" "$HOME_DIR" ||
         fail "cannot install $dst"
 }
 
@@ -295,6 +304,11 @@ done
 if [ "$CHECK" = 0 ]; then cp "$tmp/units" "$STATE/services"; fi
 
 ### Result ###################################################################
+
+# What apply replaced or deleted is kept for 90 days.
+if [ "$CHECK" = 0 ] && [ -d /var/backups/fleet ]; then
+    find /var/backups/fleet -mindepth 1 -maxdepth 1 -type d -mtime +90 -exec rm -rf {} +
+fi
 
 if [ "$DRIFT" = 0 ]; then
     echo "In sync: no changes."

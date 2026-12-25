@@ -35,7 +35,7 @@ in both. The other hosts, and `layers/`, reach other machines: leave them alone 
 Apply restarts or reloads only sshd, sysctl, systemd's units and timers, and the firewall. Restart anything else yourself
 (`fleet-services`). tmux: `tmux source-file /etc/tmux.conf`.
 
-Removing a file from `rootfs/` or `home/` leaves it on the machine: delete it there too. Files that apply replaced are in
+A file removed from `rootfs/` or `home/` is deleted from the machine too. Files that apply replaced or deleted are in
 `/var/backups/fleet/`. To undo a change, `git revert` it and apply again.
 
 To try something first, do it by hand, then either put it in the repo or undo it before you finish.

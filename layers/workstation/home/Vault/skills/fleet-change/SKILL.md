@@ -45,5 +45,5 @@ Apply restarts or reloads only sysctl, systemd's units and timers, and the firew
 user services and Sway's own programs you can restart yourself; system services Alex does with sudo. Sway: `swaymsg
 reload`. tmux: `tmux source-file /etc/tmux.conf`.
 
-Removing a file from `rootfs/` or `home/` leaves it on the machine: delete it there too. Files that apply replaced are in
+A file removed from `rootfs/` or `home/` is deleted from the machine too. Files that apply replaced or deleted are in
 `/var/backups/fleet/`. To undo a change, `git revert` it and apply again.

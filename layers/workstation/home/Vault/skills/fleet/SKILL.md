@@ -15,7 +15,7 @@ pane (`fleet-panes` can put the command there without Enter). Then read the resu
 ## Before you act
 
 - Run **`fleet-status`** before and after a change: services, disk, errors, updates. Its drift check needs root, so here
-  it says it failed: ask Alex for `make plan` when drift matters. What you remember about the state may be old.
+  it says "not checked": ask Alex for `make plan` when drift matters. What you remember about the state may be old.
 - The whole configuration is a git repo, **`~/Projects/debian-fleet`**. Its `AGENTS.md` and `README.md` bind you.
   Lasting changes go through it, never by hand (skill `fleet-change`): `make apply` undoes hand edits.
 

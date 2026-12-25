@@ -1,7 +1,8 @@
 .PHONY: check plan apply status doctor test-idempotence
 
 check:
-	@for f in install.sh scripts/*.sh $$(grep -rlE '^#!/bin/sh' common/rootfs/usr/local/bin layers/*/rootfs hosts/*/rootfs); do \
+	@for f in install.sh scripts/*.sh $$(grep -rlE '^#!/bin/sh' common/rootfs/usr/local/bin layers/*/rootfs hosts/*/rootfs) \
+		$$(find common layers hosts -path '*/rootfs/etc/profile.d/*.sh'); do \
 		sh -n $$f || exit 1; done; echo "Syntax OK."
 	@try() { d=$$(mktemp -d); ./scripts/merge.sh "$$1" $$d; rc=$$?; rm -rf $$d; \
 		[ $$rc = 0 ] && echo "$$1: files merge, nothing required is missing."; }; \

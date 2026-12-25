@@ -39,8 +39,9 @@ free -m | awk '/^Mem/ { exit !($7 * 10 < $2) }' && flag "less than 10% of memory
 
 if [ "$systemd" = 1 ]; then
     h "Errors (system log and kernel, 2 days, without SSH; last 10)"
-    # systemd-ssh-generator complains in every VM without a VSOCK device. Harmless.
-    errs=$(journal -p err | grep -v -e ' sshd' -e '^-- ' -e 'systemd-ssh-generator')
+    # Harmless: systemd-ssh-generator complains in every VM without a VSOCK device, and the kernel says
+    # "watchdog did not stop!" at every reboot.
+    errs=$(journal -p err | grep -v -e ' sshd' -e '^-- ' -e 'systemd-ssh-generator' -e 'watchdog did not stop!')
     if [ -z "$errs" ]; then echo "none"; else
         n=$(echo "$errs" | wc -l); echo "$n in all"; echo "$errs" | tail -n 10; flag "$n errors logged"; fi
 
