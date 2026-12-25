@@ -1,12 +1,12 @@
 ---
 name: fleet
-description: What this machine is (one of Alex's two NixOS machines), where things are, how to find out what is wrong
+description: What this machine is (one of Alex's NixOS machines), where things are, how to find out what is wrong
   with it, and what to ask first. Read before any task about this machine, its config, software or files.
 ---
 # This machine
 
-One of Alex's machines, `server` (a VPS, reached over SSH) or `laptop` (niri); `hostname` says which. Both run NixOS and
-are built from one git repository.
+One of Alex's machines; `hostname` says which. For now only `laptop` (niri) runs NixOS from this repository; the server (a
+VPS, reached over SSH) comes later.
 
 **Read `~/Vault/skills/fleet/machine.md` now.** It says how root works here, what else to ask first, and where to look
 when something is wrong. A command written with `sudo` needs root: `machine.md` says whether you run it or Alex does.

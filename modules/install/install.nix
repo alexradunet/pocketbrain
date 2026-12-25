@@ -1,6 +1,5 @@
-# The two installers. Both erase a disk, and ask first.
+# The installer. It erases a disk, and asks first.
 #   install-laptop [HOME.tar.gz]   on the laptop, from the NixOS installer's USB stick
-#   install-server [SSH-HOST]      on the laptop, for the server
 {
   config,
   inputs,
@@ -46,9 +45,6 @@ in
                 "@flake@"
                 "@leaveOut@"
                 "@format@"
-                "@loginKeys@"
-                "@serverDisk@"
-                "@serverSystem@"
               ]
               [
                 user
@@ -57,9 +53,6 @@ in
                 flake
                 leaveOut
                 (lib.getExe machines.laptop.config.system.build.destroyFormatMount)
-                (lib.concatStringsSep "\n" config.fleet.keys.login)
-                "${machines.server.config.system.build.diskoScript}"
-                "${machines.server.config.system.build.toplevel}"
               ]
               (builtins.readFile ./${name}.sh);
         };
@@ -74,15 +67,6 @@ in
             gzip
             nixos-install-tools
             util-linux
-          ]
-        );
-        install-server = script "install-server" (
-          with pkgs;
-          [
-            gnutar
-            gzip
-            nixos-anywhere
-            openssh
           ]
         );
       };
