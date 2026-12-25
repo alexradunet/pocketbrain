@@ -1,4 +1,4 @@
-.PHONY: check plan apply status test-idempotence
+.PHONY: check plan apply status doctor test-idempotence
 
 check:
 	@for f in install.sh scripts/*.sh $$(grep -rlE '^#!/bin/sh' common/rootfs/usr/local/bin layers/*/rootfs hosts/*/rootfs); do \
@@ -16,6 +16,9 @@ apply: check
 
 status:
 	@fleet-status
+
+doctor:
+	@fleet-doctor
 
 test-idempotence: check
 	@./scripts/test-idempotence.sh

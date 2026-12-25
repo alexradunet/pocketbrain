@@ -110,6 +110,7 @@ The lists are added together. A file lives in one place only: there are no overr
 make plan              # show drift, with file diffs; changes nothing
 make apply             # fix drift, then verify there is none left
 make status            # the machine at a glance: services, errors, updates, drift (fleet-status)
+make doctor            # is it set up as designed: SSH keys, logins, GitHub, vault (fleet-doctor)
 make check             # shell syntax, and that every host merges
 make test-idempotence  # cause harmless drift on this machine, prove it is repaired
 ```

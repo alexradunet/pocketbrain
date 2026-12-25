@@ -19,6 +19,7 @@ Work from this repository:
 - `make plan` — validate and preview changes without modifying the machine.
 - `make apply` — apply the Git-managed configuration idempotently.
 - `make status` — the machine at a glance: services, errors, updates, drift.
+- `make doctor` — whether the machine is set up as designed: SSH keys, logins, GitHub, vault (`fleet-doctor`).
 - `make check` — run non-modifying static checks.
 
 The desired state of a machine is `common/`, plus the `layers/` that `hosts/HOST/includes` names, plus `hosts/HOST/`.
