@@ -7,6 +7,8 @@
 #   FLEET_USER  the machine's user, created if missing. Default: alex
 #   FLEET_KEYS  a file or URL with the SSH keys of a user who has none. Default: those of the user
 #               who ran sudo, such as the provider's `debian`
+#   FLEET_SERVER  the server's address, for `ssh server` (laptop, droid). Kept out of the repo, in
+#               ~/.ssh/config.d/server
 #   FLEET_REPO, FLEET_REF  another repository or branch
 set -eu
 repo=${FLEET_REPO:-https://github.com/alexradunet/debian-fleet.git}
@@ -70,6 +72,15 @@ if [ "$host" != droid ] && [ ! -s "$home/.ssh/authorized_keys" ]; then
     echo "SSH keys for $user, from $keys:"
     printf '%s\n' "$new" | ssh-keygen -lf - 2>/dev/null || printf '%s\n' "$new"
     printf '%s\n' "$new" | as_user sh -c 'umask 077; mkdir -p ~/.ssh && cat > ~/.ssh/authorized_keys'
+fi
+
+# `ssh server`: the address goes in an untracked file, so it never reaches the public repository.
+server=${FLEET_SERVER:-}
+case $server in *[!A-Za-z0-9.:-]*) fail "not an address: $server" ;; esac
+if [ "$host" != server ] && [ -n "$server" ] && [ ! -e "$home/.ssh/config.d/server" ]; then
+    printf '%s\n' "# Not in the repo, so the server's address stays private (README: The server's address)." \
+        "Host server" "    HostName $server" "    User $user" |
+        as_user sh -c 'umask 077; mkdir -p ~/.ssh/config.d && cat > ~/.ssh/config.d/server'
 fi
 
 ### The hostname ############################################################

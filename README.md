@@ -224,6 +224,19 @@ GitHub, and never add it to the server without its `restrict,command=` prefix: e
 
 All the same, anything pushed to the vault is read by barec on every machine, the server included.
 
+## The server's address
+
+On laptop and droid, `ssh server` logs in to the server. The repository is public, so the address is not in it: it is in
+`~/.ssh/config.d/server`, which only that machine has and `make apply` leaves alone. `FLEET_SERVER=ADDRESS sh install.sh
+laptop` writes it; on a machine that has none yet:
+
+```sh
+mkdir -p -m 700 ~/.ssh/config.d
+printf 'Host server\n    HostName ADDRESS\n    User %s\n' "$(id -un)" > ~/.ssh/config.d/server
+```
+
+Then `vault-sync join alex@server` also works. A new address: change that one line on each machine.
+
 ## Pushing to GitHub
 
 Fetching needs nothing: `debian-fleet` and `barec` are public, and the checkouts fetch over HTTPS. Pushing goes over SSH,
