@@ -5,7 +5,7 @@
 # otherwise the same. -y skips the question.
 # Settings, as in `sudo FLEET_USER=ana sh install.sh server`:
 #   FLEET_USER  the machine's user, created if missing. Default: alex
-#   FLEET_KEYS  a file or URL with the SSH keys of a user who has none. Default: those of the user
+#   FLEET_KEYS  server only: a file or URL with the SSH keys of a user who has none. Default: those of the user
 #               who ran sudo, such as the provider's `debian`
 #   FLEET_SERVER  the server's address, for `ssh server` (laptop, droid). Kept out of the repo, in
 #               ~/.ssh/config.d/server
@@ -60,7 +60,8 @@ fi
 home=$(getent passwd "$user" | cut -d: -f6)
 as_user() { runuser -u "$user" -- env HOME="$home" "$@"; }
 
-if [ "$host" != droid ] && [ ! -s "$home/.ssh/authorized_keys" ]; then
+# Only the server takes SSH logins, so only it needs keys to let in.
+if [ "$host" = server ] && [ ! -s "$home/.ssh/authorized_keys" ]; then
     if [ -z "$keys" ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "$user" ]; then
         keys=$(getent passwd "$SUDO_USER" | cut -d: -f6)/.ssh/authorized_keys
     fi

@@ -23,7 +23,7 @@ Starting or stopping by hand lasts until the next boot or `make apply`. For good
 the right `services` file and have Alex apply (`fleet-change`). Debian turns on many services when their package is
 installed; those need no line, and go with the package.
 
-- Ask before touching `ssh`, `nftables`, `NetworkManager` or `bluetooth`.
+- Ask before touching `nftables`, `NetworkManager` or `bluetooth`.
 - A service that listens on the network also needs a firewall rule in `layers/workstation/rootfs/etc/nftables.conf`, and
   that reaches both machines. Bind to `127.0.0.1` unless it must be reached from outside, and ask before opening a port.
 

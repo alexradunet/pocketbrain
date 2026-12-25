@@ -36,12 +36,12 @@ and leave other hosts alone unless asked.
 4. `make check` validates without root. Then ask Alex to run `make plan` in a pane: it needs sudo, shows the exact
    differences, and changes nothing. Read all of it (`pane read 200`). A line you did not expect is someone else's
    change: stop and ask.
-5. With Alex's yes, Alex runs `make apply`. It refuses changes that would lock out SSH. Don't work around a refusal.
+5. With Alex's yes, Alex runs `make apply`. Don't work around a refusal.
 6. Check that the thing itself works, and that a second `make plan` says "In sync".
 7. `git add` the files you changed and commit with `area: what and why`. Push when Alex says so: within
    15 minutes `fleet-pull` applies it, as root, on every machine it touches.
 
-Apply restarts or reloads only sshd, sysctl, systemd's units and timers, and the firewall. Anything else needs a restart:
+Apply restarts or reloads only sysctl, systemd's units and timers, and the firewall. Anything else needs a restart:
 user services and Sway's own programs you can restart yourself; system services Alex does with sudo. Sway: `swaymsg
 reload`. tmux: `tmux source-file /etc/tmux.conf`.
 

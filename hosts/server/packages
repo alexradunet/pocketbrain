@@ -1,5 +1,8 @@
 # The server, reached over SSH: no screen.
 
+# The only machine that takes SSH logins: laptop and droid connect out to it.
+openssh-server
+
 wireguard-tools
 
 # Terminals used over SSH

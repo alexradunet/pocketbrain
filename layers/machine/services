@@ -1,6 +1,5 @@
 # systemd units to enable and start, by full name. %u is the user the machine belongs to.
 nftables.service
-ssh.service
 systemd-timesyncd.service
 
 # Every 5 minutes: ~/Vault, through the server's git repository (vault-sync)

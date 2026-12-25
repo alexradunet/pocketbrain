@@ -1,6 +1,5 @@
-# A machine of its own, real or virtual, as opposed to droid's proot: it has systemd, SSH,
-# a firewall and a clock to keep.
+# A machine of its own, real or virtual, as opposed to droid's proot: it has systemd, a firewall
+# and a clock to keep. Only the server takes SSH logins: that is in hosts/server.
 
 nftables
-openssh-server
 systemd-timesyncd

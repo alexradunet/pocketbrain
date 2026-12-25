@@ -38,7 +38,7 @@ Don't count on Python or `jq`: check first. `/bin/sh` is dash, so scripts for it
 
 Say what you will run and why, then wait for a yes:
 
-- anything that touches sshd, the firewall, the network, `sudo` or the group `sudo`, `authorized_keys`;
+- anything that touches the firewall, the network, `sudo` or the group `sudo`, or `~/.ssh` (there is no SSH server here);
 - `apt full-upgrade`, a reboot, removing packages, deleting or overwriting Alex's files;
 - `git push`, publishing a release, or sending files or notes anywhere.
 

@@ -24,7 +24,7 @@ applies it. Run it again whenever something went wrong halfway. For a second ser
 `sudo sh install.sh server web2`. No `curl` yet? `apt install curl`, or use `wget`.
 
 **server.** Order it with Debian 13 and your SSH key, and log in as the provider's user, usually `debian`. The installer
-creates `alex`, with that user's SSH keys (or those in `FLEET_KEYS`, a file or URL). Before you close that session, check that
+creates `alex`, with that user's SSH keys (or those in `FLEET_KEYS`, a file or URL): only a server needs keys to let in. Before you close that session, check that
 `ssh alex@SERVER` works from another terminal. Then run `barec-update` as `alex`, or wait until 04:30.
 
 **laptop.** This erases the computer. Install from the
@@ -34,7 +34,7 @@ creates `alex`, with that user's SSH keys (or those in `FLEET_KEYS`, a file or U
 2. Choose *Guided - use entire disk and set up encrypted LVM*.
 3. At *Software selection*, keep only *standard system utilities*: no desktop.
 4. Restart, log in, and run the installer as above.
-5. Restart, and log in as `alex` on the first console: Sway starts. Join the Wi-Fi with `nmtui` in a terminal
+5. Restart, and log in as `alex` on the first console: it becomes Sway, and leaving Sway logs out. Join the Wi-Fi with `nmtui` in a terminal
    (Super+Return): NetworkManager has taken over.
 6. Run `barec-update`, or wait until 04:30. barec needs its API key in `~/.profile`, as on the server.
 
@@ -83,7 +83,7 @@ configuration: commit `049fca2` is the last for it. Take along what is not in he
 A machine gets `common/`, the `layers/` it includes, and its own `hosts/HOST/`:
 
 ```
-common ─┬─────────────────────────────── droid       machine      systemd timers, SSH, firewall, clock
+common ─┬─────────────────────────────── droid       machine      systemd timers, firewall, clock
         ├─ machine ──────────────────── server      sway         Sway, its programs and fonts
         └─ machine + sway ── workstation ─── laptop   workstation  firmware, Wi-Fi, sound, screen lock
 ```
@@ -276,7 +276,8 @@ running `claude`.
 
 ## Safety
 
-Where there is SSH, apply refuses to run if the result could lock you out: the user has no authorized key or is not in the
+Only the server takes SSH logins: laptop and droid connect out to it, run no SSH server, and the laptop's firewall lets
+nothing in on port 22. On the server, apply refuses to run if the result could lock you out: the user has no authorized key or is not in the
 group `sudo`, the SSH or sudo config is invalid, SSH no longer takes keys on port 22, the firewall blocks port 22, or an
 essential package or service is unlisted. Keep your session open and test a new login after SSH or firewall changes.
 

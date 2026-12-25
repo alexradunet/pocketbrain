@@ -200,7 +200,9 @@ if [ -f "$WANT/rootfs/etc/nftables.conf" ] && has nft; then
     # Load the rules in a throwaway network namespace to get their normal form.
     unshare -n sh -c 'nft -f "$1" && nft list table inet filter' sh \
         "$WANT/rootfs/etc/nftables.conf" > "$tmp/nft" || fail "invalid nftables rules"
-    grep -q '^[[:space:]]*tcp dport 22 accept$' "$tmp/nft" || fail "firewall must allow SSH"
+    if [ "$ssh_wanted" = 1 ]; then
+        grep -q '^[[:space:]]*tcp dport 22 accept$' "$tmp/nft" || fail "firewall must allow SSH"
+    fi
 fi
 
 ### Remaining files, and the runtime state they control ######################
@@ -255,7 +257,8 @@ if [ -f "$STATE/files" ]; then
 fi
 if [ "$CHECK" = 0 ]; then mkdir -p "$STATE" && cp "$tmp/files" "$STATE/files"; fi
 
-if [ "$ssh_changed" = 1 ]; then
+# Where SSH was taken off a machine, its files go too, and there is no sshd left to tell.
+if [ "$ssh_changed" = 1 ] && has sshd; then
     sshd -t
     systemctl try-reload-or-restart ssh.service
 fi
