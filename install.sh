@@ -138,3 +138,4 @@ case $host in
     droid) echo "Done. Log out, then in Termux: proot-distro login debian --user $user --hostname $name" ;;
     *) echo "Done. Restart, then log in as $user on the first console: Sway starts." ;;
 esac
+[ "$host" = server ] || echo "Then run fleet-enrol, to let this machine in on the server and join the vault."

@@ -74,7 +74,7 @@ for k in "$s"/*; do
     esac
 done
 for name in $want; do [ -f "$s/$name" ] || bad "no ~/.ssh/$name (README: $(
-    case $name in vault) echo Vault ;; *) echo 'Pushing to GitHub' ;; esac))"; done
+    [ "$HOST" = server ] && echo 'Pushing to GitHub' || echo 'A new or reinstalled machine: fleet-enrol'))"; done
 [ "$HOST" = server ] || { [ ! -f "$s/vault" ] || nopass "$s/vault" || bad "~/.ssh/vault has a passphrase: the timer cannot type it"; }
 
 h "Who can log in here (~/.ssh/authorized_keys)"
@@ -208,7 +208,7 @@ fi
 h "Vault"
 v=$HOME/Vault state=$HOME/.local/state/fleet
 if [ ! -d "$v/.git" ]; then
-    bad "~/Vault is not synced: $( [ "$HOST" = server ] && echo 'vault-sync serve' || echo 'vault-sync key, then vault-sync join' ) (README: Vault)"
+    bad "~/Vault is not synced: $( [ "$HOST" = server ] && echo 'vault-sync serve' || echo fleet-enrol ) (README: Vault)"
 else
     url=$(git -C "$v" remote get-url origin 2>/dev/null)
     if [ "$HOST" = server ]; then

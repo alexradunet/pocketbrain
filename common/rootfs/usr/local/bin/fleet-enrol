@@ -1,0 +1,130 @@
+#!/bin/sh
+# Let a new or reinstalled machine in: one command there, one on the server.
+#   fleet-enrol                on that machine: make the keys it lacks, print the command for the server, wait for it,
+#                              then join the vault. Can be run again.
+#   fleet-enrol NAME [--vault KEY] [--login KEY]
+#                              on the server: let these public keys in as NAME's, in place of its old ones
+#   fleet-enrol --remove NAME  on the server: a machine that is gone
+# A vault key may only sync ~/Vault (vault-git-shell). A login key may do everything, sudo included, so it is
+# only ever taken as --login, and never from what a key says about itself.
+set -eu
+export LC_ALL=C
+. /etc/fleet.conf
+user=$(id -un) s=$HOME/.ssh
+fail() { echo "fleet-enrol: $*" >&2; exit 1; }
+usage() { sed -n '3,7p' "$0" >&2; exit 2; }
+[ "$user" = "$FLEET_USER" ] || fail "run it as $FLEET_USER"
+
+### On the new machine #######################################################
+
+if [ "$HOST" != server ]; then
+    [ $# -eq 0 ] || fail "run that on the server; here it is just: fleet-enrol"
+    address=$(ssh -G server | awk '$1 == "hostname" { print $2 }')
+    [ "$address" != server ] ||
+        fail "the server's address is not known here: README, The server's address"
+    [ -f "$s/vault" ] || vault-sync key >/dev/null 2>&1 || fail "cannot make ~/.ssh/vault"
+    [ -f "$s/id_ed25519" ] || ssh-keygen -q -t ed25519 -N '' -C "$user@$(hostname)" -f "$s/id_ed25519"
+    pub() { cut -d' ' -f1,2 "$s/$1.pub"; }
+    # As vault-sync does it: only the vault's key. ssh may ask about the server's own key: fleet-enrol there shows it.
+    let_in() { [ "$(ssh -i "$s/vault" -o IdentitiesOnly=yes -o IdentityAgent=none "$user@server" vault-ping)" = vault ]; }
+    # A server not met before is asked only after the command has run there, which shows the key ssh asks about.
+    if ! ssh-keygen -F "$address" >/dev/null 2>&1 || ! let_in; then
+        [ -t 0 ] || fail "the server does not let this machine in yet: run fleet-enrol in a terminal"
+        printf '\nOn the server, run (without --login if this machine should only sync the vault):\n\n'
+        printf "fleet-enrol %s --vault '%s' --login '%s'\n" "$(hostname)" "$(pub vault)" "$(pub id_ed25519)"
+        until printf '\nPress Enter when that is done. '; read -r _ || exit 1; let_in; do
+            echo "Not yet: the server does not take ~/.ssh/vault as a vault key."
+        done
+    fi
+    echo "The server lets this machine in."
+    if [ -d "$HOME/Vault/.git" ]; then echo "~/Vault is a clone already."
+    else vault-sync join "$user@server"; vault-sync; fi
+    printf '\nTo push from here, this key has to be at https://github.com/settings/keys, and no older one of %s:\n\n' "$(hostname)"
+    cat "$s/id_ed25519.pub"
+    printf '\nThen fleet-doctor says whether anything is missing.\n'
+    exit
+fi
+
+### On the server ############################################################
+
+umask 077
+ak=$s/authorized_keys
+# The words of vault-sync key; fleet-doctor looks for them too.
+export PREFIX='restrict,command="/usr/local/bin/vault-git-shell" '
+remove=0 name='' vault='' login=''
+while [ $# -gt 0 ]; do
+    case $1 in
+        --remove) remove=1 ;;
+        --vault) [ $# -ge 2 ] || usage; vault=$2; shift ;;
+        --login) [ $# -ge 2 ] || usage; login=$2; shift ;;
+        -*) usage ;;
+        *) [ -z "$name" ] || usage; name=$1 ;;
+    esac
+    shift
+done
+[ -n "$name" ] || usage
+printf '%s' "$name" | tr '\n' ' ' | grep -Eqx '[a-z0-9][a-z0-9-]{0,62}' || fail "not a machine's name: $name"
+[ "$name" != "$(hostname)" ] || fail "$name is this server"
+case $remove:$vault$login in 0: | 1:?*) usage ;; esac
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+mkdir -p "$s"
+exec 9> "$s/.fleet-enrol.lock"
+flock 9
+[ -e "$ak" ] || : > "$ak"
+
+key() { # check a public key, and print it as one line without its comment
+    case $1 in *'
+'*) fail "a key is one line" ;; esac
+    k=$(printf '%s\n' "$1" | awk '{ print $1, $2 }')
+    printf '%s\n' "$k" | grep -Eqx 'ssh-ed25519 [A-Za-z0-9+/]+=*' && printf '%s\n' "$k" | ssh-keygen -lf - >/dev/null 2>&1 ||
+        fail "not an ed25519 public key: $1"
+    for p in "$s"/*.pub; do # the deploy keys: they are for GitHub only
+        [ ! -f "$p" ] || ! grep -qF -- "${k#* }" "$p" || fail "that is this server's own key, $(basename "$p")"
+    done
+    echo "$k"
+}
+if [ -n "$vault" ]; then vault=$(key "$vault") || exit 1; fi
+if [ -n "$login" ]; then login=$(key "$login") || exit 1; fi
+[ -z "$vault" ] || [ "$vault" != "$login" ] || fail "the vault key and the login key must be two keys"
+
+# Only lines of exactly the two kinds fleet writes are taken for NAME's; all others stay as they are.
+awk -v v="vault@$name" -v l="$user@$name" -v dv="$remove$vault" -v dl="$remove$login" '
+    dv != "0" && index($0, ENVIRON["PREFIX"]) == 1 && $NF == v { next }
+    dl != "0" && $1 ~ /^(ssh|ecdsa|sk)-/ && NF == 3 && $3 == l { next }
+    { print }' "$ak" > "$tmp/new"
+for k in "$vault" "$login"; do
+    [ -z "$k" ] || ! grep -F -- "${k#* }" "$tmp/new" > "$tmp/dup" ||
+        fail "that key is in authorized_keys already, as: $(awk '{ print $NF }' "$tmp/dup" | xargs)"
+done
+[ -z "$vault" ] || echo "$PREFIX$vault vault@$name" >> "$tmp/new"
+[ -z "$login" ] || echo "$login $user@$name" >> "$tmp/new"
+
+sort "$ak" > "$tmp/a"; sort "$tmp/new" > "$tmp/b"
+if cmp -s "$tmp/a" "$tmp/b"; then echo "Nothing to change for $name."; exit; fi
+grep -Eq '^(ssh|ecdsa|sk)-' "$tmp/new" || fail "nobody could log in any more; nothing was changed"
+
+show() { # what, file
+    while IFS= read -r line; do
+        case $line in "$PREFIX"*) kind="vault only" ;; *) kind="full login, with sudo" ;; esac
+        printf '  %s %s (%s)\n' "$1" "$(printf '%s\n' "$line" | ssh-keygen -lf - | awk '{ print $3, $2 }')" "$kind"
+    done < "$2"
+}
+comm -23 "$tmp/a" "$tmp/b" > "$tmp/out"; comm -13 "$tmp/a" "$tmp/b" > "$tmp/in"
+show "- out:" "$tmp/out"
+show "+ in: " "$tmp/in"
+# Such as the login of a machine that was reinstalled, and enrolled again without --login.
+comm -12 "$tmp/a" "$tmp/b" | awk -v v="vault@$name" -v l="$user@$name" '$NF == v || $NF == l' > "$tmp/kept"
+show "  kept:" "$tmp/kept"
+printf 'Change who can log in here? [y/N] '
+read -r answer || answer=''
+[ "$answer" = y ] || { echo "Nothing was changed."; exit 1; }
+
+cp "$ak" "$ak.old"
+cp "$tmp/new" "$ak.new" && chmod 600 "$ak.new" && mv "$ak.new" "$ak"
+[ "$remove" = 0 ] || rm -f "$HOME/.local/state/fleet/hosts/$name"
+echo "Done; the file as it was is ~/.ssh/authorized_keys.old. Sessions that are open stay open."
+if [ "$remove" = 1 ]; then echo "Delete its key on GitHub too: https://github.com/settings/keys"
+else echo "This server's own key, if ssh on $name asks: $(ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub | awk '{ print $2 }')"; fi

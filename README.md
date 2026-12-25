@@ -78,6 +78,22 @@ Before this, droid lived in Android's own Terminal app. There is no conversion i
 configuration: commit `049fca2` is the last for it. Take along what is not in here (the list is under
 [From the Alpine machines](#from-the-alpine-machines)), then turn off *Linux development environment*, which erases it.
 
+## A new or reinstalled machine
+
+Its keys are made on it and never copied. After `install.sh`, with the server's address given
+([The server's address](#the-servers-address)), run `fleet-enrol` on it. It makes the keys it lacks, prints one command
+to run on the server, and waits. On the server, that command shows who would get in and who would no longer, and asks.
+Then the machine joins the vault, which brings barec's settings and API key, and shows the key to add on GitHub.
+`fleet-doctor` says what is still missing.
+
+You need a machine that can still log in to the server: enrol the new one before you lose the last. Of the two keys in
+the command, `--vault` may only sync `~/Vault`; `--login` may do everything there, so leave it off for a machine that should not
+log in. A reinstalled machine of the same name replaces its old keys. One that is gone: `fleet-enrol --remove NAME` on
+the server, and delete its key on GitHub.
+
+The server itself is not enrolled: its login keys come from `install.sh`, its deploy keys from
+[Pushing to GitHub](#pushing-to-github).
+
 ## The desired state is data
 
 A machine gets `common/`, the `layers/` it includes, and its own `hosts/HOST/`:
@@ -247,13 +263,10 @@ When two machines changed the same file between syncs, the sync stops and leaves
 `cd ~/Vault && git pull --rebase`. The server refuses force-pushes and deletions, so history stays.
 So does a server that could not be reached 12 times in a row, an hour of tries, such as when ssh cannot resolve its name.
 
-To set it up, once on the server: `vault-sync serve`. Then on every other machine:
-
-1. `vault-sync key` makes `~/.ssh/vault`, a key with no passphrase (the timer cannot type one), and prints its line.
-2. Add that line to `~/.ssh/authorized_keys` on the server. It allows only fetch and push of `Vault.git`, and the report for `fleet-hosts`
-   (`vault-git-shell`), though the key logs in as alex.
-3. `vault-sync join alex@SERVER` checks that the server let the key in through that line, then makes `~/Vault` a
-   clone, keeping files that are only here, which go up with the next sync.
+To set it up, once on the server: `vault-sync serve`. Every other machine joins with `fleet-enrol`
+([A new or reinstalled machine](#a-new-or-reinstalled-machine)). By hand that is `vault-sync key`, its line in the
+server's `authorized_keys`, and `vault-sync join alex@server`. The line allows only fetch and push of `Vault.git`, and
+the report for `fleet-hosts` (`vault-git-shell`), though the key logs in as alex.
 
 vault-sync uses only that key, never the machine's usual one or the agent, and without it does not sync. Never put it on
 GitHub, and never add it to the server without its `restrict,command=` prefix: either would make it a full login.
@@ -271,7 +284,7 @@ mkdir -p -m 700 ~/.ssh/config.d
 printf 'Host server\n    HostName ADDRESS\n    User %s\n' "$(id -un)" > ~/.ssh/config.d/server
 ```
 
-Then `vault-sync join alex@server` also works. A new address: change that one line on each machine.
+Then `fleet-enrol` works too. A new address: change that one line on each machine.
 
 ## Pushing to GitHub
 
@@ -281,8 +294,8 @@ to the remote's pushurl. There is no `gh` and no token to expire.
 **laptop and droid** push with the machine's own key, `~/.ssh/id_ed25519`, the one that logs in to the server. Once per
 machine:
 
-1. No key yet? `ssh-keygen -t ed25519 -C "$(id -un)@$(hostname)"`. Add `~/.ssh/id_ed25519.pub` on GitHub under
-   your account's Settings > SSH and GPG keys, titled after the machine, and to the server's `authorized_keys`.
+1. `fleet-enrol` made it. Add `~/.ssh/id_ed25519.pub` on GitHub under
+   your account's Settings > SSH and GPG keys, titled after the machine.
 2. `ssh -T git@github.com` says hello. The first time, check that GitHub's key is
    `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`.
 3. In each checkout: `git remote set-url --push origin git@github.com:alexradunet/REPO.git` (`install.sh` already did
@@ -296,7 +309,7 @@ which reaches that one repository only. `hosts/server/home/.ssh/config.d/github`
 2. Add the `.pub` on GitHub in the repository's Settings > Deploy keys, with *Allow write access*.
 3. `git remote set-url --push origin github-fleet:alexradunet/debian-fleet.git` (or `github-barec:alexradunet/barec.git`).
 
-A machine that is gone: delete its key on GitHub and its line in the server's `authorized_keys`.
+A machine that is gone: `fleet-enrol --remove NAME` on the server, and delete its key on GitHub.
 
 ## Claude Code
 

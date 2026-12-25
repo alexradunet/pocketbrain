@@ -45,6 +45,8 @@ Then propose the fixes. Two kinds:
 - **What is the machine's own** (keys, `authorized_keys`, a checkout's remotes, the vault clone): the README's command
   for it, shown to Alex. Ask before you delete a key or touch `authorized_keys`: a wrong line there can lock Alex out.
   On the server, keep a working login for Alex at every step.
+  A machine's missing or replaced keys: `fleet-enrol`, which Alex runs there and then on the server (README: A new or
+  reinstalled machine).
 
 Never show a private key, or copy one anywhere. Add a key to `authorized_keys` only when Alex gave it in their own words,
 and say its fingerprint (`ssh-keygen -lf`) so that Alex can compare it on the machine it came from.
