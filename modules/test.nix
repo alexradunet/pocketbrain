@@ -91,6 +91,8 @@ in
                   user(machine, "fleet-check")
                   user(machine, "inbox")
                   user(machine, "zmx run main -d echo from-the-session && sleep 2 && pane read main | grep -x from-the-session && cat .ssh/config")
+                  user(machine, "zmx run ends -d true && sleep 2 && zmx kill ends && sleep 3")
+                  machine.fail("coredumpctl list zmx") # it crashed whenever a session ended
                   user(machine, "hx --version && claude --version && jq --version && barec --version")
                   user(machine, "test -e Vault/skills/fleet/SKILL.md && test -e Vault/skills/fleet/machine.md")
                   machine.succeed("jq . /etc/fleet/access.json")
