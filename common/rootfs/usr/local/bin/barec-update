@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install or update barec from its GitHub releases, into ~/.local/bin. Run daily by barec-update@USER.timer.
+# Install or update barec from its GitHub releases, into ~/.local/bin. Run daily by barec-update@USER.timer (droid: fleet-timers).
 #   barec-update             go to the latest release, if it is newer than what is installed
 #   barec-update --rollback  back to the previous binary, and skip the release it replaces
 # Drafts and prereleases are ignored. A running barec keeps its old binary until it restarts.

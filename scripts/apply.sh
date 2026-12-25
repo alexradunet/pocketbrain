@@ -26,7 +26,7 @@ HOST='' FLEET_USER=''
 case $FLEET_USER in '' | root | *[!a-z0-9_-]*) fail "/etc/fleet.conf: bad FLEET_USER '$FLEET_USER'" ;; esac
 HOME_DIR=$(getent passwd "$FLEET_USER" | cut -d: -f6)
 [ -d "$HOME_DIR" ] || fail "there is no user $FLEET_USER"
-GROUP=$(id -gn "$FLEET_USER") # on Android not the user's own name
+GROUP=$(id -gn "$FLEET_USER")
 [ "$VERSION_ID" = 13 ] || fail "this is made for Debian 13, not $VERSION_ID"
 
 DRIFT=0
@@ -51,7 +51,8 @@ apt() { apt-get -q -y -o APT::Install-Recommends=false -o DPkg::Lock::Timeout=30
 # Git stores only the executable bit, so stricter modes are listed here.
 mode_of() {
     case $1 in
-        etc/sudoers.d/*) echo 440 ;;
+        # proot makes whatever root opens writable to its owner; sudo takes 640 too.
+        etc/sudoers.d/*) if [ -d /run/systemd/system ]; then echo 440; else echo 640; fi ;;
         *) if [ -x "$WANT/rootfs/$1" ]; then echo 755; else echo 644; fi ;;
     esac
 }
@@ -90,12 +91,13 @@ sync_file() { # path relative to /; succeeds only if it was changed
 }
 
 # Files under home/ belong to the user. Written as the user, never as root, so nothing in the
-# home directory can redirect a privileged write.
+# home directory can redirect a privileged write. Their owner is read as the user too: in proot,
+# root sees every file as its own.
 sync_home() { # path relative to the home directory
     src=$WANT/home/$1 dst=$HOME_DIR/$1
     if [ -x "$src" ]; then mode=755; else mode=644; fi
     if [ -f "$dst" ] && [ ! -L "$dst" ] && cmp -s "$src" "$dst" &&
-        [ "$(stat -c %a:%U:%G "$dst")" = "$mode:$FLEET_USER:$GROUP" ]; then return; fi
+        [ "$(runuser -u "$FLEET_USER" -- stat -c %a:%U:%G "$dst")" = "$mode:$FLEET_USER:$GROUP" ]; then return; fi
     if [ -f "$dst" ]; then diff -u "$dst" "$src" || :; fi
     change "file $dst" || return 0
     backup "$dst"
@@ -132,7 +134,7 @@ if [ "$ssh_wanted$CHECK" = 10 ] && ! has sshd; then
 fi
 
 # "Manual" is apt's word for what somebody asked for, as opposed to dependencies. What the image
-# or the Debian installer asked for (kernel, bootloader, Android's own services) is kept: it is
+# or the Debian installer asked for (kernel, bootloader) is kept: it is
 # written down at the first apply. Anything asked for since then must be listed.
 apt-mark showmanual | sort -u > "$tmp/manual"
 if [ -f "$STATE/baseline" ]; then cp "$STATE/baseline" "$tmp/baseline"

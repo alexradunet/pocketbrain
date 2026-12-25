@@ -1,53 +1,32 @@
 ---
 name: fleet-services
-description: Inspect, start, stop, add or schedule services and timers on droid, the tablet, with systemd. Use for
-  anything about daemons, boot, background jobs or scheduled jobs.
+description: Inspect, run, add or change background and scheduled jobs on droid, the tablet, which has no systemd. Use for
+  anything about daemons, background jobs or scheduled jobs.
 ---
-# Services on droid (systemd)
+# Background jobs on droid (no systemd)
 
-| To | Run |
-|---|---|
-| see what failed | `systemctl --failed`, `systemctl --user --failed` |
-| see everything running | `systemctl list-units --type=service --state=running` |
-| check one | `systemctl status NAME` |
-| start, stop, restart, reload | `sudo -n systemctl restart NAME` |
-| see what starts at boot | `systemctl list-unit-files --state=enabled` |
-| read its definition | `systemctl cat NAME` |
-| read its log | `sudo -n journalctl -u NAME -n 50 --no-pager` |
-| see scheduled jobs | `systemctl list-timers` |
-
-**Never stop, disable or change Android's own services** (`ttyd`, `forwarder-guest`, `weston`, and the others that came
-with the image): the Terminal app needs them.
-
-Starting or stopping by hand lasts until the next boot or `make apply`. For good: add or remove the unit's full name in
-`hosts/droid/services` and apply (`fleet-change`). Debian turns on many services when their package is installed; those
-need no line, and go with the package.
-
-Nothing from outside reaches this machine, so a daemon here serves only the tablet. Bind it to `127.0.0.1`.
-
-## A new daemon
-
-If the package brings a unit, use that. To change it, put a drop-in at `rootfs/etc/systemd/system/NAME.service.d/fleet.conf`.
-Otherwise write `hosts/droid/rootfs/etc/systemd/system/NAME@.service`, started as `NAME@%u.service` in `services`, so
-that the user's name is not in the file:
-
-```ini
-[Unit]
-Description=What it does, for %i
-
-[Service]
-ExecStart=/usr/local/bin/NAME
-User=%i
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
+There is no systemd in proot: no `systemctl`, `journalctl` or units. Timers and services that the repo has under
+`layers/machine` are for the other machines.
 
 ## Scheduled jobs
 
-Copy the pair `barec-update@.service` and `barec-update@.timer`: a service that runs once, and a timer that says when
-(`OnCalendar`; check it with `systemd-analyze calendar '*-*-* 04:30'`). List `NAME@%u.timer` in `services`. Jobs run with a
-bare environment: no `~/.profile`, so no API key and no `~/.local/bin` on `PATH`. Use full paths. The machine runs only
-while the Terminal app does: use `Persistent=true`, so that a job missed meanwhile is made up. Their output is in the
-journal.
+`fleet-timers` runs them while a session is open: `vault-sync` every 5 minutes, `barec-update` daily from 04:30 and
+`fleet-check` daily from 09:00. A daily job missed while Termux was closed runs at the next login. `/etc/profile.d/droid.sh`
+starts one per login session; one works, the others wait to take over.
+
+| To | Run |
+|---|---|
+| see whether it runs | `fleet-status`, or `pgrep -af fleet-timers` |
+| read what the jobs said | `tail -50 ~/.local/state/fleet/timers.log` |
+| run a job now | its name, such as `vault-sync` |
+| have a daily job run again today | delete `~/.local/state/fleet/NAME.day` |
+
+To add one, put the command in `rootfs/usr/local/bin/NAME` and a line `daily HHMM NAME` in
+`rootfs/usr/local/bin/fleet-timers`, both under `hosts/droid/`, and apply (`fleet-change`). It takes effect at the next
+login. Jobs run as the user, with the login's environment but no terminal. They run one after the other, so a job must end.
+
+## A daemon
+
+Run it in a tmux window or session of its own; it ends with the login session that tmux was started in. Bind it to
+`127.0.0.1`: Android's other apps can reach that, and the network could reach any other address. Ports below 1024 are not
+available. If something must always run, it belongs on the server: propose that.

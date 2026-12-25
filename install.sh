@@ -1,10 +1,10 @@
 #!/bin/sh
 # Turn a fresh Debian into one of the fleet. It can be run again.
 #   sudo sh install.sh [-y] HOST [HOSTNAME]
-# HOST is server, laptop or droid (Android). HOSTNAME, for a second server or so, is
+# HOST is server, laptop or droid (Termux on Android). HOSTNAME, for a second server or so, is
 # otherwise the same. -y skips the question.
 # Settings, as in `sudo FLEET_USER=ana sh install.sh server`:
-#   FLEET_USER  the machine's user, created if missing. Default: alex; on Android, the one there is
+#   FLEET_USER  the machine's user, created if missing. Default: alex
 #   FLEET_KEYS  where to get the SSH keys of a user who has none
 #   FLEET_REPO, FLEET_REF  another repository or branch
 set -eu
@@ -27,10 +27,10 @@ export DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/s
 
 ### The user #################################################################
 
-if [ "$host" = droid ]; then
-    user=${FLEET_USER:-$(id -un 1000)} || fail "there is no user with ID 1000; set FLEET_USER"
-else
-    user=${FLEET_USER:-alex}
+user=${FLEET_USER:-alex}
+# In proot the name is given at login, and other machines know this one by it.
+if [ "$host" = droid ] && [ "$name" != "$(hostname)" ]; then
+    fail "in Termux, log in with: proot-distro login debian --hostname $name"
 fi
 
 # What the image came with, before anything is added: apply never removes it.
@@ -42,11 +42,10 @@ apt-get -q update
 apt-get -q -y -o DPkg::Lock::Timeout=300 install --no-install-recommends ca-certificates curl git make sudo
 
 if ! id "$user" >/dev/null 2>&1; then
-    [ "$host" != droid ] || fail "there is no user $user"
     useradd --create-home --user-group --shell /bin/bash "$user"
 fi
 usermod -aG sudo "$user"
-# A server is entered with a key; at a laptop somebody types a password.
+# A server is entered with a key, droid through Termux; at a laptop somebody types a password.
 if [ "$host" = laptop ]; then
     case $(passwd -S "$user" | cut -d' ' -f2) in
         P) ;;
@@ -106,6 +105,6 @@ fi
 echo
 case $host in
     server) echo "Done. From another terminal, check that this works: ssh $user@$name" ;;
-    droid) echo "Done. Open a new tab in the Terminal app." ;;
+    droid) echo "Done. Log out, then in Termux: proot-distro login debian --user $user --hostname $name" ;;
     *) echo "Done. Restart, then log in as $user on the first console: Sway starts." ;;
 esac

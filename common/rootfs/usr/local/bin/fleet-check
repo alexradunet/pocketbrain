@@ -1,6 +1,6 @@
 #!/bin/sh
 # Leave a note in the inbox when fleet-status has something new to say. Run daily by
-# fleet-check@USER.timer. No AI, and nothing is changed but the package index, so that updates are noticed.
+# fleet-check@USER.timer (droid: fleet-timers). No AI, and nothing is changed but the package index, so that updates are noticed.
 # There is at most one unread note, with everything open at the time; what was in an earlier note
 # is not news. A problem that went away and came back is.
 set -u

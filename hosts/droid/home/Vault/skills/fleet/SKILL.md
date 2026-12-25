@@ -1,20 +1,25 @@
 ---
 name: fleet
-description: What this machine is (Debian in the Terminal app of Alex's Android tablet: /etc/fleet.conf says
+description: What this machine is (Debian in Termux on Alex's Android tablet: /etc/fleet.conf says
   HOST=droid), where things are and what to ask first. Read before any task about this machine, its config, software or
   files.
 ---
 # droid, the tablet
 
-Debian 13 (glibc, systemd, apt) in a virtual machine that Android runs, shown in Android's Terminal app, in tmux. No
-GUI. The user is **`droid`**, not `alex`, and its group is `users`: never write either name into a file of the repo.
-Root is `sudo -n COMMAND`, without a password. Alex's other machines (server, laptop) come from the same repo but
+Debian 13 (glibc, apt) in proot, inside the Termux app (`proot-distro`), in tmux. No GUI. You run as `alex`; root is
+`sudo -n COMMAND`, without a password. Alex's other machines (server, laptop) come from the same repo but
 are set up differently: check `/etc/fleet.conf`.
 
-Android owns the hardware: the kernel, the network, the clock, the sound and the screen are its own, and nothing from
-outside can reach this machine, so there is no SSH server or firewall here. **The Terminal app needs what came with the
-image** (`ttyd`, `forwarder-guest`, `weston`, and the other services of Android's own): never stop, disable, remove or
-change them. If they break, Alex has no way in but to reset Android's Linux environment.
+It is not a virtual machine: proot only makes a folder of Termux look like a whole system. So:
+
+- **There is no systemd**: no `systemctl`, no journal, no services. `fleet-timers` runs the scheduled jobs
+  (`fleet-services`).
+- **Root is pretended.** It installs packages and edits `/etc`, but cannot mount, use a firewall, or change the kernel
+  or the network. As root every file looks like root's own: check owners as `alex`.
+- Android owns the kernel, network, clock, sound and screen. There is no SSH server or firewall here.
+- Everything ends when the session that started it closes, or when Android stops Termux.
+- Termux's own files are visible under `/data/data/com.termux`, and perhaps Alex's under `/sdcard`: leave both alone
+  unless Alex asks.
 
 ## Before you act
 
@@ -42,8 +47,8 @@ Don't count on Python or `jq`: check first. `/bin/sh` is dash, so scripts for it
 
 Say what you will run and why, then wait for a yes:
 
-- anything that touches Android's own services, `sudo` or the group `sudo`;
-- `apt full-upgrade`, a reboot, removing packages, deleting or overwriting Alex's files;
+- anything that touches Termux's or Android's own files, `sudo` or the group `sudo`;
+- `apt full-upgrade`, ending the session, removing packages, deleting or overwriting Alex's files;
 - `git push`, publishing a release, or sending files or notes anywhere.
 
 ## Secrets

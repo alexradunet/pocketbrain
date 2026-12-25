@@ -1,5 +1,5 @@
-# A machine of its own, real or virtual, as opposed to Android's guest: it has SSH, a firewall
-# and a clock to keep.
+# A machine of its own, real or virtual, as opposed to droid's proot: it has systemd, SSH,
+# a firewall and a clock to keep.
 
 nftables
 openssh-server

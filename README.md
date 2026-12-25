@@ -6,7 +6,7 @@ The declarative configuration of Alex's own machines, all on Debian 13 (trixie):
 | --- | --- | --- |
 | `server` | a VPS or any other machine reached over SSH | none |
 | `laptop` | a computer with a screen, a touchpad and a battery | Sway |
-| `droid` | Debian in Android's Terminal app | none: the Terminal app's tabs |
+| `droid` | Debian in Termux on Android, through proot | none: Termux |
 
 All have the same tools: tmux, Helix, git, barec, Claude Code and a few scripts.
 
@@ -16,7 +16,7 @@ On a fresh Debian 13, as a user who can use `sudo`, or as root without it:
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/alexradunet/debian-fleet/main/install.sh
-sudo sh install.sh server      # or laptop, droid
+sudo sh install.sh server      # or laptop; droid differs, see below
 ```
 
 It creates the user, sets the hostname, clones this repository to `~/Projects/debian-fleet`, shows the plan, asks, and
@@ -38,18 +38,50 @@ creates `alex`, with the keys from <https://github.com/alexradunet.keys>. Before
    (Super+Return): NetworkManager has taken over.
 6. Run `barec-update`, or wait until 04:30. barec needs its API key in `~/.profile`, as on the server.
 
-**droid.** On Android 16 or so, on a device that supports it: Settings > System > Developer options > *Linux development
-environment*. Open the Terminal app and run the installer as above. The user is the one that is there, `droid`. Then
-open a new tab, and run `barec-update` or wait until 04:30; barec needs its API key in `~/.profile`, as on the server.
-There is no Sway or browser: droid is the command line, in the Terminal app's tabs. `droid` has no password: Android's
-own lock is the lock.
+**droid.** Debian in [Termux](https://termux.dev), through [proot-distro](https://github.com/termux/proot-distro). Install
+Termux from [F-Droid](https://f-droid.org/en/packages/com.termux/), and in it:
+
+```sh
+pkg update && pkg install proot-distro
+proot-distro install debian:trixie
+proot-distro login debian --hostname droid
+```
+
+You are now root in Debian, without `sudo`:
+
+```sh
+apt update && apt install -y curl
+curl -fsSLO https://raw.githubusercontent.com/alexradunet/debian-fleet/main/install.sh
+sh install.sh droid
+exit
+```
+
+Back in Termux, get the font that tmux's icons need, and a short way in:
+
+```sh
+mkdir -p ~/.termux && curl -fsSLo ~/.termux/font.ttf https://raw.githubusercontent.com/alexradunet/debian-fleet/main/common/rootfs/usr/local/share/fonts/jetbrains-mono-nerd/JetBrainsMonoNerdFont-Regular.ttf
+termux-reload-settings
+echo "alias droid='termux-wake-lock; proot-distro login debian --user alex --hostname droid'" >> ~/.bashrc
+```
+
+Open a new Termux session and run `droid`. Always give the hostname: the vault and barec tell machines apart by it. Then
+run `barec-update`; barec needs its API key in `~/.profile`, as on the server.
+
+There is no Sway, browser, SSH server, firewall or systemd. `fleet-timers` runs the scheduled jobs instead, only while a
+session is open; everything stops when the session that started it closes. `sudo` asks for no password: root is only
+pretended, and Android's own lock is the lock. If programs die with `signal 9`, turn on *Disable child process
+restrictions* in Android's Developer options.
+
+Before this, droid lived in Android's own Terminal app. There is no conversion in place, and that one must not apply this
+configuration: commit `049fca2` is the last for it. Take along what is not in here (the list is under
+[From the Alpine machines](#from-the-alpine-machines)), then turn off *Linux development environment*, which erases it.
 
 ## The desired state is data
 
 A machine gets `common/`, the `layers/` it includes, and its own `hosts/HOST/`:
 
 ```
-common ─┬─────────────────────────────── droid       machine      SSH, firewall, clock
+common ─┬─────────────────────────────── droid       machine      systemd timers, SSH, firewall, clock
         ├─ machine ──────────────────── server      sway         Sway, its programs and fonts
         └─ machine + sway ── workstation ─── laptop   workstation  firmware, Wi-Fi, sound, screen lock
 ```
@@ -60,7 +92,7 @@ Each of these directories has the same shape, and every part is optional:
 | --- | --- |
 | `packages` | which packages are asked for |
 | `unwanted` | which packages the image came with may go all the same |
-| `services` | which systemd units are on; `%u` is the user |
+| `services` | which systemd units are on; `%u` is the user. None on droid |
 | `required` | what apply refuses to do without |
 | `includes` | which `layers/` come before it |
 | `rootfs/` | files and symlinks, at their real paths |
@@ -83,8 +115,8 @@ make test-idempotence  # cause harmless drift on this machine, prove it is repai
 ```
 
 - **Add or remove a package:** edit `packages`. One installed by hand with `apt install` is removed by the next
-  `make apply` unless it is listed. What came with the image or the Debian installer (kernel, bootloader, Android's own
-  services) stays, unless a host lists it in `unwanted`: `/var/lib/fleet/baseline` lists it. Recommended packages are not installed: list those you want.
+  `make apply` unless it is listed. What came with the image or the Debian installer (kernel, bootloader)
+  stays, unless a host lists it in `unwanted`: `/var/lib/fleet/baseline` lists it. Recommended packages are not installed: list those you want.
 - **Add a service:** list its package, and its unit in `services`. Removing the line stops and disables it. Debian also
   turns on many services just by installing them; those go with their package.
 - **Manage a user config:** put it under `home/`. Never put secrets there.
@@ -139,13 +171,14 @@ release into `~/.local/bin`, and a timer runs it daily at 04:30, or at the next 
 off. This is the one thing not pinned here: publishing a release puts it on every machine. On the server
 and droid barec can use `sudo`; on the laptop `sudo` needs Alex's password,
 so barec asks Alex to run such commands. `barec-update --rollback` restores the previous version and skips the bad
-one. Results are in `journalctl -t barec-update`. Run development builds from their checkout
+one. Results are in `journalctl -t barec-update`, on droid in
+`~/.local/state/fleet/timers.log`. Run development builds from their checkout
 (`~/Projects/barec/build/barec`) instead of installing them.
 
 ## Vault
 
 `~/Vault` is the same on every machine: `vault-sync` keeps it in step through the git repository
-`~/Vault.git` on the server. Every 5 minutes (`vault-sync@USER.timer`), each machine commits what changed, takes in
+`~/Vault.git` on the server. Every 5 minutes (`vault-sync@USER.timer`, or `fleet-timers` on droid), each machine commits what changed, takes in
 what the others pushed, and pushes. barec writes its sessions to `Sessions/HOSTNAME/`, each machine to its own. What stays
 out of git, such as fleet's skills, which differ by machine, is in `common/rootfs/etc/vault-sync.gitignore`.
 

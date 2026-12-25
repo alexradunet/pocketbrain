@@ -1,0 +1,2 @@
+# proot's root is only a pretence inside Termux, and Android's lock guards the tablet: no password.
+%sudo ALL=(ALL:ALL) NOPASSWD: ALL

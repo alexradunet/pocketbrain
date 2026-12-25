@@ -16,25 +16,23 @@ in both. The other hosts, and `layers/`, reach other machines: leave them alone 
    | What | Where |
    |---|---|
    | a package | `packages`, under a comment that groups it |
-   | a service or timer | `services`, by full unit name; `%u` is the user |
    | a system file | `rootfs/PATH`, for `/PATH`; owned by root |
    | one of Alex's files | `home/PATH`, for `~/PATH`; never secrets |
    | a command | `rootfs/usr/local/bin/NAME`, `chmod 755` |
-   | a scheduled job | a `.service` and a `.timer` in `rootfs/etc/systemd/system/` (`fleet-services`) |
+   | a scheduled job | `rootfs/usr/local/bin/fleet-timers` (`fleet-services`) |
 
-   A package or service whose line goes is **removed or stopped** by apply, and so is any package installed by hand.
-   What came with the image stays (`/var/lib/fleet/baseline`). Never write `droid` or `users` into a file: use `%u` in
-   `services`, and `$HOME` or `id -un` in scripts.
+   A package whose line goes is **removed** by apply, and so is any package installed by hand. What came with the image
+   stays (`/var/lib/fleet/baseline`). There is no `services` here: this machine has no systemd. Never write the user's
+   name into a file: use `$HOME` or `id -un`.
 4. `make plan` shows the exact differences and changes nothing. Read all of it. A line you did not expect is someone
    else's change: stop and ask.
 5. Show Alex the plan and get a yes, then `make apply`. Don't work around a refusal.
 6. Check that the thing itself works, then `make plan` (it should say "In sync") and `fleet-status`.
 7. `git add` the files you changed and commit with `area: what and why`. Push when Alex says so.
 
-Apply restarts or reloads only sysctl and systemd's units and timers. Restart anything else yourself (`fleet-services`).
-tmux: `tmux source-file /etc/tmux.conf`.
+Apply restarts nothing here. `fleet-timers` and `/etc/profile.d` take effect at the next login; tmux: `tmux source-file /etc/tmux.conf`.
 
-Removing a file from `rootfs/` or `home/` leaves it on the machine: delete it there too. Files that apply replaced are in
+A file removed from `rootfs/` or `home/` is deleted from the machine too. Files that apply replaced or deleted are in
 `/var/backups/fleet/`. To undo a change, `git revert` it and apply again.
 
 To try something first, do it by hand, then either put it in the repo or undo it before you finish.

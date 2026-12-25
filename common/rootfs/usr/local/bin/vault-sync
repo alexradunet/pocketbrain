@@ -1,6 +1,6 @@
 #!/bin/sh
 # Keep ~/Vault the same on every machine, through the git repository ~/Vault.git on the server.
-# vault-sync@USER.timer runs it every 5 minutes.
+# vault-sync@USER.timer runs it every 5 minutes (droid: fleet-timers).
 #   vault-sync                 commit what changed here, take in what the others pushed, push
 #   vault-sync key             make a key for the vault only (~/.ssh/vault); prints its line for the server
 #   vault-sync join USER@HOST  make ~/Vault a clone of the server's, keeping what is already in it
