@@ -16,7 +16,7 @@ in
   config = {
     # Full logins, with sudo.
     fleet.keys.login = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFzUGC702HdLrwmaIFenQ/eCVlprBuplUx/NwqHc6pVQ alex@laptop"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHVYb684gwNyrdYjDov2lOcZNKFUMlqVfi+QAG3Qkw09 alex@laptop"
     ];
     # Only the git repository of ~/Vault (modules/vault).
     fleet.keys.vault = [

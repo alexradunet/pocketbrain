@@ -1,5 +1,4 @@
-# The laptop, and a server made of nixos.base and nixos.server alone, started together in VMs, doing what matters:
-# logins, the vault, niri, the tools.
+# Both machines, started together in VMs, doing what matters: logins, the vault, niri, the tools.
 #   nix build -L .#machines-test
 { config, ... }:
 let
@@ -25,10 +24,12 @@ in
         nodes.server = {
           imports = [
             nixos.base
-            nixos.server
+            hosts.server
           ];
           nixpkgs.hostPlatform = "x86_64-linux";
           users.users.${user}.openssh.authorizedKeys.keys = [ snakeOilEd25519PublicKey ];
+          # eth1 is the network between the two, with an address from the test.
+          systemd.network.networks."10-ethernet".matchConfig.Name = "eth0";
           # The laptop makes its vault key in the test, so the server cannot know it beforehand.
           environment.systemPackages = [ shell ];
           services.openssh.authorizedKeysFiles = [ "/etc/ssh/test-keys" ];

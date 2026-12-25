@@ -1,7 +1,7 @@
 # nix-fleet
 
-Alex's laptop, whole, in one [NixOS](https://nixos.org) flake, with niri. The server, a VPS, comes later: its parts
-(`nixos.server`, `home.server`) are in the features already, and the host file and installer it had are in commit `36594f1`.
+Alex's two machines, whole, in one [NixOS](https://nixos.org) flake: `server`, a VPS reached over SSH, and `laptop`,
+with niri.
 
 ```
 flake.nix            the inputs; imports everything in modules/
@@ -9,8 +9,8 @@ modules/
   configurations.nix what a machine is made of: nixos.base, .pc, .server, and home.* for the user's files
   hosts/             what only one machine has: disk, boot, hardware
   ssh.nix            who gets in where
-  fleet-pull.nix     how a push reaches the machine
-  install/           the installer
+  fleet-pull.nix     how a push reaches the machines
+  install/           the two installers
   ...                a file or folder per feature
 ```
 
@@ -24,24 +24,24 @@ fleet-status                              # how is this machine?
 sudo nixos-rebuild test --flake .         # try what is here, until the next boot
 sudo nixos-rebuild switch --flake .       # keep it
 sudo nixos-rebuild switch --rollback      # go back; older ones are in the boot menu
-nix build -L .#machines-test              # in VMs: logins, vault, niri, tools
+nix build -L .#machines-test              # both machines in VMs: logins, vault, niri, tools
 nix shell nixpkgs#NAME                    # a program, for now only
 ```
 
 `git add` new files first: Nix does not see untracked ones.
 
 **Updates come by themselves.** Every 15 minutes `fleet-pull` takes the newest `main` from GitHub and switches to it
-(`sudo fleet-pull` does it now). Every night GitHub updates `flake.lock`, builds the laptop, and commits it if that
-works: newer packages, security fixes included. Nothing reboots by itself; `fleet-status` says when a new kernel waits.
+(`sudo fleet-pull` does it now). Every night GitHub updates `flake.lock`, builds both machines, and commits it if they
+build: newer packages, security fixes included. Nothing reboots by itself; `fleet-status` says when a new kernel waits.
 
 `fleet-pull` waits, and says why in the `inbox`, while a machine runs something that is not on `main`, and when logins,
 sudo, the firewall or the network would change. For those, look, and `nixos-rebuild switch` yourself.
 
-Whoever can push to `main` is root on the machine: the GitHub account and the nightly update.
+Whoever can push to `main` is root on both machines: the GitHub account, the server's deploy key, and the nightly update.
 
 ## Install the laptop
 
-This erases it.
+This erases it. Do it before the server, and keep the Debian server running meanwhile.
 
 1. **Copy the home directory to a USB disk**, without fail: the SSH key in it is the way in to the server. Close
    LibreWolf first.
@@ -57,7 +57,22 @@ This erases it.
      github:alexradunet/nix-fleet#install-laptop -- /mnt2/home.tar.gz
    ```
    It shows the disk and asks before it erases, then asks for the disk's passphrase and, at the end, your password.
-5. `reboot`. Log in on the first console: it becomes niri. Wi-Fi: `nmtui`. Then `fleet-status`, and `gh auth login` (Keys).
+5. `reboot`. Log in on the first console: it becomes niri. Wi-Fi: `nmtui`. Then `fleet-status`, `gh auth login` (Keys), and `ssh server`.
+
+## Install the server
+
+From the laptop, once it runs NixOS and `ssh server` works:
+
+```sh
+cd ~/Projects/nix-fleet && git pull && nix run .#install-server
+```
+
+It builds the new system, copies the server's home directory, SSH host keys and `/etc/wireguard` to
+`~/server-backup-DATE`, erases the disk, installs, and puts them back: `~/Vault.git`, the deploy keys and barec's
+settings included. Of a fresh Debian, where the login is not `alex`, it keeps only the host keys and `/etc/wireguard`.
+Anything else on the server is gone. It takes some minutes, and at the end `ssh server` works as before.
+
+If it does not come back: OVHcloud's console, or its rescue mode, and the copy. Delete the copy when all is well.
 
 ## Keys
 
