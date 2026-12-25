@@ -1,7 +1,7 @@
-# debian-fleet
+# nix-fleet
 
 Alex's two machines, whole, in one [NixOS](https://nixos.org) flake: `server`, a VPS reached over SSH, and `laptop`,
-with Sway. (The name is from before.)
+with Sway.
 
 ```
 flake.nix            the inputs; imports everything in modules/
@@ -54,7 +54,7 @@ This erases it. Do it before the server, and keep the Debian server running mean
    `sudo mkdir /mnt2`).
 4. ```sh
    sudo nix --extra-experimental-features 'nix-command flakes' run \
-     github:alexradunet/debian-fleet#install-laptop -- /mnt2/home.tar.gz
+     github:alexradunet/nix-fleet#install-laptop -- /mnt2/home.tar.gz
    ```
    It shows the disk and asks before it erases, then asks for the disk's passphrase and, at the end, your password.
 5. `reboot`. Log in on the first console: it becomes Sway. Wi-Fi: `nmtui`. Then `fleet-status`, and `ssh server`.
@@ -64,7 +64,7 @@ This erases it. Do it before the server, and keep the Debian server running mean
 From the laptop, once it runs NixOS and `ssh server` works:
 
 ```sh
-cd ~/Projects/debian-fleet && git pull && nix run .#install-server
+cd ~/Projects/nix-fleet && git pull && nix run .#install-server
 ```
 
 It builds the new system, copies the server's home directory, SSH host keys and `/etc/wireguard` to
@@ -96,7 +96,7 @@ Host server
 ```
 
 Checkouts fetch over HTTPS and push over SSH: `git remote set-url --push origin git@github.com:alexradunet/REPO.git` on
-the laptop, `github-fleet:alexradunet/debian-fleet.git` or `github-barec:alexradunet/barec.git` on the server.
+the laptop, `github-fleet:alexradunet/nix-fleet.git` or `github-barec:alexradunet/barec.git` on the server.
 
 ## Vault
 
@@ -113,7 +113,7 @@ release into `~/.local/bin` every night, the one thing not pinned here; `barec-u
 are made on the server, in `~/.config/barec/config.json`, and the vault carries them to the laptop, with the API key in
 `~/Vault/.barec/env/`. That key is in the vault's history for good: revoke it at its provider if it leaks.
 
-To build barec: `nix develop ~/Projects/debian-fleet#barec`, then `make`. What barec and Claude Code know about these
+To build barec: `nix develop ~/Projects/nix-fleet#barec`, then `make`. What barec and Claude Code know about these
 machines is in `modules/skills/`.
 
 ## Not managed here

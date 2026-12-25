@@ -1,6 +1,6 @@
-# debian-fleet: Alex's machines, on NixOS
+# nix-fleet: Alex's machines, on NixOS
 
-(The name is from before; the repository is NixOS only.) It configures:
+It configures:
 
 - **server**: headless, reached over SSH (an OVHcloud VPS).
 - **laptop**: Sway on its own hardware.

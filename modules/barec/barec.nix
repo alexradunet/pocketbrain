@@ -34,7 +34,7 @@ in
       systemd.timers.barec-update.timerConfig.Persistent = true; # made up when the machine was off
     };
 
-  # What barec is built with: nix develop ~/Projects/debian-fleet#barec
+  # What barec is built with: nix develop ~/Projects/nix-fleet#barec
   perSystem =
     { pkgs, ... }:
     {

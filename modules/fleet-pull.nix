@@ -2,7 +2,7 @@
 # reboots, and it waits, and says why in the inbox, when
 #   - the machine runs something that is not on main: somebody is trying a change here
 #   - who gets in, sudo, the firewall or the network would change, which could lock you out
-# Then look, and `sudo nixos-rebuild switch --flake ~/Projects/debian-fleet`; after that it goes on by itself.
+# Then look, and `sudo nixos-rebuild switch --flake ~/Projects/nix-fleet`; after that it goes on by itself.
 { config, lib, ... }:
 let
   inherit (config.fleet)

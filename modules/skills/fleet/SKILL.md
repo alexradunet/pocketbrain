@@ -14,7 +14,7 @@ when something is wrong. A command written with `sudo` needs root: `machine.md` 
 ## Before you act
 
 - Run **`fleet-status`** before and after a change. It is read-only and takes a second.
-- The whole configuration is **`~/Projects/debian-fleet`**. Its `AGENTS.md` and `README.md` bind you. Everything lasting
+- The whole configuration is **`~/Projects/nix-fleet`**. Its `AGENTS.md` and `README.md` bind you. Everything lasting
   goes through it (skill `fleet-change`): there is no `apt`, and most of `/etc` is read-only.
 - `inbox` shows notes waiting for Alex, left by a daily check without AI. When asked what is new, read them and explain;
   once Alex has dealt with them or says to drop them, run `inbox done`.
@@ -38,7 +38,7 @@ Look before you change anything, and keep what you found apart from what you thi
 1. `fleet-status`, then the log, narrowest first: `journalctl -u NAME -n 50 --no-pager`, `journalctl -b -p err`,
    `journalctl --user`, `-b -1` for the boot before.
 2. `systemctl status NAME`, `systemctl cat NAME`, `systemctl list-timers`.
-3. What changed? `git -C ~/Projects/debian-fleet log --stat -5`; `journalctl -u fleet-pull`.
+3. What changed? `git -C ~/Projects/nix-fleet log --stat -5`; `journalctl -u fleet-pull`.
 4. Did it work before? `nixos-rebuild list-generations`, and `sudo nixos-rebuild switch --rollback` goes back one.
    Tell Alex first: `fleet-pull` moves on again when `main` gets a fix.
 

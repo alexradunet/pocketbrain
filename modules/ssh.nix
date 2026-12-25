@@ -61,7 +61,7 @@ in
         [
           {
             alias = "fleet";
-            name = "debian-fleet";
+            name = "nix-fleet";
           }
           {
             alias = "barec";

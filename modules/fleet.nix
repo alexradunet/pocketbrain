@@ -12,7 +12,7 @@ in
   options.fleet = {
     user = fact "alex";
     email = fact "alex@alexradu.net";
-    repo = fact "alexradunet/debian-fleet"; # on GitHub
-    checkout = fact "Projects/debian-fleet"; # below the home directory
+    repo = fact "alexradunet/nix-fleet"; # on GitHub
+    checkout = fact "Projects/nix-fleet"; # below the home directory
   };
 }
