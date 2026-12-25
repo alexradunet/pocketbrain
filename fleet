@@ -1,0 +1,12 @@
+# Every machine of the fleet, and the layers/ it gets besides common/ and its own hosts/HOST/.
+#   host NAME        the HOST= of its /etc/fleet.conf
+#     use LAYER...   all of them: a layer does not bring others along
+# `make check` reads it, `make diff` shows what a change here does. This repository is public: no addresses.
+
+host server          # a VPS, reached over SSH
+  use machine
+
+host laptop          # a computer with a screen, a touchpad and a battery
+  use machine sway workstation
+
+host droid           # Debian in Termux on Android, through proot: no systemd

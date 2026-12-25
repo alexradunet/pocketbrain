@@ -17,7 +17,7 @@ Where a change goes decides which machines get it:
 | machines with systemd (server, laptop) | `layers/machine/` |
 | a computer with a screen (the laptop) | `layers/workstation/`, and `layers/sway/` for Sway and its programs |
 
-A file is in exactly one of them, never in two. Anything outside `hosts/HOST/` reaches other machines: say so to Alex,
+The file `fleet` says which layers each machine uses. A file is in exactly one of them, never in two. Anything outside `hosts/HOST/` reaches other machines: say so to Alex,
 and leave other hosts alone unless asked.
 
 1. `fleet-status`, and `git status` in the repo. If there is already drift or uncommitted work, tell Alex before adding

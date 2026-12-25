@@ -6,7 +6,7 @@ check:
 		sh -n $$f || exit 1; done; echo "Syntax OK."
 	@try() { d=$$(mktemp -d); ./scripts/merge.sh "$$1" $$d; rc=$$?; rm -rf $$d; \
 		[ $$rc = 0 ] && echo "$$1: files merge, nothing required is missing."; }; \
-	for h in hosts/*/; do try $$(basename $$h) || exit 1; done
+	hosts=$$(./scripts/merge.sh --hosts) || exit 1; for h in $$hosts; do try $$h || exit 1; done
 
 # What the files here change on each host, against origin/main or BASE=COMMIT. No root, no machine touched.
 diff: check

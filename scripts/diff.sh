@@ -18,13 +18,17 @@ git -C "$ROOT" archive -o "$tmp/src.tar" "$base"
 tar -xf "$tmp/src.tar" -C "$tmp/src"
 
 git -C "$ROOT" --no-pager log -1 --format='Compared with %h "%s":' "$base"
-[ $# -gt 0 ] || set -- $(ls "$tmp/src/hosts" "$ROOT/hosts" | grep -v -e ':$' -e '^$' | sort -u)
+new=$("$ROOT/scripts/merge.sh" --hosts) || exit 1
+# Before the file `fleet`, a host was a directory in hosts/.
+if [ -f "$tmp/src/fleet" ]; then old=$("$tmp/src/scripts/merge.sh" --hosts) || exit 1; else old=$(ls "$tmp/src/hosts"); fi
+listed() { echo "$2" | grep -Fqx -- "$1"; }
+[ $# -gt 0 ] || set -- $(printf '%s\n' "$new" "$old" | awk '!seen[$0]++')
 for h; do
     if [ -t 1 ]; then printf '\n\033[1;35m## %s\033[0m\n' "$h"; else printf '\n## %s\n' "$h"; fi
-    [ -d "$ROOT/hosts/$h" ] || { [ -d "$tmp/src/hosts/$h" ] || fail "there is no hosts/$h"; echo "removed"; continue; }
+    listed "$h" "$new" || { listed "$h" "$old" || fail "there is no host $h"; echo "removed"; continue; }
     mkdir "$tmp/old/$h" "$tmp/new/$h"
     "$ROOT/scripts/merge.sh" "$h" "$tmp/new/$h"
-    [ -d "$tmp/src/hosts/$h" ] || { echo "a new host"; continue; }
+    listed "$h" "$old" || { echo "a new host"; continue; }
     "$tmp/src/scripts/merge.sh" "$h" "$tmp/old/$h"
     rc=0
     (cd "$tmp" && git --no-pager diff --no-index --src-prefix= --dst-prefix= "old/$h" "new/$h") || rc=$?

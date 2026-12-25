@@ -39,8 +39,8 @@ h "This machine"
 printf '  %s, HOST=%s, user %s\n' "$(hostname)" "$HOST" "$FLEET_USER"
 if [ "$ID" = debian ] && [ "${VERSION_ID:-}" = 13 ]; then ok "$PRETTY_NAME"
 else bad "$PRETTY_NAME, not Debian 13: the repo does not apply here (AGENTS.md)"; fi
-if [ -d "$REPO/hosts/$HOST" ]; then ok "hosts/$HOST is in the repo at $REPO"
-else bad "no hosts/$HOST in $REPO"; fi
+if grep -Eqs "^host +$HOST( |\$)" "$REPO/fleet"; then ok "host $HOST is in $REPO/fleet"
+else bad "no host $HOST in $REPO/fleet"; fi
 if [ "$(id -un)" = "$FLEET_USER" ]; then ok "running as $FLEET_USER"
 else bad "running as $(id -un), not $FLEET_USER: run it as $FLEET_USER, whose keys and vault it checks"; exit 1; fi
 sudo -n true 2>/dev/null && sudo=1 || sudo=0

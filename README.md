@@ -96,13 +96,23 @@ The server itself is not enrolled: its login keys come from `install.sh`, its de
 
 ## The desired state is data
 
-A machine gets `common/`, the `layers/` it includes, and its own `hosts/HOST/`:
+The file `fleet` lists every machine and the layers it uses:
 
 ```
-common ─┬─────────────────────────────── droid       machine      systemd timers, firewall, clock
-        ├─ machine ──────────────────── server      sway         Sway, its programs and fonts
-        └─ machine + sway ── workstation ─── laptop   workstation  firmware, Wi-Fi, sound, screen lock
+host laptop
+  use machine sway workstation
 ```
+
+Each machine gets `common/`, the `layers/` named there, and its own `hosts/HOST/` if there is one:
+
+| Layer | Holds |
+| --- | --- |
+| `machine` | systemd timers, firewall, clock |
+| `sway` | Sway, its programs and fonts |
+| `workstation` | firmware, Wi-Fi, sound, screen lock |
+
+A layer does not bring others along, so `fleet` shows all there is. A new machine is a `host` line, and a `hosts/HOST/` for
+what only it has.
 
 Each of these directories has the same shape, and every part is optional:
 
@@ -112,7 +122,6 @@ Each of these directories has the same shape, and every part is optional:
 | `unwanted` | which packages the image came with may go all the same |
 | `services` | which systemd units are on; `%u` is the user. None on droid |
 | `required` | what apply refuses to do without |
-| `includes` | which `layers/` come before it |
 | `rootfs/` | files and symlinks, at their real paths |
 | `home/` | the user's files, below their home directory |
 
@@ -217,7 +226,7 @@ new to say, it leaves a note, and tmux shows a yellow `inbox 1`. `inbox` reads t
 
 Every hour the server's `fleet-announce` fetches this repository from GitHub (fetch only: its checkout is left alone)
 and writes, for each host, the newest commits that change it to `~/Vault/.fleet/HOST`: those in `common/`, `scripts/`,
-the layers it includes and `hosts/HOST/`. vault-sync carries that to every machine. There, `fleet-status` lists those
+the layers it uses, `fleet` and `hosts/HOST/`. vault-sync carries that to every machine. There, `fleet-status` lists those
 commits that the machine's checkout does not have yet, and `fleet-check` turns them into a note: `git pull`,
 `make plan`, `make apply`. A machine hears nothing of a change that does not touch it. Since `fleet-pull` that is the
 safety net: it speaks up when a machine falls behind.

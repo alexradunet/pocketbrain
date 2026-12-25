@@ -28,7 +28,7 @@ Work from this repository:
 **A push to `main` changes every machine it touches**, without anyone looking: `fleet-pull` applies it as root within
 15 minutes. Push only what has been applied and works on the machine it was made on.
 
-The desired state of a machine is `common/`, plus the `layers/` that `hosts/HOST/includes` names, plus `hosts/HOST/`.
+The desired state of a machine is `common/`, plus the `layers/` that the file `fleet` gives it, plus `hosts/HOST/`.
 Each has `packages`, `services` (systemd units), `required` (what apply must never do without; do not shorten it to get
 past a refusal), `rootfs/` (system files) and `home/` (the user's files). A file is in one of them, never in two. A
 change in `common/` or `layers/` reaches several machines. Change a machine by editing these files, not with ad hoc

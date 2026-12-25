@@ -22,7 +22,7 @@ row() { printf '%-12s %-14s %-9s %s\n' "$@"; }
 g log -1 --format='Latest: %h "%s", %ar' "$new"
 echo
 row HOST "LAST SEEN" VERSION STATE
-for name in $({ ls "$dir" 2>/dev/null; g ls-tree --name-only "$new" hosts/ | sed 's|^hosts/||'; } | sort -u); do
+for name in $({ ls "$dir" 2>/dev/null; g show "$new:fleet" | awk '$1 == "host" { print $2 }'; } | sort -u); do
     if [ ! -f "$dir/$name" ]; then row "$name" never - "not heard from yet"; continue; fi
     read -r _ commit why < "$dir/$name"
     if [ "$commit" = none ]; then state="fleet-pull has applied nothing yet"

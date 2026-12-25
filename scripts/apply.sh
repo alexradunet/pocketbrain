@@ -1,5 +1,5 @@
 #!/bin/sh
-# Converge this Debian machine to common/ plus hosts/HOST/ and the layers that includes.
+# Converge this Debian machine to common/, the layers that the file `fleet` gives it, and hosts/HOST/.
 #   apply.sh          apply, then prove convergence
 #   apply.sh --check  report drift only; exit 2 if there is any
 # /etc/fleet.conf, written by install.sh, says which host this is, and whose.

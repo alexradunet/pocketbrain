@@ -13,16 +13,14 @@ if ! g fetch -q origin; then echo "GitHub cannot be reached; trying again later.
 ref=$(g symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/main)
 mkdir -p "$out"
 
-show() { g show "$ref:$1" 2>/dev/null; }
-expand() { # as in scripts/merge.sh, but as the layers are in $ref
-    for inc in $(show "$1/includes" | sed 's/#.*//' | awk 'NF { print $1 }'); do expand "layers/$inc"; done
-    echo "$1"
-}
-
-hosts=$(g ls-tree --name-only "$ref" hosts/ | sed 's|^hosts/||')
+# The file `fleet` as it is in $ref.
+fleet=$(g show "$ref:fleet" 2>/dev/null | sed 's/#.*//') || fleet=''
+hosts=$(echo "$fleet" | awk '$1 == "host" { print $2 }')
+[ -n "$hosts" ] || { echo "$ref has no file fleet yet."; exit 0; }
 for host in $hosts; do
     # What decides the host's state: its layers, and the scripts that apply them.
-    paths="common scripts Makefile $(expand "hosts/$host")"
+    paths="common scripts Makefile fleet hosts/$host $(echo "$fleet" |
+        awk -v h="$host" '$1 == "host" { on = $2 == h } on && $1 == "use" { for (i = 2; i <= NF; i++) print "layers/" $i }')"
     tmp=$(mktemp)
     {
         echo "# Written by fleet-announce on $(hostname): the newest debian-fleet commits that change $host."

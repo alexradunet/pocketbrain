@@ -19,7 +19,7 @@ if [ "$end" = 1 ]; then
     exit
 fi
 
-[ -d "hosts/$host" ] || fail "there is no hosts/$host"
+scripts/merge.sh --hosts | grep -Fqx -- "$host" || fail "there is no host $host in the file fleet"
 [ -z "$(git status --porcelain)" ] || fail "commit first: only what is committed can be tried"
 git fetch -q origin main
 [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ] || fail "this commit is main already"

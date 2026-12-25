@@ -1,7 +1,7 @@
 #!/bin/sh
 # Turn a fresh Debian into one of the fleet. It can be run again.
 #   sudo sh install.sh [-y] HOST [HOSTNAME]
-# HOST is server, laptop or droid (Termux on Android). HOSTNAME, for a second server or so, is
+# HOST is one of the file `fleet`: server, laptop or droid (Termux on Android). HOSTNAME, for a second server or so, is
 # otherwise the same. -y skips the question.
 # Settings, as in `sudo FLEET_USER=ana sh install.sh server`:
 #   FLEET_USER  the machine's user, created if missing. Default: alex
@@ -21,7 +21,7 @@ yes=0
 if [ "${1:-}" = -y ]; then yes=1; shift; fi
 [ $# -ge 1 ] && [ $# -le 2 ] || usage
 host=$1 name=${2:-$1}
-case $host in server | laptop | droid) ;; *) usage ;; esac
+case $host in '' | -* | *[!a-z0-9-]*) usage ;; esac
 case $name in '' | -* | *[!a-z0-9-]*) fail "not a hostname: $name" ;; esac
 [ "$(id -u)" -eq 0 ] || fail "run this as root: sudo sh install.sh $host"
 . /etc/os-release
@@ -84,12 +84,6 @@ if [ "$host" != server ] && [ -n "$server" ] && [ ! -e "$home/.ssh/config.d/serv
         as_user sh -c 'umask 077; mkdir -p ~/.ssh/config.d && cat > ~/.ssh/config.d/server'
 fi
 
-### The hostname ############################################################
-
-if [ "$name" != "$(hostname)" ]; then hostnamectl set-hostname "$name"; fi
-# sudo and others look the name up.
-if ! getent hosts "$name" >/dev/null; then echo "127.0.1.1 $name" >> /etc/hosts; fi
-
 ### The repository ###########################################################
 
 dir=$home/Projects/debian-fleet
@@ -107,6 +101,16 @@ if [ "$repo" = https://github.com/alexradunet/debian-fleet.git ]; then
     esac
     as_user git -C "$dir" config remote.origin.pushurl "$push"
 fi
+
+# Before the machine takes the name. The file `fleet` says which hosts there are.
+hosts=$(as_user "$dir/scripts/merge.sh" --hosts) || fail "the repository's file fleet is not right"
+echo "$hosts" | grep -Fqx -- "$host" || fail "there is no host $host; there are: $(echo "$hosts" | xargs)"
+
+### The hostname ############################################################
+
+if [ "$name" != "$(hostname)" ]; then hostnamectl set-hostname "$name"; fi
+# sudo and others look the name up.
+if ! getent hosts "$name" >/dev/null; then echo "127.0.1.1 $name" >> /etc/hosts; fi
 
 cat > /etc/fleet.conf <<EOF
 # Which of the fleet this machine is. Written by install.sh, read by scripts/apply.sh and fleet-pull.
