@@ -7,3 +7,7 @@
 
 # Local copies of earlier host state; may contain sensitive data.
 backups/
+
+# What `nix build` and `nixos-rebuild build` leave; fleet-pull would wait for it as an uncommitted change.
+/result
+/result-*
