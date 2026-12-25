@@ -82,6 +82,7 @@ in
         install-server = script "install-server" (
           with pkgs;
           [
+            git
             gnutar
             gzip
             nixos-anywhere

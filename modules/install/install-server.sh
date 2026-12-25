@@ -49,6 +49,11 @@ if [ "$login" = "@user@" ]; then
     # Debian's SSH accepts files that a group can write to; NixOS's does not.
     chmod -R go-w "$root/home/@user@/.ssh"
 fi
+if [ ! -e "$root/home/@user@/@checkout@" ]; then
+    git clone -q "https://github.com/@repo@.git" "$root/home/@user@/@checkout@"
+    # Pushing takes the server's deploy key (README.md, Keys).
+    git -C "$root/home/@user@/@checkout@" remote set-url --push origin "github-fleet:@repo@.git"
+fi
 # These become the new system's directories, with these modes.
 chmod 755 "$root" "$root/home" "$root/etc" "$root/etc/ssh"
 chmod 644 "$root"/etc/ssh/ssh_host_*.pub

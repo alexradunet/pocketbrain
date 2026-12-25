@@ -1,4 +1,4 @@
-# Git and GitHub, over HTTPS. On a PC gh is the login, for git as well, so no SSH key is needed (README: Keys).
+# Git and GitHub, over HTTPS. gh is the login, for git as well, so no SSH key is needed (README: Keys).
 { config, ... }:
 {
   home.base.programs.git = {
@@ -9,8 +9,8 @@
     };
   };
 
-  # Not on the server: this login reaches every repository of the account.
-  home.pc.programs.gh = {
+  # Logging in is by hand, on each machine: the token can reach every repository of the account.
+  home.base.programs.gh = {
     enable = true; # with git's credential helper
     settings.git_protocol = "https";
   };

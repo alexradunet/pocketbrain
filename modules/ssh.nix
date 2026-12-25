@@ -48,7 +48,7 @@ in
     # Hosts that stay out of this public repository, such as `server`, go in files in ~/.ssh/config.d/.
     home.base.home.file.".ssh/config".text = "Include config.d/*\n";
 
-    # The server faces the internet, so it holds no key of the GitHub account: one deploy key per repository.
+    # The server pushes without a login of gh: one deploy key per repository.
     home.server.home.file.".ssh/config.d/github".text =
       lib.concatMapStrings
         (repo: ''

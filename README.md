@@ -82,7 +82,7 @@ does not count.
 | Key | Where | Opens |
 | --- | --- | --- |
 | `~/.ssh/id_ed25519` | laptop | the server |
-| `~/.config/gh/hosts.yml` | laptop | the GitHub account: a token, from `gh auth login` |
+| `~/.config/gh/hosts.yml` | laptop, and the server once logged in | the GitHub account: a token, from `gh auth login` |
 | `~/.ssh/vault` | laptop | only the server's `Vault.git` |
 | `~/.ssh/github-REPO` | server | pushing to that one repository (a deploy key) |
 
@@ -97,16 +97,19 @@ Host server
     User alex
 ```
 
-Git talks to GitHub over HTTPS. On the laptop `gh` logs it in, once, without an SSH key; `workflow` is for changes to
+Git talks to GitHub over HTTPS. `gh` logs it in, once on each machine, without an SSH key; `workflow` is for changes to
 `.github/workflows`:
 
 ```sh
 gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 ```
 
-The token is in that file as plain text, on the encrypted disk; `gh auth logout` takes it away here, and GitHub's settings
-(Applications) for good. The server gets no such login but deploy keys: there, push to
-`github-fleet:alexradunet/nix-fleet.git` or `github-barec:alexradunet/barec.git`.
+The token is in that file as plain text; `gh auth logout` takes it away here, and GitHub's settings (Applications) for
+good. The laptop's disk is encrypted. The server faces the internet, and whoever gets into it has the token too: a
+fine-grained one for only these repositories (`gh auth login --with-token`) opens less.
+
+Pushing from the server needs no such login, but deploy keys: there, push to `github-fleet:alexradunet/nix-fleet.git` or
+`github-barec:alexradunet/barec.git`.
 
 ## Vault
 
