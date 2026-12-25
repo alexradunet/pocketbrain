@@ -190,7 +190,8 @@ does it now. It installs what the repo lists, but never upgrades Debian or reboo
 
 It applies nothing, and says so in the inbox, when:
 
-- the machine differs from the commit applied last, because somebody is trying something there;
+- the machine differs from the commit applied last, and matches no newer one either, because somebody is trying
+  something there;
 - the change touches SSH, the firewall, sudo or the network, which could lock you out;
 - the plan fails, `main` was rewritten, or the machine has never matched the repo (a new one).
 

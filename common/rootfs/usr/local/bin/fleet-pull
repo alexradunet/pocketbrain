@@ -7,7 +7,8 @@
 # While GitHub has a branch try-HOST on top of main, this host follows that instead (`make try`). It goes back to
 # main when the branch is deleted, or main moves past it.
 # It applies nothing, and leaves a note in the inbox, when
-#   - the machine differs from the commit applied last: somebody is trying something here
+#   - the machine differs from the commit applied last, and is not at a newer one either: somebody is trying
+#     something here
 #   - the change touches SSH, the firewall, sudo or the network: those could lock you out
 # Then `make plan` and `make apply` are yours, and once they are done it goes on by itself.
 set -eu
@@ -43,6 +44,13 @@ plan() { # directory; 0: in sync, 2: drift, else it failed. The report is in $tm
     rc=0
     "$tmp/$1/scripts/apply.sh" --check > "$tmp/$1.plan" 2>&1 < /dev/null 9>&- || rc=$?
     return "$rc"
+}
+by_hand() { # the newest commit after $old that this machine matches exactly, if there is one
+    for c in $(g rev-list -n 20 "$old..$new"); do
+        [ "$c" != "$new" ] || continue # planned already
+        unpack "$c" "$c"
+        if plan "$c"; then echo "$c"; return; fi
+    done
 }
 hold() { # why
     echo "Not applied, $name: $1"
@@ -109,7 +117,12 @@ fi
 # An apply that broke off, for want of network say, leaves drift that is not the user's: go on with it.
 if [ -z "$trying" ]; then
     unpack "$old" old
-    if ! plan old; then
+    if plan old; then :
+    # `make apply` here, then a push, then another before this ran: that is no change of somebody's.
+    elif c=$(by_hand) && [ -n "$c" ]; then
+        g update-ref refs/fleet/applied "$c"
+        echo "Applied by hand since: $(g log -1 --format='%h "%s"' "$c")."
+    else
         grep '^\* ' "$tmp/old.plan" || tail -n 3 "$tmp/old.plan"
         hold "the machine was changed since the last apply (make plan, make apply)"
     fi
