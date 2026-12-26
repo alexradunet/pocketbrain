@@ -1,10 +1,12 @@
-# Music with a MIDI keyboard (an Arturia MiniLab 3). Surge XT is a synthesizer, to play. Piano Booster teaches: it shows
-# the notes and waits for the right ones, with a beginner course that it puts in ~/Music.
+# Music with a MIDI keyboard (an Arturia MiniLab 3). Surge XT is a synthesizer, to play. Two programs teach: in Neothesia
+# the notes of a song fall onto a keyboard, and Piano Booster shows them as sheet music, with a beginner course that it
+# puts in ~/Music.
 {
   nixos.pc =
     { pkgs, ... }:
     {
       environment.systemPackages = with pkgs; [
+        neothesia
         pianobooster
         unzip # Piano Booster unpacks its course with it, on the first start
         surge-xt
