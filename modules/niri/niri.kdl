@@ -146,7 +146,7 @@ binds {
     Mod+Period { expel-window-from-column; }
     Mod+W { toggle-column-tabbed-display; }
 
-    // Volume. The bar shows the output and its volume, "Speakers 65%"; that text takes the mouse too.
+    // Volume. The bar shows the output as an icon, and its volume; that takes the mouse too.
     Mod+BracketRight allow-when-locked=true { spawn "volume" "up"; }
     Mod+BracketLeft allow-when-locked=true { spawn "volume" "down"; }
     Mod+Backslash allow-when-locked=true { spawn "volume" "mute"; }

@@ -70,27 +70,56 @@
           "custom/inbox" = {
             exec = "/run/current-system/sw/bin/inbox --count";
             interval = 60;
-            format = "inbox {}";
+            format = "<span size='larger'>󰚇</span> {}";
           };
           network = {
             format = "";
-            format-wifi = "wifi {essid} {signalStrength}%";
+            format-wifi = "<span color='#89b4fa' size='larger'>{icon}</span> {essid}";
+            format-icons = [
+              "󰤯"
+              "󰤟"
+              "󰤢"
+              "󰤥"
+              "󰤨"
+            ];
+            tooltip-format-wifi = "{essid} {signalStrength}%";
           };
+          # The icon is the output: speakers, headphones or monitor; its name is in the tooltip.
           # Click for the next output, right click to mute, wheel for louder and quieter.
           pulseaudio = {
-            format = "{desc} {volume}%";
-            format-muted = "{desc} muted";
+            format = "<span color='#f5c2e7' size='larger'>{icon}</span> {volume}%";
+            format-muted = "<span size='larger'>{icon}</span> muted";
+            format-icons.headphone = "󰋋";
+            format-icons.hdmi = "󰍹";
+            format-icons.default = [
+              "󰕿"
+              "󰖀"
+              "󰕾"
+            ];
             on-click = "volume next";
             on-click-right = "volume mute";
             on-scroll-up = "volume up";
             on-scroll-down = "volume down";
           };
           battery = {
-            format = "bat {capacity}%";
-            format-charging = "bat {capacity}% charging";
+            format = "<span color='#a6e3a1' size='larger'>{icon}</span> {capacity}%";
+            format-critical = "<span size='larger'>{icon}</span> {capacity}%";
+            format-charging = "<span color='#a6e3a1' size='larger'>󰂄</span> {capacity}%";
+            format-icons = [
+              "󰁺"
+              "󰁻"
+              "󰁼"
+              "󰁽"
+              "󰁾"
+              "󰁿"
+              "󰂀"
+              "󰂁"
+              "󰂂"
+              "󰁹"
+            ];
             states.critical = 15;
           };
-          clock.format = "{:%a %d %b  %H:%M}";
+          clock.format = "<span color='#fab387' size='larger'>󰃭</span> {:%a %d %b  <span color='#fab387' size='larger'>󰥔</span> %H:%M}";
         };
       };
 

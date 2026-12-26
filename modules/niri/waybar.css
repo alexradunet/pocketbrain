@@ -1,6 +1,6 @@
-/* Catppuccin Mocha */
+/* Catppuccin Mocha. The bar is as dark as niri's background, so only the pills on it show. */
 * {
-    font-family: "JetBrainsMono Nerd Font";
+    font-family: "JetBrainsMono Nerd Font Propo"; /* its icons take the room they need */
     font-size: 13px;
     border: none;
     border-radius: 0;
@@ -10,11 +10,36 @@ window#waybar {
     background: #11111b;
     color: #cdd6f4;
 }
+#workspaces,
+#window,
+#custom-inbox,
+#network,
+#pulseaudio,
+#battery,
+#tray,
+#clock {
+    background: #1e1e2e;
+    border-radius: 10px;
+    margin: 6px 3px 0;
+    padding: 4px 12px;
+}
+/* In line with the windows below */
+#workspaces {
+    margin-left: 8px;
+    padding: 3px;
+}
+#clock {
+    margin-right: 8px;
+}
 #workspaces button {
     color: #a6adc8;
-    margin: 4px 2px;
-    padding: 0 8px;
+    padding: 0 9px;
     border-radius: 8px;
+}
+#workspaces button:hover {
+    background: #45475a;
+    box-shadow: none;
+    text-shadow: none;
 }
 #workspaces button.active {
     background: #313244;
@@ -26,21 +51,21 @@ window#waybar {
 #window {
     color: #a6adc8;
 }
-#custom-inbox,
-#network,
-#pulseaudio,
-#battery,
-#tray,
-#clock {
-    padding: 4px 10px;
+window#waybar.empty #window {
+    background: transparent;
 }
-#custom-inbox,
-#pulseaudio.muted {
+#custom-inbox {
     color: #f9e2af;
 }
-#battery.charging {
-    color: #a6e3a1;
+#pulseaudio.muted {
+    color: #6c7086;
 }
 #battery.critical:not(.charging) {
-    color: #f38ba8;
+    background: #f38ba8;
+    color: #11111b;
+}
+tooltip {
+    background: #1e1e2e;
+    border: 1px solid #313244;
+    border-radius: 10px;
 }
