@@ -60,6 +60,7 @@
           modules-right = [
             "custom/inbox"
             "network"
+            "bluetooth"
             "pulseaudio"
             "battery"
             "tray"
@@ -72,8 +73,10 @@
             interval = 60;
             format = "<span size='larger'>󰚇</span> {}";
           };
+          # Click for the networks. Without one the icon stays, to click on.
           network = {
-            format = "";
+            format = "<span size='larger'>󰤮</span>";
+            format-ethernet = "<span color='#89b4fa' size='larger'>󰈀</span>";
             format-wifi = "<span color='#89b4fa' size='larger'>{icon}</span> {essid}";
             format-icons = [
               "󰤯"
@@ -83,6 +86,17 @@
               "󰤨"
             ];
             tooltip-format-wifi = "{essid} {signalStrength}%";
+            on-click = "nmgui";
+          };
+          # Click for the devices.
+          bluetooth = {
+            format = "<span color='#89b4fa' size='larger'>󰂯</span>";
+            format-connected = "<span color='#89b4fa' size='larger'>󰂱</span> {device_alias}";
+            format-off = "<span size='larger'>󰂲</span>";
+            format-disabled = "<span size='larger'>󰂲</span>";
+            format-no-controller = "";
+            tooltip-format-connected = "{device_enumerate}";
+            on-click = "blueman-manager";
           };
           # The icon is the output: speakers, headphones or monitor; its name is in the tooltip.
           # Click for the next output, right click to mute, wheel for louder and quieter.

@@ -5,7 +5,7 @@ Alex's own computer, with niri: the screen in front of Alex. Nobody logs in to i
 - **You cannot use root here.** `sudo` asks for Alex's password: never ask for it or handle it. Say exactly what to run
   and why, and ask Alex to run it in a terminal (`fleet-panes` can put it there without Enter). Then read the result.
 - Ask first before anything that touches the firewall, the network or `~/.ssh`.
-- Only here: `foot` (the terminal), `term` (opens one in a zmx session, here or on the server), `nmtui` and `nmcli` (Wi-Fi), `bluetoothctl`, `wpctl` and `volume` (sound),
+- Only here: `foot` (the terminal), `term` (opens one in a zmx session, here or on the server), `nmgui`, `nmtui` and `nmcli` (Wi-Fi), `blueman-manager` and `bluetoothctl` (Bluetooth), `wpctl` and `volume` (sound),
   `brightnessctl`, `grim` and `slurp` (screenshots), `wtype` and `wlrctl` (keyboard and mouse), LibreWolf.
 
 ## Where to look

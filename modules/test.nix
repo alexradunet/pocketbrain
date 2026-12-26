@@ -168,6 +168,9 @@ in
               laptop.wait_until_succeeds("su - ${user} -c 'XDG_RUNTIME_DIR=/run/user/1000 zmx ls | grep name=barec | grep -q clients=1'")
               screen("niri msg action spawn -- foot -a yazi yazi")
               laptop.wait_until_succeeds("pgrep -u ${user} -x \"yazi|.yazi-wrapped\"")
+              for program, app in ("nmgui", "com.network.manager"), ("blueman-manager", "blueman-manager"):
+                  screen(f"niri msg action spawn -- {program}")
+                  laptop.wait_until_succeeds(f"su - ${user} -c 'NIRI_SOCKET=$(ls /run/user/1000/niri.wayland-2.*.sock) niri msg --json windows' | grep -F {app}")
               screen("wlrctl pointer move 10 10")
               screen("niri msg action screenshot-window --path /tmp/window.png")
               laptop.wait_for_file("/tmp/window.png")
