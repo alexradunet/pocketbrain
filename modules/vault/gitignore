@@ -3,12 +3,13 @@
 # The fleet skills differ by machine; the fleet repo installs them. Skills of your own are synced.
 /skills/fleet*
 
-# barec's lock on a session open on this machine. Sessions/HOST/ is written by that machine only.
-/Sessions/*/*/lock
+# barec's lock on a session open on this machine. sessions/HOST/ is written by that machine only.
+# [Ss]: it was Sessions/ until December 2026, and a machine may still have that.
+/[Ss]essions/*/*/lock
 
 # A session barec is still putting together; it is renamed into place once complete.
-/Sessions/*/.new-*/
+/[Ss]essions/*/.new-*/
 
 # The full output of every command: the largest part of a session, and git would keep every byte of it for good.
 # A session carried on elsewhere loses only the pointers to it, as a barec fork does.
-/Sessions/*/*/log/outputs/
+/[Ss]essions/*/*/log/outputs/
