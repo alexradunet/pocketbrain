@@ -93,7 +93,7 @@ in
                   user(machine, "zmx run main -d echo from-the-session && sleep 2 && pane read main | grep -x from-the-session && cat .ssh/config")
                   user(machine, "zmx run ends -d true && sleep 2 && zmx kill ends && sleep 3")
                   machine.fail("coredumpctl list zmx") # it crashed whenever a session ended
-                  user(machine, "hx --version && claude --version && jq --version && barec --version")
+                  user(machine, "hx --version && yazi --version && claude --version && jq --version && barec --version")
                   user(machine, "test -e Vault/skills/fleet/SKILL.md && test -e Vault/skills/fleet/machine.md")
                   machine.succeed("jq . /etc/fleet/access.json")
                   assert "0 loaded" in machine.succeed("systemctl --failed")
@@ -166,6 +166,8 @@ in
               server.wait_until_succeeds("su - ${user} -c 'XDG_RUNTIME_DIR=/run/user/1000 zmx ls | grep laptop-3 | grep -q clients=1'")
               screen("barec-window")
               laptop.wait_until_succeeds("su - ${user} -c 'XDG_RUNTIME_DIR=/run/user/1000 zmx ls | grep name=barec | grep -q clients=1'")
+              screen("niri msg action spawn -- foot -a yazi yazi")
+              laptop.wait_until_succeeds("pgrep -u ${user} -x \"yazi|.yazi-wrapped\"")
               screen("wlrctl pointer move 10 10")
               screen("niri msg action screenshot-window --path /tmp/window.png")
               laptop.wait_for_file("/tmp/window.png")

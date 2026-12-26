@@ -2,7 +2,7 @@
 // Windows stand in columns on an endless strip; workspaces lie below each other, and there is always an empty one.
 //   Super+Shift+/ shows the keys   Super+o everything at once
 //   Super+Return terminal   Super+s terminal on the server   with Shift: those whose window was closed
-//   Super+d run a program   Super+a barec   Super+Shift+q close a window
+//   Super+d run a program   Super+e files   Super+a barec   Super+Shift+q close a window
 //   Super+Shift+b LibreWolf   Super+Escape lock   Super+Shift+e leave
 //   Super+] louder   Super+[ quieter   Super+\ mute   Super+Shift+\ next sound output
 
@@ -83,6 +83,7 @@ binds {
     Mod+Shift+S { spawn "term" "server" "--back"; }
     Mod+A repeat=false { spawn "barec-window"; }
     Mod+D { spawn "fuzzel"; }
+    Mod+E { spawn "foot" "-a" "yazi" "yazi"; }
     Mod+Shift+B { spawn "librewolf"; }
     Mod+Escape { spawn "swaylock" "-f" "-c" "1e1e2e"; }
     Mod+Shift+Q repeat=false { close-window; }
